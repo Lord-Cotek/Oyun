@@ -52,6 +52,7 @@ export function Lightbox({
   onClose,
   onIndex,
   alts,
+  mark,
 }: {
   items: MediaItem[];
   index: number;
@@ -64,6 +65,11 @@ export function Lightbox({
    * with no name.
    */
   alts?: string[];
+  /**
+   * A label shown over the full-screen view, so a screenshot of it carries
+   * one — only on a page outside the app. See components/share/SharedMedia.
+   */
+  mark?: string;
 }) {
   const [loaded, setLoaded] = useState(false);
   const [zoom, setZoom] = useState({ scale: 1, x: 0, y: 0 });
@@ -94,6 +100,10 @@ export function Lightbox({
   const moved = useRef(0);
   const lastTap = useRef(0);
   const frame = useRef<HTMLDivElement | null>(null);
+  /** For the mark: where the picture is drawn, so the label sits on its corner. */
+  const root = useRef<HTMLDivElement | null>(null);
+  const picture = useRef<HTMLImageElement | HTMLVideoElement | null>(null);
+  const [markAt, setMarkAt] = useState<{ right: number; bottom: number } | null>(null);
 
   const item = items[index];
   const zoomed = zoom.scale > 1.01;
@@ -365,8 +375,36 @@ export function Lightbox({
   const chip =
     "grid h-11 w-11 place-items-center rounded-full bg-black/45 text-white/85 backdrop-blur-sm transition-colors hover:bg-white/20 hover:text-white active:bg-white/25";
 
+  // The mark goes on the picture's own corner, not the screen's, so it is
+  // still there in a screenshot cropped to the picture. Measured after the
+  // picture is drawn, after a zoom settles, and when the window changes size;
+  // held inside the screen when a zoomed picture runs past its edges.
+  useEffect(() => {
+    if (!mark) return;
+    const place = () => {
+      const r = root.current?.getBoundingClientRect();
+      const el = item.type === "video" ? videoEl.current : picture.current;
+      const box = el?.getBoundingClientRect();
+      if (!r || !box || box.width === 0) return setMarkAt(null);
+      // On a video, the top corner: its controls are along the bottom.
+      const fromBottom = item.type === "video" ? r.bottom - box.top - 34 : r.bottom - box.bottom + 8;
+      setMarkAt({
+        right: Math.max(8, Math.min(r.right - box.right + 8, r.width - 160)),
+        bottom: Math.max(8, Math.min(fromBottom, r.height - 40)),
+      });
+    };
+    place();
+    const t = setTimeout(place, 220);
+    window.addEventListener("resize", place);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("resize", place);
+    };
+  }, [mark, loaded, zoom.scale, zoom.x, zoom.y, index, item.type]);
+
   return (
     <div
+      ref={root}
       role="dialog"
       aria-modal="true"
       aria-label={item.type === "video" ? "Video" : "Photograph"}
@@ -438,6 +476,7 @@ export function Lightbox({
           <video
             key={item.url}
             ref={videoEl}
+            onLoadedMetadata={() => setLoaded(true)}
             src={item.url}
             controls
             playsInline
@@ -451,6 +490,9 @@ export function Lightbox({
           // eslint-disable-next-line @next/next/no-img-element
           <img
             key={item.url}
+            ref={(el) => {
+              picture.current = el;
+            }}
             src={item.url}
             alt={alts?.[index] ?? ""}
             draggable={false}
@@ -468,6 +510,17 @@ export function Lightbox({
           />
         )}
       </div>
+
+      {mark && markAt && (
+        <span
+          aria-hidden
+          data-mark
+          style={{ right: markAt.right, bottom: markAt.bottom }}
+          className="pointer-events-none absolute select-none whitespace-nowrap rounded-full bg-black/55 px-2.5 py-1 font-mono text-[0.6rem] font-semibold tracking-wide text-white/90"
+        >
+          {mark}
+        </span>
+      )}
 
       {/* How it works, once, quietly — and out of the way when zoomed in. */}
       {item.type === "image" && !zoomed && (

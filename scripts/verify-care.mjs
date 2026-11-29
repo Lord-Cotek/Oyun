@@ -485,6 +485,18 @@ const E = jiti(path.join(root, "lib/registry-essentials.ts"));
   check(/input\.category !== undefined/.test(acts), "editing an item without naming a shelf leaves its shelf alone");
 }
 
+// ── The mark on photographs shared by link ─────────────────────────────────
+console.log("The mark on photographs shared by link");
+{
+  const PS = jiti(path.join(root, "lib/post-share.ts"));
+  check(PS.SHARE_WORDS.photoMark === "Shared privately · Oyun", "the mark says it was shared privately, and names the app, not the family");
+  check(/mark=\{SHARE_WORDS\.photoMark\}/.test(read("app/p/[token]/page.tsx")), "the page an outside guest opens puts it on the photographs");
+  check(!/mark=/.test(read("app/doctor/p/[link]/page.tsx")), "her doctor sees the photographs clean");
+  const sm = read("components/share/SharedMedia.tsx");
+  check(/mark && <Mark text=\{mark\} \/>/.test(sm) && /mark && <Mark text=\{mark\} top \/>/.test(sm) && /mark=\{mark\}/.test(sm), "it is on each photo, at the top of each video, and carried into the full-screen view");
+  check(/\{mark && markAt && \(/.test(read("components/media/Lightbox.tsx")), "the full-screen view shows it only when it is given one, so the app's own viewer stays clean");
+}
+
 if (failed) {
   console.error(`\n${failed} check(s) failed — a care page would break a promise.`);
   process.exit(1);

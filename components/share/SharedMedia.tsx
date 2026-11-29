@@ -25,14 +25,34 @@ import type { MediaItem } from "@/lib/feed-query";
  * makes the browser fetch enough to draw the first frame, and the label in
  * the corner says so outright, because an ambiguous tap target on somebody
  * else's phone is a tap that never happens.
+ *
+ * ── The mark ─────────────────────────────────────────────────────────────
+ * `mark`, when given, is laid over each photograph and video and over the
+ * full-screen view: a small label a screenshot carries with it. Only the page
+ * an outside guest opens passes one; inside the app photographs stay clean.
  */
+function Mark({ text, top = false }: { text: string; top?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      data-mark
+      className={`pointer-events-none absolute right-2 select-none whitespace-nowrap rounded-full bg-black/45 px-2 py-0.5 font-mono text-[0.55rem] font-semibold tracking-wide text-white/90 ${top ? "top-2" : "bottom-2"}`}
+    >
+      {text}
+    </span>
+  );
+}
+
 export function SharedMedia({
   media,
   alt,
+  mark,
 }: {
   media: MediaItem[];
   /** What these are, in one phrase — "Shared by Amara and Chidi". */
   alt: string;
+  /** Laid over each picture, for a page outside the app — see above. */
+  mark?: string;
 }) {
   const [at, setAt] = useState<number | null>(null);
   if (media.length === 0) return null;
@@ -63,6 +83,8 @@ export function SharedMedia({
               >
                 Video
               </span>
+              {/* At the top on a video: its controls are along the bottom. */}
+              {mark && <Mark text={mark} top />}
             </div>
           ) : (
             <button
@@ -86,6 +108,7 @@ export function SharedMedia({
                     : "aspect-square w-full object-cover transition-transform group-hover:scale-[1.02]"
                 }
               />
+              {mark && <Mark text={mark} />}
             </button>
           ),
         )}
@@ -98,6 +121,7 @@ export function SharedMedia({
           index={at}
           onIndex={setAt}
           onClose={() => setAt(null)}
+          mark={mark}
         />
       )}
     </>

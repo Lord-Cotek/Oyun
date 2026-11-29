@@ -73,6 +73,15 @@ export const SHARE_WORDS = {
   trustFoot:
     "One post, shared on purpose. There is nothing else here to look at, and the link may be closed at any time.",
 
+  /**
+   * Laid over each photograph on the page the guest opens — and in the
+   * full-screen view — so a screenshot carries it. It names the app and not
+   * the family: a picture that travels further than it was meant to should
+   * not take the family's name with it. It stops nobody; it reminds them.
+   * The family and the circle, inside the app, see their photographs clean.
+   */
+  photoMark: "Shared privately · Oyun",
+
   /** When the link has been revoked or has run out. */
   goneTitle: "This link has been closed.",
   goneBody:

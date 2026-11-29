@@ -277,6 +277,7 @@ export default async function SharedPost({
         <SharedMedia
           media={shared.media}
           alt={`Shared by ${shared.household}`}
+          mark={SHARE_WORDS.photoMark}
         />
 
         <p className="mt-5 border-t border-border pt-4 font-mono text-[0.62rem] leading-relaxed text-muted">
