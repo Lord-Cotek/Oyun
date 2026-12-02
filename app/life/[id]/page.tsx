@@ -13,6 +13,7 @@ import { Feed } from "@/components/feed/Feed";
 import {
   createPost,
   editPost,
+  editPostMedia,
   deletePost,
   addComment,
   deleteComment,
@@ -127,6 +128,7 @@ export default async function OnePost({
             posts={[post]}
             onCreate={createPost}
             onEdit={editPost}
+            onEditMedia={editPostMedia}
             onDelete={deletePost}
             onComment={addComment}
             onDeleteComment={deleteComment}

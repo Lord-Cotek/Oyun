@@ -25,6 +25,7 @@ import {
 import {
   createPost,
   editPost,
+  editPostMedia,
   deletePost,
   addComment,
   deleteComment,
@@ -194,6 +195,7 @@ export default async function LifePage({
             posts={posts}
             onCreate={createPost}
             onEdit={editPost}
+            onEditMedia={editPostMedia}
             onDelete={deletePost}
             onComment={addComment}
             onDeleteComment={deleteComment}

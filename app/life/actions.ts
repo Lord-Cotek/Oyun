@@ -200,6 +200,66 @@ export async function editPost(input: {
   revalidatePath("/journey");
 }
 
+/**
+ * Edit a post's words and its photographs and videos together.
+ *
+ * `keep` is the media already on the post that should stay, in the order it
+ * should be shown; `add` is what was uploaded while editing, to go after it.
+ * Only media that is on this post now can be kept — a url sent from the
+ * browser that the post never had is ignored, so this cannot be used to pull
+ * somebody else's photograph onto a post. New uploads are held to the same
+ * rule as a new post (the app's own storage, ten at most).
+ *
+ * Whoever wrote the post, and only they, as with editPost. A link shared
+ * outside reads the post's media when it is opened, so it shows the change
+ * at once. Nothing is deleted from storage: a photograph taken off a post may
+ * still be in a download someone made, and removing it is not this action's
+ * business.
+ */
+export async function editPostMedia(input: {
+  id: string;
+  body: string;
+  keep: string[];
+  add: { url: string; poster?: string }[];
+}): Promise<{ ok: boolean; error?: string }> {
+  const { userId } = await member();
+  const post = await prisma.post.findFirst({
+    where: { id: String(input.id ?? ""), authorId: userId },
+    select: { id: true, mediaUrls: true, posterUrls: true, imageUrl: true },
+  });
+  if (!post) return { ok: false, error: "That post is gone, or is not yours to change." };
+
+  // What the post has now, url → poster. A post from before mediaUrls has
+  // its one picture in imageUrl; it is treated as the first item.
+  const current = new Map<string, string>();
+  if (post.mediaUrls.length > 0) post.mediaUrls.forEach((u, i) => current.set(u, post.posterUrls[i] ?? ""));
+  else if (post.imageUrl) current.set(post.imageUrl, "");
+
+  const kept = [...new Set(Array.isArray(input.keep) ? input.keep : [])].filter((u) => typeof u === "string" && current.has(u));
+  const addRaw = Array.isArray(input.add) ? input.add : [];
+  const addUrls = cleanMediaUrls(addRaw.map((x) => x?.url)).filter((u) => !current.has(u));
+  const addPosters = cleanPosterUrls(
+    addUrls.map((u) => addRaw.find((x) => x?.url === u)?.poster),
+    addUrls.length,
+  );
+
+  const mediaUrls = [...kept, ...addUrls].slice(0, 10);
+  const posterUrls = [...kept.map((u) => current.get(u) ?? ""), ...addPosters].slice(0, mediaUrls.length);
+  const body = (input.body ?? "").trim().slice(0, 4000);
+  if (!body && mediaUrls.length === 0) {
+    return { ok: false, error: "A post needs some words or at least one photo or video." };
+  }
+
+  await prisma.post.update({
+    where: { id: post.id },
+    data: { body, mediaUrls, posterUrls, imageUrl: null, editedAt: new Date() },
+  });
+  revalidatePath("/life");
+  revalidatePath(`/life/${post.id}`);
+  revalidatePath("/journey");
+  return { ok: true };
+}
+
 export async function deletePost(id: string) {
   const { userId } = await member();
   await prisma.post.deleteMany({ where: { id, authorId: userId } });

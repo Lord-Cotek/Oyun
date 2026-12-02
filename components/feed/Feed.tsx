@@ -79,6 +79,18 @@ type EditFn = (input: {
   body: string;
   removeMedia?: boolean;
 }) => Promise<void>;
+/**
+ * Edit a post's words and its photographs and videos together. Optional: an
+ * app that does not pass it keeps the older edit, words plus "remove all".
+ */
+type EditMediaFn = (input: {
+  id: string;
+  body: string;
+  /** Media already on the post that stays, in order. */
+  keep: string[];
+  /** Uploaded while editing, to go after it. */
+  add: { url: string; poster?: string }[];
+}) => Promise<{ ok: boolean; error?: string }>;
 type CommentFn = (input: {
   postId: string;
   body: string;
@@ -96,6 +108,8 @@ type IdFn = (id: string) => Promise<void>;
 interface Actions {
   onCreate: CreateFn;
   onEdit: EditFn;
+  /** When given, editing a post can take photos off it and add new ones. */
+  onEditMedia?: EditMediaFn;
   onDelete: IdFn;
   onComment: CommentFn;
   onDeleteComment: IdFn;
@@ -1244,6 +1258,7 @@ function PostItem({
   post,
   canKeepToHousehold,
   onEdit,
+  onEditMedia,
   onDelete,
   onComment,
   onDeleteComment,
@@ -1270,6 +1285,11 @@ function PostItem({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(post.body);
   const [removeMedia, setRemoveMedia] = useState(false);
+  // Editing the pictures — see EditMedia. Only used when onEditMedia is given.
+  const [keptMedia, setKeptMedia] = useState<MediaItem[]>(post.media);
+  const [addedMedia, setAddedMedia] = useState<EditAdded[]>([]);
+  const [mediaBusy, setMediaBusy] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
   // Open from the start on a post's own page. Somebody who followed a
   // notification about a reply is there to read it, and should not have to
@@ -1343,7 +1363,15 @@ function PostItem({
             rows={3}
             className="w-full resize-y rounded-lg border border-border bg-bg px-3 py-2 prose-serif-sm text-ink focus:border-accent focus:outline-none"
           />
-          {hasMedia && (
+          {onEditMedia ? (
+            <EditMedia
+              kept={keptMedia}
+              onKept={setKeptMedia}
+              added={addedMedia}
+              onAdded={setAddedMedia}
+              onBusy={setMediaBusy}
+            />
+          ) : hasMedia && (
             <label className="mt-2 flex items-center gap-2 font-mono text-[0.68rem] text-muted">
               <input
                 type="checkbox"
@@ -1354,17 +1382,40 @@ function PostItem({
               Remove the {post.media.length > 1 ? "photos & videos" : "attachment"}
             </label>
           )}
+          {editError && <p className="mt-2 font-mono text-[0.68rem] text-negative">{editError}</p>}
           <div className="mt-2 flex gap-2">
             <button
               type="button"
-              disabled={pending || (!draft.trim() && !hasMedia)}
+              disabled={
+                pending ||
+                mediaBusy ||
+                (onEditMedia
+                  ? !draft.trim() && keptMedia.length + addedMedia.length === 0
+                  : !draft.trim() && !hasMedia)
+              }
               onClick={() =>
                 start(async () => {
-                  await onEdit({
-                    id: post.id,
-                    body: draft.trim(),
-                    removeMedia,
-                  });
+                  setEditError(null);
+                  if (onEditMedia) {
+                    const res = await onEditMedia({
+                      id: post.id,
+                      body: draft.trim(),
+                      keep: keptMedia.map((m) => m.url),
+                      add: addedMedia.map((a) => ({ url: a.url, ...(a.poster ? { poster: a.poster } : {}) })),
+                    });
+                    if (!res.ok) {
+                      setEditError(res.error ?? "That didn’t save. Please try again.");
+                      return;
+                    }
+                    addedMedia.forEach((a) => a.preview && URL.revokeObjectURL(a.preview));
+                    setAddedMedia([]);
+                  } else {
+                    await onEdit({
+                      id: post.id,
+                      body: draft.trim(),
+                      removeMedia,
+                    });
+                  }
                   setEditing(false);
                   setRemoveMedia(false);
                 })
@@ -1375,10 +1426,15 @@ function PostItem({
             </button>
             <button
               type="button"
+              disabled={mediaBusy}
               onClick={() => {
                 setEditing(false);
                 setDraft(post.body);
                 setRemoveMedia(false);
+                setKeptMedia(post.media);
+                addedMedia.forEach((a) => a.preview && URL.revokeObjectURL(a.preview));
+                setAddedMedia([]);
+                setEditError(null);
               }}
               className="rounded-lg px-3 py-2 font-mono text-xs text-muted hover:text-ink"
             >
@@ -1500,7 +1556,15 @@ function PostItem({
             <Pressable
               press="none"
               type="button"
-              onClick={() => setEditing(true)}
+              onClick={() => {
+                // Start from the post as it is now, not as it was when this
+                // card first drew: it may have been edited since.
+                setDraft(post.body);
+                setKeptMedia(post.media);
+                setAddedMedia([]);
+                setEditError(null);
+                setEditing(true);
+              }}
               className="py-2.5 underline underline-offset-4 hover:text-accent"
             >
               Edit
@@ -1751,6 +1815,226 @@ function MediaGallery({
  * It also says why, in one line, because "making this smaller so it sends
  * quickly" turns a wait into a reason.
  */
+/** A photograph or video uploaded while editing a post. */
+interface EditAdded {
+  id: string;
+  url: string;
+  poster?: string;
+  isVideo: boolean;
+  /** A local copy to show until the page reloads; revoked when done. */
+  preview: string;
+}
+
+/**
+ * The pictures on a post being edited: take any off, add more.
+ *
+ * Built from the same parts as the composer — the same limits, the same
+ * shrinking of big videos and poster frames, the same uploader with its
+ * deadlines, retries and stop button — but uploading as soon as something is
+ * picked, so Save has nothing left to wait for. Nothing changes on the post
+ * until Save is pressed; Cancel puts everything back.
+ */
+function EditMedia({
+  kept,
+  onKept,
+  added,
+  onAdded,
+  onBusy,
+}: {
+  kept: MediaItem[];
+  onKept: (m: MediaItem[]) => void;
+  added: EditAdded[];
+  onAdded: (fn: (prev: EditAdded[]) => EditAdded[]) => void;
+  onBusy: (busy: boolean) => void;
+}) {
+  const [error, setError] = useState<string | null>(null);
+  const [watch, setWatch] = useState<UploadWatch | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [shrinking, setShrinking] = useState<(PrepProgress & { name: string }) | null>(null);
+  const startedAt = useRef(0);
+  const stopper = useRef<AbortController | null>(null);
+  const photoRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
+  const total = kept.length + added.length;
+  const busy = uploading || !!shrinking;
+
+  useEffect(() => onBusy(busy), [busy, onBusy]);
+  // Leaving the editor mid-upload stops it rather than letting it run on unseen.
+  useEffect(() => () => stopper.current?.abort(), []);
+
+  async function addFiles(list: FileList | null) {
+    setError(null);
+    const files = Array.from(list ?? []);
+    if (photoRef.current) photoRef.current.value = "";
+    if (videoRef.current) videoRef.current.value = "";
+    if (files.length === 0) return;
+
+    const chosen: { file: File; isVideo: boolean; poster: Blob | null }[] = [];
+    for (const file of files) {
+      if (total + chosen.length >= MAX_FILES) {
+        setError(`A post can hold up to ${MAX_FILES} photos and videos.`);
+        break;
+      }
+      const isVideo = file.type.startsWith("video/");
+      if (file.size > (isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES)) {
+        setError(isVideo ? "That video is larger than 200 MB." : "That photo is larger than 25 MB.");
+        continue;
+      }
+      let ready = file;
+      if (isVideo && file.size > SHRINK_OVER_BYTES && canShrink()) {
+        setShrinking({ name: file.name, ratio: null, done: 0, total: 0 });
+        const smaller = await shrinkVideo(file, { onProgress: (pr) => setShrinking({ name: file.name, ...pr }) });
+        setShrinking(null);
+        if (smaller) ready = smaller;
+      }
+      chosen.push({ file: ready, isVideo, poster: isVideo ? await posterFor(ready) : null });
+    }
+    if (chosen.length === 0) return;
+
+    const control = new AbortController();
+    stopper.current = control;
+    startedAt.current = Date.now();
+    setUploading(true);
+    setWatch(null);
+    const landed = new Map<number, string>();
+    let outcome;
+    try {
+      outcome = await uploadToBlob(chosen.map((c) => c.file), "feed", {
+        max: MAX_FILES,
+        signal: control.signal,
+        onOne: (i, url) => landed.set(i, url),
+        onWatch: setWatch,
+      });
+    } catch (err) {
+      stopper.current = null;
+      setUploading(false);
+      setWatch(null);
+      setError((err as Error)?.message || "Something went wrong uploading. Please try again.");
+      return;
+    }
+    stopper.current = null;
+
+    // Posters after, and never a reason to lose the video they belong to.
+    const posterOf = new Map<number, string>();
+    const withPoster = [...landed.keys()].filter((i) => chosen[i].poster);
+    if (withPoster.length > 0 && !outcome.cancelled) {
+      try {
+        await uploadToBlob(
+          withPoster.map((i) => new File([chosen[i].poster!], `edit-${randomId()}-poster.jpg`, { type: "image/jpeg" })),
+          "feed",
+          { max: MAX_FILES, onOne: (j, url) => posterOf.set(withPoster[j], url) },
+        );
+      } catch {
+        /* no poster is a cosmetic loss */
+      }
+    }
+
+    const fresh: EditAdded[] = [...landed.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([i, url]) => ({
+        id: `${url}-${randomId()}`,
+        url,
+        poster: posterOf.get(i),
+        isVideo: chosen[i].isVideo,
+        preview: URL.createObjectURL(chosen[i].file),
+      }));
+    onAdded((prev) => [...prev, ...fresh]);
+    setUploading(false);
+    setWatch(null);
+    if (!outcome.cancelled && outcome.failed.length > 0) {
+      const n = outcome.failed.length;
+      setError(`${n === 1 ? "One" : n} didn’t upload. Choose ${n === 1 ? "it" : "them"} again to try once more.`);
+    }
+  }
+
+  const tile = "relative aspect-square overflow-hidden rounded-lg border border-border";
+  const xBtn =
+    "absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 font-mono text-xs text-white backdrop-blur hover:bg-black/80";
+
+  return (
+    <div className="mt-3">
+      {total > 0 && (
+        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" data-edit-media>
+          {kept.map((m, i) => (
+            <div key={m.url} className={tile}>
+              {m.type === "video" ? (
+                <video src={m.url} poster={m.poster} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={m.url} alt={`Picture ${i + 1} on this post`} className="h-full w-full object-cover" />
+              )}
+              {m.type === "video" && (
+                <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[0.55rem] text-white">▶ video</span>
+              )}
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onKept(kept.filter((x) => x.url !== m.url))}
+                aria-label={`Take ${m.type === "video" ? "video" : "photo"} ${i + 1} off this post`}
+                className={xBtn}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+          {added.map((a, i) => (
+            <div key={a.id} className={tile}>
+              {a.isVideo ? (
+                <video src={a.preview} muted playsInline className="h-full w-full object-cover" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={a.preview} alt={`New picture ${i + 1}`} className="h-full w-full object-cover" />
+              )}
+              <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-accent px-1.5 py-0.5 font-mono text-[0.55rem] text-on-accent">new</span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => {
+                  URL.revokeObjectURL(a.preview);
+                  onAdded((prev) => prev.filter((x) => x.id !== a.id));
+                }}
+                aria-label={`Take new ${a.isVideo ? "video" : "photo"} ${i + 1} off this post`}
+                className={xBtn}
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <input ref={photoRef} type="file" accept={PHOTO_ACCEPT} multiple className="sr-only" onChange={(e) => void addFiles(e.target.files)} />
+      <input ref={videoRef} type="file" accept={VIDEO_ACCEPT} multiple className="sr-only" onChange={(e) => void addFiles(e.target.files)} />
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button
+          type="button"
+          disabled={busy || total >= MAX_FILES}
+          onClick={() => photoRef.current?.click()}
+          className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] text-muted transition-colors hover:text-accent disabled:opacity-40"
+        >
+          <span aria-hidden className="text-sm leading-none">📷</span>
+          Add photos
+        </button>
+        <button
+          type="button"
+          disabled={busy || total >= MAX_FILES}
+          onClick={() => videoRef.current?.click()}
+          className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] text-muted transition-colors hover:text-accent disabled:opacity-40"
+        >
+          <span aria-hidden className="text-sm leading-none">🎥</span>
+          Add a video
+        </button>
+        <span className="font-mono text-[0.6rem] text-muted">
+          {total} of {MAX_FILES}
+        </span>
+      </div>
+      {error && <p className="mt-2 font-mono text-[0.68rem] text-negative">{error}</p>}
+      {shrinking && <ShrinkBar at={shrinking} />}
+      {uploading && <UploadBar watch={watch} startedAt={startedAt.current} onStop={() => stopper.current?.abort()} />}
+    </div>
+  );
+}
+
 function ShrinkBar({ at }: { at: PrepProgress & { name: string } }) {
   const left = shrinkLeft(at);
   const pct = at.ratio === null ? null : Math.round(at.ratio * 100);
