@@ -27,10 +27,12 @@ export default async function SignInPage({
   // to the invitation they came to accept) rather than to a journey.
   const cb = searchParams.callbackUrl ?? "";
   const forClinician = /^\/doctor(\/[A-Za-z0-9/_-]*)?$/.test(cb);
+  // A doula comes in by her own door too — lib/doula.ts.
+  const forDoula = /^\/doula(\/[A-Za-z0-9/_-]*)?$/.test(cb);
   const forInvite = forClinician && cb.startsWith("/doctor/invite/");
 
   const session = await auth();
-  if (session?.user) redirect(forClinician ? cb : "/journey");
+  if (session?.user) redirect(forClinician || forDoula ? cb : "/journey");
 
   const justReset = searchParams.reset === "1";
   const invited = !!searchParams.callbackUrl?.includes("invite=");
@@ -99,7 +101,7 @@ export default async function SignInPage({
               words={words}
               // A clinician without an account makes a clinician one — or,
               // from an invitation, goes back to it, where that is offered.
-              createHref={forInvite ? cb : forClinician ? "/doctor/join" : undefined}
+              createHref={forInvite ? cb : forClinician ? "/doctor/join" : forDoula ? "/doula/join" : undefined}
             />
           </div>
           {/* The other door, said plainly, whichever one they came in by. */}

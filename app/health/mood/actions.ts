@@ -95,6 +95,23 @@ export async function setMoodForPartner(id: string, share: boolean): Promise<Res
   return { ok: true };
 }
 
+/** Showing one result to her doula(s), or not. Off until she says; they are not notified. */
+export async function setMoodForDoula(id: string, share: boolean): Promise<Result> {
+  const a = await her();
+  if (!a) return NOPE;
+  if (share) {
+    const linked = await prisma.doulaLink.findFirst({ where: { journeyId: a.journeyId, endedAt: null }, select: { id: true } });
+    if (!linked) return { ok: false, error: "You are not working with a doula in Oyun." };
+  }
+  const r = await prisma.moodCheck.updateMany({
+    where: { id, journeyId: a.journeyId, userId: a.userId },
+    data: { forDoulaAt: share ? new Date() : null },
+  });
+  if (r.count === 0) return { ok: false, error: "That result is no longer kept." };
+  revalidatePath("/health/mood");
+  return { ok: true };
+}
+
 export async function removeMoodCheck(id: string): Promise<Result> {
   const a = await her();
   if (!a) return NOPE;

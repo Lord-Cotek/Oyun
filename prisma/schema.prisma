@@ -107,6 +107,8 @@ model User {
   healthReadings      HealthReading[]      @relation("ReadingBy")
   /// Set when this person keeps a clinician's account — see lib/clinician.ts.
   clinician           Clinician?
+  /// A doula account kept beside their own — see lib/doula.ts.
+  doula               Doula?
   clinicianLinks      ClinicianLink[]      @relation("ClinicianLinkGrantedBy")
   clinicianInvites    ClinicianInvite[]    @relation("ClinicianInviteBy")
 }
@@ -366,6 +368,7 @@ model Journey {
   birthPrep         BirthPrep?
   moodChecks        MoodCheck[]
   babyLogs          BabyLog[]
+  doulaLinks        DoulaLink[]
   healthFiles       HealthFile[]
   medicationPlans   MedicationPlan[]
   medicationDoses   MedicationDose[]
@@ -2055,26 +2058,28 @@ model BabyLog {
 ///
 /// It is a screening questionnaire, not a diagnosis, and the page says so.
 model MoodCheck {
-  id          String    @id @default(cuid())
-  journeyId   String
-  journey     Journey   @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  id           String    @id @default(cuid())
+  journeyId    String
+  journey      Journey   @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   /// Whose answers these are. Not a relation, so they are never reached by
   /// way of somebody else's query on the user.
-  userId      String
+  userId       String
   /// Her eleven answers, each 0 to 3, in the order of the questions.
-  answers     Int[]
+  answers      Int[]
   /// The nine low-mood answers added up (0 to 27).
-  low         Int
+  low          Int
   /// The two worry answers added up (0 to 6).
-  worry       Int
+  worry        Int
   /// Her answer to the question about thoughts of self-harm (0 to 3).
-  selfHarm    Int
-  takenAt     DateTime  @default(now())
+  selfHarm     Int
+  takenAt      DateTime  @default(now())
   /// When she chose to show this result to her linked doctor. Null: not shown.
   forDoctorAt  DateTime?
   /// When she chose to show this one result to her partner. Null: not shown.
   /// He is shown what it comes to and what helps, never her answers one by one.
   forPartnerAt DateTime?
+  /// When she chose to show this one result to her doula(s). Null: not shown.
+  forDoulaAt   DateTime?
 
   @@index([journeyId, userId, takenAt])
 }
@@ -2415,4 +2420,98 @@ model ClinicianInvite {
 
   @@index([journeyId])
   @@index([email])
+}
+
+/// A doula — see lib/doula.ts.
+///
+/// Like a clinician, not a member of anybody's circle: an account of her own,
+/// a room of her own (/doula), and a short code. Unlike a clinician she
+/// teaches as well as reads, and invites the families she works with. She
+/// may also be in a family's circle as a friend; the two are kept apart.
+model Doula {
+  id          String        @id @default(cuid())
+  userId      String        @unique
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// As families will see it.
+  displayName String
+  practice    String?
+  /// A few lines about her, in her own words.
+  bio         String?
+  /// Her training and certifications, in her own words. Not checked by Oyun,
+  /// and never presented as if it were.
+  training    String?
+  /// Where she works, or "online".
+  area        String?
+  phone       String?
+  website     String?
+  code        String        @unique
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  links       DoulaLink[]
+  invites     DoulaInvite[]
+}
+
+/// A doula working with one family, and what the mother has chosen to share.
+///
+/// Only the mother makes or changes one. Either side can end it, and it ends
+/// at once: every doula page asks doulaAccess first.
+model DoulaLink {
+  id                String      @id @default(cuid())
+  doulaId           String
+  doula             Doula       @relation(fields: [doulaId], references: [id], onDelete: Cascade)
+  journeyId         String
+  journey           Journey     @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  /// The mother who agreed. Not a relation: the agreement is a fact about the
+  /// past and stays true whatever happens to accounts later.
+  grantedById       String
+  createdAt         DateTime    @default(now())
+  endedAt           DateTime?
+  /// "MOTHER" or "DOULA" — who ended it.
+  endedBy           String?
+  /// Whether her partner sees the doula's lessons and messages too. Hers to
+  /// decide, and to change.
+  partnerSees       Boolean     @default(true)
+  /// What the doula may read. Each is the mother's choice, off unless chosen.
+  shareHealth       Boolean     @default(false)
+  shareAppointments Boolean     @default(false)
+  shareBirthPrep    Boolean     @default(false)
+  /// Contractions as she times them, on the day.
+  shareLabour       Boolean     @default(false)
+  views             DoulaView[]
+
+  @@unique([doulaId, journeyId])
+  @@index([journeyId])
+}
+
+/// Each time a doula opens a family's records — shown to the mother.
+model DoulaView {
+  id     String    @id @default(cuid())
+  linkId String
+  link   DoulaLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  at     DateTime  @default(now())
+
+  @@index([linkId, at])
+}
+
+/// A doula inviting a mother by email. The mother accepts — choosing what to
+/// share — or declines. The link in the email carries a token; only its hash
+/// is kept.
+model DoulaInvite {
+  id          String    @id @default(cuid())
+  doulaId     String
+  doula       Doula     @relation(fields: [doulaId], references: [id], onDelete: Cascade)
+  email       String
+  /// As the doula typed it, for the greeting.
+  motherName  String?
+  note        String?
+  tokenHash   String    @unique
+  createdAt   DateTime  @default(now())
+  sentAt      DateTime  @default(now())
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  declinedAt  DateTime?
+  cancelledAt DateTime?
+
+  @@index([email])
+  @@index([doulaId])
 }

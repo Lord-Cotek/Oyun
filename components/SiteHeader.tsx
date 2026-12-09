@@ -15,6 +15,7 @@ import { getLang } from "@/lib/lang";
 import { sayIn, wordsFor } from "@/lib/i18n";
 import { isGeneral, wordsForVoice } from "@/lib/voice";
 import { ClinicianHeader } from "@/components/doctor/ClinicianHeader";
+import { DoulaHeader } from "@/components/doula/DoulaHeader";
 
 type ActiveKey =
   | "journey"
@@ -32,7 +33,8 @@ type ActiveKey =
   | "scripture"
   | "registry"
   | "shared"
-  | "health";
+  | "health"
+  | "doula";
 
 export async function SiteHeader({
   active,
@@ -52,8 +54,13 @@ export async function SiteHeader({
   let activeJourneyId: string | null = null;
   /** Keeps a clinician's account beside their own — see lib/clinician.ts. */
   let isClinician = false;
+  /** Keeps a doula account beside their own — see lib/doula.ts. */
+  let isDoula = false;
+  /** A doula this family member may see — the mother always, her partner if she let him in. */
+  let seesDoula = false;
   if (session?.user?.id) {
     isClinician = !!(await prisma.clinician.findUnique({ where: { userId: session.user.id }, select: { id: true } }));
+    isDoula = !!(await prisma.doula.findUnique({ where: { userId: session.user.id }, select: { id: true } }));
     const [count, membership, myJourneys] = await Promise.all([
       prisma.notification.count({ where: { userId: session.user.id, readAt: null } }),
       getActiveMembership(session.user.id),
@@ -72,11 +79,21 @@ export async function SiteHeader({
     }
     journeys = myJourneys;
     activeJourneyId = membership?.journey.id ?? null;
+    // "Your doula": always for the mother (it is also where she types a
+    // doula's code), and for her partner only once she has let him in.
+    if (membership?.role === "MOTHER") seesDoula = true;
+    else if (membership?.role === "PARTNER") {
+      seesDoula = !!(await prisma.doulaLink.findFirst({
+        where: { journeyId: membership.journey.id, endedAt: null, partnerSees: true },
+        select: { id: true },
+      }));
+    }
   }
   // A clinician in no journey at all has no family rooms: on the pages the
   // two kinds of account share (Settings), they get their own menu, not a
   // row of rooms that would each only turn them away.
   if (isClinician && journeys.length === 0) return <ClinicianHeader />;
+  if (isDoula && journeys.length === 0) return <DoulaHeader />;
   const ownsJourney = journeys.some((j) => j.isOwner);
   // How Oyun speaks to this reader — see lib/voice.ts. Without religious
   // content, the two rooms that are only worship are not offered, and the
@@ -127,6 +144,8 @@ export async function SiteHeader({
     ...(isHousehold
       ? [{ href: "/health", label: "Health", current: active === "health" }]
       : []),
+    // Her doula — lib/doula.ts. Under More: a room you visit, not a rhythm.
+    ...(seesDoula ? [{ href: "/my-doula", label: "Your doula", current: active === "doula" }] : []),
     // The nursery and the firsts belong to both parents — he keeps these too.
     ...(isHousehold && !inLoss
       ? [{ href: "/child", label: "Nursery", current: active === "nursery" }]
@@ -158,6 +177,8 @@ export async function SiteHeader({
     // Their patients, for a doctor or midwife who also has a journey of
     // their own. Under More: it is a different room, not a family one.
     ...(isClinician ? [{ href: "/doctor", label: "My patients", current: false }] : []),
+    // The families she supports as a doula. Under More: a different room.
+    ...(isDoula ? [{ href: "/doula", label: "My families", current: false }] : []),
     { href: "/help", label: "How this works", current: active === "help" },
     { href: "/settings", label: "Settings", current: active === "settings" },
   ];
@@ -188,6 +209,8 @@ export async function SiteHeader({
     "/appointments": "calendar",
     "/care": "heart",
     "/health": "pulse",
+    "/my-doula": "heart",
+    "/doula": "users",
     "/child": "star",
     "/firsts": "sparkles",
     "/circle": "users",
@@ -241,6 +264,7 @@ export async function SiteHeader({
             activeId={activeJourneyId}
             canStartOwn={!ownsJourney && journeys.length > 0}
             clinician={isClinician}
+            doula={isDoula}
           />
         </div>
 

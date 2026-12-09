@@ -1,0 +1,188 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { getActiveMembership } from "@/lib/data";
+import { doulaLine, visibleToFamily } from "@/lib/doula";
+import { SiteHeader } from "@/components/SiteHeader";
+import { PageHero } from "@/components/ui/PageHero";
+import { AcceptInvite, ChangeSharing, LinkByCode } from "@/components/my-doula/ShareChoices";
+
+export const metadata: Metadata = { title: "Your doula", robots: { index: false } };
+export const dynamic = "force-dynamic";
+
+const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+/**
+ * Your doula — the family's side of lib/doula.ts.
+ *
+ * The mother sees every doula she works with, the invitations waiting for
+ * her, and what each may see — and changes it here. Her partner sees a doula
+ * she let him into, and cannot change anything. Nobody else comes here.
+ */
+export default async function MyDoula() {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/sign-in?callbackUrl=/my-doula");
+  const active = await getActiveMembership(session.user.id);
+  if (!active) redirect("/onboarding");
+  const role = active.role;
+  if (role !== "MOTHER" && role !== "PARTNER") redirect("/journey");
+  const journeyId = active.journey.id;
+  const isMother = role === "MOTHER";
+  const motherFirst = active.journey.owner.name?.trim().split(/\s+/)[0] || "She";
+
+  const [links, partner, me] = await Promise.all([
+    prisma.doulaLink.findMany({
+      where: { journeyId, endedAt: null },
+      orderBy: { createdAt: "asc" },
+      include: { doula: true, views: { orderBy: { at: "desc" }, take: 1, select: { at: true } } },
+    }),
+    prisma.membership.findFirst({ where: { journeyId, role: "PARTNER" }, select: { user: { select: { name: true } } } }),
+    prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, emailVerified: true } }),
+  ]);
+  const shown = visibleToFamily(links, role);
+  const hasPartner = !!partner;
+
+  // Invitations waiting for her, by her confirmed address only: the address
+  // is the one thing that says an invitation is hers.
+  const invites =
+    isMother && me?.email && me.emailVerified
+      ? await prisma.doulaInvite.findMany({
+          where: {
+            email: me.email.toLowerCase(),
+            acceptedAt: null,
+            cancelledAt: null,
+            declinedAt: null,
+            expiresAt: { gt: new Date() },
+            doula: { userId: { not: session.user.id } },
+          },
+          include: { doula: true },
+          orderBy: { sentAt: "desc" },
+          take: 10,
+        })
+      : [];
+
+  return (
+    <>
+      <SiteHeader active="doula" />
+      <main className="mx-auto max-w-3xl px-6 pb-14">
+        <PageHero
+          eyebrow="Your doula"
+          title={isMother ? "Your doula." : `${motherFirst}'s doula.`}
+          lede={
+            isMother
+              ? "The person supporting you through pregnancy, birth and the weeks after — her lessons, classes and messages, and what you choose to share with her."
+              : `The doula ${motherFirst} works with. What she shares with her is ${motherFirst}'s to choose.`
+          }
+          compact
+        />
+
+        {invites.length > 0 && (
+          <section aria-labelledby="waiting" className="mt-6 space-y-4">
+            <h2 id="waiting" className="eyebrow text-accent">
+              Waiting for your answer
+            </h2>
+            {invites.map((i) => (
+              <div key={i.id} className="rounded-2xl border border-accent/40 bg-accent/[0.05] p-5">
+                <p className="font-serif text-xl text-ink">{doulaLine(i.doula)}</p>
+                <p className="mt-1 prose-serif-sm text-ink/85">would like to be your doula in Oyun.</p>
+                {i.note && <p className="mt-3 whitespace-pre-line border-l-2 border-accent/50 pl-3 prose-serif-sm text-ink">{i.note}</p>}
+                <div className="mt-4">
+                  <AcceptInvite inviteId={i.id} doulaName={i.doula.displayName} hasPartner={hasPartner} />
+                </div>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {shown.length > 0 ? (
+          <div className="mt-6 space-y-6">
+            {shown.map((l) => (
+              <section key={l.id} aria-label={l.doula.displayName} className="rounded-2xl border border-border bg-surface p-5">
+                <p className="font-serif text-2xl text-ink">{l.doula.displayName}</p>
+                {(l.doula.practice || l.doula.area) && (
+                  <p className="mt-0.5 font-mono text-xs text-muted">{[l.doula.practice, l.doula.area].filter(Boolean).join(" · ")}</p>
+                )}
+                {l.doula.bio && <p className="mt-3 max-w-prose whitespace-pre-line prose-serif-sm text-ink/90">{l.doula.bio}</p>}
+                {l.doula.training && (
+                  <p className="mt-2 max-w-prose whitespace-pre-line prose-serif-xs text-muted">
+                    <span className="text-ink/80">Training, in her words: </span>
+                    {l.doula.training}
+                  </p>
+                )}
+                {(l.doula.phone || l.doula.website) && (
+                  <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">
+                    {l.doula.phone && (
+                      <a href={`tel:${l.doula.phone.replace(/[^\d+]/g, "")}`} className="text-accent underline underline-offset-4">
+                        {l.doula.phone}
+                      </a>
+                    )}
+                    {l.doula.website && (
+                      <a href={l.doula.website} target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">
+                        {l.doula.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                      </a>
+                    )}
+                  </p>
+                )}
+
+                {isMother ? (
+                  <div className="mt-5 border-t border-border pt-4">
+                    <ChangeSharing
+                      linkId={l.id}
+                      doulaName={l.doula.displayName}
+                      hasPartner={hasPartner}
+                      initial={{
+                        partnerSees: l.partnerSees,
+                        shareBirthPrep: l.shareBirthPrep,
+                        shareAppointments: l.shareAppointments,
+                        shareHealth: l.shareHealth,
+                        shareLabour: l.shareLabour,
+                      }}
+                    />
+                    <p className="mt-3 prose-serif-xs text-muted">
+                      Working together since {day(l.createdAt)}.{" "}
+                      {l.views[0] ? `She last opened what you share on ${day(l.views[0].at)}.` : "She has not opened what you share yet."}
+                    </p>
+                  </div>
+                ) : (
+                  <p className="mt-4 border-t border-border pt-3 prose-serif-xs text-muted">
+                    Only {motherFirst} can change what is shared with her.
+                  </p>
+                )}
+              </section>
+            ))}
+          </div>
+        ) : (
+          invites.length === 0 && (
+            <p className="mt-6 max-w-prose prose-serif-sm text-muted">
+              {isMother
+                ? "You are not working with a doula in Oyun yet. If your doula uses Oyun she can invite you by email, or give you her code to type below."
+                : `${motherFirst} has not shared a doula with you.`}
+            </p>
+          )
+        )}
+
+        {isMother && (
+          <section aria-labelledby="by-code" className="mt-8 rounded-2xl border border-border bg-surface/60 p-5">
+            <h2 id="by-code" className="font-serif text-xl text-ink">
+              Have your doula&rsquo;s code?
+            </h2>
+            <p className="mb-3 mt-1 prose-serif-xs text-muted">It starts with D, like DK7-3PMQ. You will see who she is before anything is shared.</p>
+            <LinkByCode hasPartner={hasPartner} />
+          </section>
+        )}
+
+        {isMother && (
+          <p className="mt-8 prose-serif-xs text-muted">
+            A doula supports you; she is not your doctor or midwife. For anything urgent, see{" "}
+            <Link href="/health/when-to-call" className="underline underline-offset-4 hover:text-accent">
+              When to call
+            </Link>
+            .
+          </p>
+        )}
+      </main>
+    </>
+  );
+}

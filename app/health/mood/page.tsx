@@ -101,12 +101,19 @@ export default async function MoodPage() {
     prisma.moodCheck.findMany({
       where: { journeyId: journey.id, userId: session.user.id },
       orderBy: { takenAt: "desc" },
-      select: { id: true, low: true, worry: true, selfHarm: true, takenAt: true, forDoctorAt: true, forPartnerAt: true },
+      select: { id: true, low: true, worry: true, selfHarm: true, takenAt: true, forDoctorAt: true, forPartnerAt: true, forDoulaAt: true },
     }),
     prisma.clinicianLink.count({ where: { journeyId: journey.id, endedAt: null } }),
     prisma.membership.findFirst({ where: { journeyId: journey.id, role: "PARTNER" }, select: { user: { select: { name: true } } } }),
   ]);
   const partnerName = partner ? partner.user.name?.trim().split(/\s+/)[0] || "my partner" : null;
+  // Her doula, if she works with one in Oyun — lib/doula.ts.
+  const doulaLink = await prisma.doulaLink.findFirst({
+    where: { journeyId: journey.id, endedAt: null },
+    orderBy: { createdAt: "asc" },
+    select: { doula: { select: { displayName: true } } },
+  });
+  const doulaName = doulaLink ? doulaLink.doula.displayName.split(/\s+/)[0] : null;
 
   return (
     <>
@@ -146,6 +153,8 @@ export default async function MoodPage() {
                       forPartner={k.forPartnerAt !== null}
                       hasDoctor={doctors > 0}
                       partnerName={partnerName}
+                      forDoula={k.forDoulaAt !== null}
+                      doulaName={doulaName}
                     />
                   </li>
                 );

@@ -22,7 +22,8 @@ export type NotificationType =
   | "membership"
   | "dose_reminder"
   | "health_check"
-  | "health_shared";
+  | "health_shared"
+  | "doula";
 
 interface NotifyInput {
   userId: string;

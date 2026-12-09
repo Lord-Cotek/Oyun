@@ -78,6 +78,7 @@ export const CATEGORY_OF: Record<NotificationType, NotifyCategory> = {
   membership: "house",
   // Her partner made a doctor link to her report: hers to know about.
   health_shared: "house",
+  doula: "house",
   // Somebody taking something off the registry. Housekeeping rather than the
   // diary: it is an arrangement being made, the same shape as an invitation
   // being accepted, and it is only ever sent to the two who keep the journey.

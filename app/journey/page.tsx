@@ -91,6 +91,8 @@ export default async function JourneyPage() {
     // A doctor or midwife with no journey of their own came for their
     // patients, not for a due-date form — see lib/clinician.ts.
     if (await clinicianOf(session.user.id)) redirect("/doctor");
+    // Likewise a doula in no journey of her own: her families — lib/doula.ts.
+    if (await prisma.doula.findUnique({ where: { userId: session.user.id }, select: { id: true } })) redirect("/doula");
     return <EmptyState />;
   }
 

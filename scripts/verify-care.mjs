@@ -344,7 +344,7 @@ const MC = jiti(path.join(root, "lib/mood-check.ts"));
   check(PHS.every((ph) => !BANNED.test(MC.moodIntro(ph).join(" "))) && /your partner sees a result only if you choose to show him that one/.test(MC.moodIntro("pregnancy").join(" ")) && /Nobody in your circle can ever see them/.test(MC.moodIntro("pregnancy").join(" ")), "the introduction is the same for everybody and says who can and cannot see her answers");
 
   const ma = read("app/health/mood/actions.ts");
-  check(/active\.role !== "MOTHER"\) return null/.test(ma) && (ma.match(/const a = await her\(\);\n  if \(!a\) return NOPE;/g) || []).length === 4, "every mood action is the mother's alone");
+  check(/active\.role !== "MOTHER"\) return null/.test(ma) && (ma.match(/const a = await her\(\);\n  if \(!a\) return NOPE;/g) || []).length === 5, "every mood action is the mother's alone");
   check((ma.match(/userId: a\.userId/g) || []).length >= 4, "and only ever on her own results");
   check(/scoreMood\(clean\)/.test(ma), "a kept score is worked out on the server from her answers, never taken from the phone");
   const form = read("components/health/mood/MoodCheckForm.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -380,9 +380,11 @@ const MC = jiti(path.join(root, "lib/mood-check.ts"));
   check(/forPartnerAt\s+DateTime\?/.test(read("prisma/schema.prisma")), "showing a result to her partner is off until she turns it on");
   const doc2 = read("app/doctor/p/[link]/page.tsx");
   check(/where: \{ journeyId, forDoctorAt: \{ not: null \} \}/.test(doc2.slice(doc2.indexOf("async function MoodTab"), doc2.indexOf("async function PostsTab"))), "her doctor is given a result only once she has switched that on for it");
+  const dou = read("app/doula/f/[link]/page.tsx");
+  check(/where: \{ journeyId, forDoulaAt: \{ not: null \} \}/.test(dou.slice(dou.indexOf("async function Mood("))), "her doula is given a result only once she has switched that on for it");
   const users = (dir) => { const out = []; const walk = (d) => { for (const e of readdirSync(path.join(root, d), { withFileTypes: true })) { const f = path.join(d, e.name); if (e.isDirectory()) walk(f); else if (/\.tsx?$/.test(e.name) && /moodCheck\b/.test(read(f))) out.push(f); } }; walk(dir); return out; };
   const touching = [...users("app"), ...users("lib"), ...users("components")].sort();
-  check(JSON.stringify(touching) === JSON.stringify(["app/doctor/p/[link]/page.tsx", "app/health/mood/actions.ts", "app/health/mood/page.tsx", "lib/health-export.ts"]), "nothing else in the app reads mood checks — not the assistant, not an email, not a notification: " + touching.join(", "));
+  check(JSON.stringify(touching) === JSON.stringify(["app/doctor/p/[link]/page.tsx", "app/doula/f/[link]/page.tsx", "app/health/mood/actions.ts", "app/health/mood/page.tsx", "lib/health-export.ts"]), "nothing else in the app reads mood checks — not the assistant, not an email, not a notification: " + touching.join(", "));
   check(!/mood/i.test(read("vercel.json")), "and no scheduled job reminds her to take one");
 }
 

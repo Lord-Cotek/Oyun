@@ -6,14 +6,14 @@ import { usePathname } from "next/navigation";
 export type ClinicianNavItem = { href: string; label: string };
 
 /** The clinician's links on a wide screen, the current one marked. */
-export function ClinicianNav({ items }: { items: ClinicianNavItem[] }) {
+export function ClinicianNav({ items, label = "Clinician" }: { items: ClinicianNavItem[]; label?: string }) {
   const pathname = usePathname() || "/";
   // Longest match wins, so /doctor/p/… lights "Patients" and nothing else.
   const best = items
     .filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <nav aria-label="Clinician" className="hidden items-center gap-1 font-mono text-xs lg:flex">
+    <nav aria-label={label} className="hidden items-center gap-1 font-mono text-xs lg:flex">
       {items.map((i) => (
         <Link
           key={i.href}

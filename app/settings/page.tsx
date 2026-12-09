@@ -60,6 +60,7 @@ export default async function SettingsPage() {
 
   const isMother = active?.role === "MOTHER";
   // Whether they also keep a clinician account — see lib/clinician.ts.
+  const doula = await prisma.doula.findUnique({ where: { userId: session.user.id }, select: { displayName: true, code: true } });
   const clinician = await prisma.clinician.findUnique({
     where: { userId: session.user.id },
     select: { displayName: true, title: true, practice: true, code: true },
@@ -267,6 +268,35 @@ export default async function SettingsPage() {
                 </p>
                 <Link href="/doctor/join" className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 font-mono text-xs text-ink hover:border-accent">
                   Set up a clinician account
+                </Link>
+              </>
+            )}
+          </Card>
+
+          {/* One person, two rooms again: their own life in Oyun, and — if they
+              are a doula — the families they support. See lib/doula.ts. Their
+              choice of how Oyun speaks to them carries over to that room. */}
+          <Card className="p-8" id="doula">
+            <Eyebrow className="mb-3">For doulas</Eyebrow>
+            {doula ? (
+              <>
+                <p className="prose-serif-sm text-ink">
+                  You have a doula account as <span className="font-medium">{doula.displayName}</span>. Your code is{" "}
+                  <span className="font-mono">{doula.code}</span>.
+                </p>
+                <Link href="/doula" className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-border px-4 font-mono text-xs text-ink hover:border-accent">
+                  Open my families
+                </Link>
+              </>
+            ) : (
+              <>
+                <p className="mb-4 prose-serif-xs text-muted">
+                  Are you a doula? Add a doula account beside this one — the same sign-in, kept apart from anything of your
+                  own. Invite the families you support, send them lessons and classes, and see what each mother chooses to
+                  share with you.
+                </p>
+                <Link href="/doula/join" className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 font-mono text-xs text-ink hover:border-accent">
+                  Set up a doula account
                 </Link>
               </>
             )}

@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ConfirmButton } from "@/components/ui/Confirm";
-import { removeMoodCheck, setMoodForDoctor, setMoodForPartner } from "@/app/health/mood/actions";
+import { removeMoodCheck, setMoodForDoctor, setMoodForDoula, setMoodForPartner } from "@/app/health/mood/actions";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -60,6 +60,8 @@ export function KeptMoodControls({
   forPartner,
   hasDoctor,
   partnerName,
+  forDoula = false,
+  doulaName = null,
 }: {
   id: string;
   forDoctor: boolean;
@@ -67,6 +69,9 @@ export function KeptMoodControls({
   hasDoctor: boolean;
   /** Her partner's first name, or null when there is no partner on the journey. */
   partnerName: string | null;
+  forDoula?: boolean;
+  /** Her doula's first name, or null when she works with no doula in Oyun. */
+  doulaName?: string | null;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -78,6 +83,7 @@ export function KeptMoodControls({
           <Switch label={`Show this one to ${partnerName}`} shared={forPartner} onSet={(want) => setMoodForPartner(id, want)} onError={setError} />
         )}
         {hasDoctor && <Switch label="Show this one to my doctor" shared={forDoctor} onSet={(want) => setMoodForDoctor(id, want)} onError={setError} />}
+        {doulaName && <Switch label={`Show this one to ${doulaName}, my doula`} shared={forDoula} onSet={(want) => setMoodForDoula(id, want)} onError={setError} />}
       </div>
       {partnerName && forPartner && (
         <p className="prose-serif-xs text-muted">

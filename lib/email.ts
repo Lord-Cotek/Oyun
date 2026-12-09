@@ -993,6 +993,80 @@ export async function sendClinicianInviteEmail({
   });
 }
 
+/**
+ * A doula inviting a mother to work with her in Oyun — lib/doula.ts.
+ *
+ * For somebody who may not use Oyun yet: who is asking, what joining means
+ * (lessons and classes from her doula, and she chooses what to share), that
+ * nothing is shared until she says so, and one button. A reply goes to the
+ * doula herself.
+ */
+export async function sendDoulaInviteEmail({
+  to,
+  motherName,
+  doulaName,
+  doulaLine,
+  doulaEmail,
+  note,
+  link,
+  expires,
+}: {
+  to: string;
+  motherName: string | null;
+  doulaName: string;
+  doulaLine: string;
+  doulaEmail: string | null;
+  note: string | null;
+  link: string;
+  expires: string;
+}): Promise<boolean> {
+  const who = escapeHtml(doulaName);
+  const hello = motherName?.trim() ? `Hello ${escapeHtml(motherName.trim())},` : "Hello,";
+  const paras = (note ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+  const html = shell(`
+    <p style="font-size:16px;line-height:1.6;color:#ECE8DE;">${hello}</p>
+    <p style="font-size:14px;line-height:1.7;color:#ECE8DE;">
+      ${escapeHtml(doulaLine)} would like to support you through your pregnancy and the weeks after, using Oyun.
+    </p>
+    ${paras.map((p) => `<p style="font-size:14px;line-height:1.7;color:#ECE8DE;border-left:2px solid #C9A227;padding-left:10px;">${escapeHtml(p).replace(/\n/g, "<br/>")}</p>`).join("")}
+    <p style="margin:24px 0;">
+      <a href="${escapeHtml(link)}" style="display:inline-block;background:#E6A94E;color:#0B0E14;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px;">See the invitation</a>
+    </p>
+    <p style="font-size:13px;line-height:1.7;color:#ECE8DE;">
+      In Oyun, ${who} can send you lessons, videos and classes, and you can message each other. You choose what, if anything, she may see of your own records — your birth preferences, appointments, health report — and you can change it or stop at any time.
+    </p>
+    <p style="font-size:12px;line-height:1.6;color:#8A9099;">
+      Nothing is shared until you accept and choose. If you do not use Oyun yet, the button lets you create a free account with this email address first.
+    </p>
+    <p style="font-size:12px;line-height:1.6;color:#8A9099;">
+      This invitation is for ${escapeHtml(to)} and is open until ${escapeHtml(expires)}. Replying to this email goes to ${who}. If you were not expecting it, you can ignore it.
+    </p>
+    <p style="font-size:11px;line-height:1.6;color:#8A9099;">If the button does not work, paste this into your browser:<br/>${escapeHtml(link)}</p>
+  `);
+  const text = [
+    motherName?.trim() ? `Hello ${motherName.trim()},` : "Hello,",
+    "",
+    `${doulaLine} would like to support you through your pregnancy and the weeks after, using Oyun.`,
+    ...(paras.length ? ["", ...paras] : []),
+    "",
+    `See the invitation: ${link}`,
+    "",
+    `In Oyun, ${doulaName} can send you lessons, videos and classes, and you can message each other. You choose what, if anything, she may see of your own records, and you can change it or stop at any time.`,
+    "",
+    "Nothing is shared until you accept and choose. If you do not use Oyun yet, the link lets you create a free account with this email address first.",
+    "",
+    `This invitation is for ${to} and is open until ${expires}. Replying to this email goes to ${doulaName}.`,
+  ].join("\n");
+  return sendEmail({
+    to,
+    subject: `${doulaName} would like to be your doula in Oyun`,
+    html,
+    text,
+    kind: "doula-invite",
+    replyTo: doulaEmail ?? undefined,
+  });
+}
+
 export async function sendBroadcastEmail({
   to,
   userId,

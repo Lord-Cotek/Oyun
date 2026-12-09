@@ -180,6 +180,19 @@ export default function Landing() {
               How it works
             </a>
           </div>
+          {/* And doulas, by theirs — lib/doula.ts. */}
+          <div className="mt-3 inline-flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-border bg-surface px-4 py-3">
+            <span className="font-serif text-base text-ink">A doula?</span>
+            <a href="/sign-in?callbackUrl=/doula" className="inline-flex min-h-9 items-center font-mono text-xs text-accent underline underline-offset-4">
+              Doula sign in
+            </a>
+            <a href="/doula/join" className="inline-flex min-h-9 items-center font-mono text-xs text-accent underline underline-offset-4">
+              Create a doula account
+            </a>
+            <a href="/doulas" className="inline-flex min-h-9 items-center font-mono text-xs text-muted underline underline-offset-4">
+              How it works
+            </a>
+          </div>
 
           {/* The two questions a stranger actually has, answered before they
               have to go looking. */}

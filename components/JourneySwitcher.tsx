@@ -18,12 +18,15 @@ export function JourneySwitcher({
   activeId,
   canStartOwn,
   clinician = false,
+  doula = false,
 }: {
   journeys: JourneyItem[];
   activeId: string | null;
   canStartOwn: boolean;
   /** Keeps a clinician account too — the way across to their patients. */
   clinician?: boolean;
+  /** Keeps a doula account too — the way across to her families. */
+  doula?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [, start] = useTransition();
@@ -39,7 +42,7 @@ export function JourneySwitcher({
   }, [open]);
 
   // Nothing to offer: a single journey they own → the brand already says it.
-  if (journeys.length <= 1 && !canStartOwn && !clinician) return null;
+  if (journeys.length <= 1 && !canStartOwn && !clinician && !doula) return null;
 
   const active = journeys.find((j) => j.id === activeId) ?? journeys[0];
 
@@ -117,6 +120,21 @@ export function JourneySwitcher({
             >
               <span className="block font-mono text-sm text-ink">My patients</span>
               <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">Your clinician account</span>
+            </button>
+          )}
+          {/* A doula who is also on a journey of her own: her families are a
+              different room, one tap away. */}
+          {doula && (
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                router.push("/doula");
+              }}
+              className="block w-full border-t border-border px-4 py-3 text-left transition-colors hover:bg-bg"
+            >
+              <span className="block font-mono text-sm text-ink">My families</span>
+              <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">Your doula account</span>
             </button>
           )}
         </div>
