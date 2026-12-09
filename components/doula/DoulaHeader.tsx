@@ -20,6 +20,8 @@ import { ClinicianNav, type ClinicianNavItem } from "@/components/doctor/Clinici
 export const DOULA_SECTIONS: { href: string; label: string; icon: Tab["icon"] }[] = [
   { href: "/doula", label: "Families", icon: "users" },
   { href: "/doula/library", label: "Library", icon: "book" },
+  { href: "/doula/courses", label: "Courses", icon: "rows" },
+  { href: "/doula/classes", label: "Classes", icon: "calendar" },
 ];
 
 export async function DoulaHeader() {
@@ -52,7 +54,10 @@ export async function DoulaHeader() {
   };
   const asTab = (i: ClinicianNavItem): Tab => ({ href: i.href, label: i.label, icon: ICON[i.href] ?? "star" });
   // Four in the bar at most; the rest under More, as everywhere in Oyun.
-  const primary = items.filter((i) => i.href !== "/doulas" && i.href !== "/doctor");
+  // "My journey" stays one tap away for a doula with a journey of her own;
+  // Courses, used least day to day, gives way to it on a phone.
+  const rank = (h: string) => (h === "/doula/courses" ? 1 : 0);
+  const primary = items.filter((i) => i.href !== "/doulas" && i.href !== "/doctor").sort((a, b) => rank(a.href) - rank(b.href));
   const tabs = primary.slice(0, 4).map(asTab);
   const more = [...primary.slice(4), ...items.filter((i) => i.href === "/doulas" || i.href === "/doctor")].map(asTab);
 

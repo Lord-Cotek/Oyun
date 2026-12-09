@@ -20,9 +20,10 @@ export type LessonDraft = {
   checklist: string;
   faith: boolean;
   audience: string;
+  draft: boolean;
 };
 
-const EMPTY: LessonDraft = { title: "", kind: "ARTICLE", body: "", url: "", mediaUrl: "", imageUrl: "", checklist: "", faith: false, audience: "BOTH" };
+const EMPTY: LessonDraft = { title: "", kind: "ARTICLE", body: "", url: "", mediaUrl: "", imageUrl: "", checklist: "", faith: false, audience: "BOTH", draft: false };
 
 /** One file, uploaded to the app's storage as soon as it is picked. */
 function Upload({
@@ -202,6 +203,16 @@ export function LessonEditor({ id, initial }: { id?: string; initial?: Partial<L
           </span>
         </label>
       </div>
+
+      {(id && initial?.draft) || d.draft ? (
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-dashed border-border px-3 py-3">
+          <input id="lesson-draft" type="checkbox" checked={d.draft} onChange={(e) => set("draft", e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-[var(--accent)]" />
+          <span>
+            <span className="block prose-serif-sm text-ink">Still writing</span>
+            <span className="block prose-serif-xs text-muted">Families won&rsquo;t receive it, by hand or through a course, until you untick this.</span>
+          </span>
+        </label>
+      ) : null}
 
       {error && <p className="font-mono text-xs text-negative" role="alert">{error}</p>}
       <div className="flex items-center gap-3">

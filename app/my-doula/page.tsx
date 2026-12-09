@@ -5,7 +5,11 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveMembership } from "@/lib/data";
 import { doulaLine, visibleToFamily } from "@/lib/doula";
-import { faithFold, kindLabel, lessonVisibleTo } from "@/lib/doula-lessons";
+import { FAITH_FOLD_LABEL, faithFold, kindLabel, lessonVisibleTo } from "@/lib/doula-lessons";
+import { PEOPLE_MAX, classWhen, familyPosition, isReleased, placesLeft, releaseLabel, releaseOrder } from "@/lib/doula-courses";
+import { releaseCourses } from "@/lib/doula-release";
+import { Linked } from "@/components/ui/Linked";
+import { ClassAnswer } from "@/components/my-doula/ClassAnswer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PageHero } from "@/components/ui/PageHero";
 import { AcceptInvite, ChangeSharing, LinkByCode } from "@/components/my-doula/ShareChoices";
@@ -40,10 +44,14 @@ export default async function MyDoula() {
       include: { doula: true, views: { orderBy: { at: "desc" }, take: 1, select: { at: true } } },
     }),
     prisma.membership.findFirst({ where: { journeyId, role: "PARTNER" }, select: { user: { select: { name: true } } } }),
-    prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, emailVerified: true, voice: true } }),
+    prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, emailVerified: true, voice: true, timeZone: true } }),
   ]);
   const shown = visibleToFamily(links, role);
   const hasPartner = !!partner;
+
+  // Anything a course has due for this family goes out now, not tomorrow
+  // morning. Safe to run on every visit: nothing is released twice.
+  if (shown.length) await releaseCourses({ linkIds: shown.map((l) => l.id) }).catch(() => {});
 
   // What each doula has sent, as this reader may see it: a lesson for the
   // other one of them is not listed, and one with faith content is named
@@ -72,6 +80,63 @@ export default async function MyDoula() {
       }));
   const WEEK = 7 * 86_400_000;
   const nowMs = Date.now();
+  const tz = me?.timeZone || "UTC";
+  const pos = familyPosition(active.journey.dueDate, active.journey.status);
+
+  // Courses this family is on: how far along, and what comes next.
+  const enrols = shown.length
+    ? await prisma.doulaEnrol.findMany({
+        where: { linkId: { in: shown.map((l) => l.id) }, course: { archivedAt: null } },
+        select: {
+          linkId: true,
+          course: { select: { id: true, title: true, about: true, items: { where: { lesson: { draft: false, archivedAt: null } }, select: { release: true, releaseAt: true, lesson: { select: { audience: true } } } } } },
+        },
+      })
+    : [];
+  const coursesFor = (l: (typeof shown)[number]) =>
+    enrols
+      .filter((e) => e.linkId === l.id)
+      .map((e) => {
+        const mine = e.course.items.filter((i) => lessonVisibleTo(i.lesson.audience, role, l.partnerSees));
+        const out = mine.filter((i) => isReleased(i.release, i.releaseAt, pos));
+        const next = mine.filter((i) => !isReleased(i.release, i.releaseAt, pos)).sort((a, b) => releaseOrder(a.release, a.releaseAt) - releaseOrder(b.release, b.releaseAt))[0];
+        return { id: e.course.id, title: e.course.title, about: e.course.about, out: out.length, total: mine.length, next: next && !pos.loss ? releaseLabel(next.release, next.releaseAt) : null };
+      });
+
+  // Classes this family is invited to, still to come (or just cancelled).
+  const seats = shown.length
+    ? await prisma.doulaSeat.findMany({
+        where: { linkId: { in: shown.map((l) => l.id) }, class: { startsAt: { gte: new Date(nowMs - 3 * 3_600_000) } } },
+        orderBy: { class: { startsAt: "asc" } },
+        take: 40,
+        select: {
+          linkId: true,
+          answer: true,
+          people: true,
+          class: {
+            select: {
+              id: true,
+              title: true,
+              about: true,
+              startsAt: true,
+              minutes: true,
+              place: true,
+              onlineUrl: true,
+              capacity: true,
+              faith: true,
+              audience: true,
+              showNames: true,
+              cancelledAt: true,
+              seats: {
+                where: { link: { endedAt: null } },
+                select: { linkId: true, answer: true, people: true, link: { select: { journey: { select: { owner: { select: { name: true } } } } } } },
+              },
+            },
+          },
+        },
+      })
+    : [];
+  const classesFor = (l: (typeof shown)[number]) => seats.filter((s) => s.linkId === l.id && lessonVisibleTo(s.class.audience, role, l.partnerSees));
 
   // Invitations waiting for her, by her confirmed address only: the address
   // is the one thing that says an invitation is hers.
@@ -162,9 +227,9 @@ export default async function MyDoula() {
                   return (
                     <div className="mt-5 border-t border-border pt-4">
                       <p className="eyebrow mb-2 text-muted">From {first}</p>
-                      <ul className="divide-y divide-border/60" data-testid="doula-lessons">
-                        {ls.map((x) => (
-                          <li key={x.id}>
+                      {(() => {
+                        const Item = ({ x }: { x: (typeof ls)[number] }) => (
+                          <li>
                             <Link href={`/my-doula/lesson/${x.id}`} className="flex items-baseline justify-between gap-3 py-2.5 hover:text-accent">
                               <span className="min-w-0">
                                 <span className="block prose-serif-sm text-ink">{x.title}</span>
@@ -177,11 +242,114 @@ export default async function MyDoula() {
                               </span>
                             </Link>
                           </li>
-                        ))}
-                      </ul>
+                        );
+                        // The newest six, then the rest folded, so the room stays short.
+                        return (
+                          <div data-testid="doula-lessons">
+                            <ul className="divide-y divide-border/60">
+                              {ls.slice(0, 6).map((x) => (
+                                <Item key={x.id} x={x} />
+                              ))}
+                            </ul>
+                            {ls.length > 6 && (
+                              <details className="mt-1">
+                                <summary className="cursor-pointer py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">All {ls.length} lessons</summary>
+                                <ul className="divide-y divide-border/60">
+                                  {ls.slice(6).map((x) => (
+                                    <Item key={x.id} x={x} />
+                                  ))}
+                                </ul>
+                              </details>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
                   );
                 })()}
+
+                {coursesFor(l).length > 0 && (
+                  <div className="mt-5 border-t border-border pt-4" data-testid="doula-courses">
+                    <p className="eyebrow mb-2 text-muted">Courses</p>
+                    <ul className="space-y-3">
+                      {coursesFor(l).map((c) => (
+                        <li key={c.id}>
+                          <p className="font-serif text-lg text-ink">{c.title}</p>
+                          {c.about && <p className="prose-serif-xs text-muted">{c.about}</p>}
+                          <p className="mt-0.5 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                            {c.out} of {c.total} lessons so far{c.next ? ` · next: ${c.next.toLowerCase()}` : ""}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {classesFor(l).length > 0 && (
+                  <div className="mt-5 border-t border-border pt-4">
+                    <p className="eyebrow mb-2 text-muted">Classes</p>
+                    <ul className="space-y-4">
+                      {classesFor(l).map((s) => {
+                        const k = s.class;
+                        const folded = faithFold(k.faith, me?.voice);
+                        const going = k.seats.filter((x) => x.answer === "YES");
+                        const left = placesLeft(k.capacity, k.seats);
+                        const names = going
+                          .filter((x) => x.linkId !== l.id)
+                          .map((x) => x.link.journey.owner.name?.trim().split(/\s+/)[0])
+                          .filter(Boolean);
+                        const details = (
+                          <div className="space-y-2">
+                            <p className="font-mono text-xs text-ink">
+                              {classWhen(k.startsAt, tz)} · {k.minutes} min
+                            </p>
+                            {k.place && <p className="whitespace-pre-line prose-serif-xs text-ink">{k.place}</p>}
+                            {k.onlineUrl && !k.cancelledAt && (
+                              <a href={k.onlineUrl} target="_blank" rel="noopener noreferrer" className="inline-block break-all font-mono text-xs text-accent underline underline-offset-4">
+                                Join online ↗
+                              </a>
+                            )}
+                            {k.about && (
+                              <p className="max-w-prose whitespace-pre-line prose-serif-xs text-ink/85">
+                                <Linked text={k.about} />
+                              </p>
+                            )}
+                            <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted" data-testid="class-going">
+                              {going.reduce((n, x) => n + x.people, 0)} going
+                              {left != null ? ` · ${left} ${left === 1 ? "place" : "places"} left` : ""}
+                              {k.showNames && names.length ? ` · with ${names.join(", ")}` : ""}
+                            </p>
+                          </div>
+                        );
+                        return (
+                          <li key={k.id} id={`class-${k.id}`} className="scroll-mt-24 rounded-xl border border-border bg-bg/40 p-4">
+                            {k.cancelledAt ? (
+                              <p className="prose-serif-sm text-muted">
+                                <span className="line-through">{folded ? "A class" : k.title}</span> · cancelled
+                              </p>
+                            ) : folded ? (
+                              <details>
+                                <summary className="cursor-pointer prose-serif-sm text-ink">A class · {FAITH_FOLD_LABEL.toLowerCase()}</summary>
+                                <p className="mt-2 font-serif text-lg text-ink">{k.title}</p>
+                                <div className="mt-1">{details}</div>
+                              </details>
+                            ) : (
+                              <>
+                                <p className="font-serif text-lg text-ink">{k.title}</p>
+                                <div className="mt-1">{details}</div>
+                              </>
+                            )}
+                            {!k.cancelledAt && k.startsAt.getTime() > nowMs && (
+                              <div className="mt-3">
+                                <ClassAnswer classId={k.id} answer={s.answer} people={s.people} max={PEOPLE_MAX} />
+                              </div>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
 
                 {isMother ? (
                   <div className="mt-5 border-t border-border pt-4">

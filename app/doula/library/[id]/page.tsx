@@ -61,6 +61,7 @@ export default async function LessonPage({ params, searchParams }: { params: { i
               checklist: l.checklist.join("\n"),
               faith: l.faith,
               audience: l.audience,
+              draft: l.draft,
             }}
           />
           <Link href={`/doula/library/${l.id}`} className="mt-4 inline-block font-mono text-xs text-muted underline underline-offset-4">
@@ -73,6 +74,7 @@ export default async function LessonPage({ params, searchParams }: { params: { i
             <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
               <span>For {AUDIENCES.find((a) => a.key === l.audience)?.label.toLowerCase() ?? "both of them"}</span>
               {l.faith && <span>Includes faith content</span>}
+              {l.draft && <span className="text-accent">Still writing</span>}
               <Link href={`/doula/library/${l.id}?edit=1`} className="text-accent underline underline-offset-4">
                 Change it
               </Link>
@@ -92,7 +94,17 @@ export default async function LessonPage({ params, searchParams }: { params: { i
               Send to families
             </h2>
             <p className="mb-4 mt-1 prose-serif-xs text-muted">They hear about it in Oyun and find it under &ldquo;Your doula&rdquo;.</p>
-            <SendLesson lessonId={l.id} families={rows} />
+            {l.draft ? (
+              <p className="prose-serif-sm text-muted">
+                Still being written. When it&rsquo;s ready,{" "}
+                <Link href={`/doula/library/${l.id}?edit=1`} className="text-accent underline underline-offset-4">
+                  open it
+                </Link>{" "}
+                and untick &ldquo;Still writing&rdquo;.
+              </p>
+            ) : (
+              <SendLesson lessonId={l.id} families={rows} />
+            )}
           </section>
         </div>
       )}

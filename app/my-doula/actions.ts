@@ -10,6 +10,7 @@ import { notify } from "@/lib/notify";
 import { doulaLine, normaliseDoulaCode, readShareFlags, type ShareFlags } from "@/lib/doula";
 import { hashInviteToken } from "@/lib/clinician-invite";
 import { lessonVisibleTo } from "@/lib/doula-lessons";
+import { PEOPLE_MAX, canTakeSeats } from "@/lib/doula-courses";
 
 type Result = { ok: boolean; error?: string };
 
@@ -216,5 +217,63 @@ export async function setLessonCheck(lessonId: string, item: string, on: boolean
     update: { checks },
   });
   revalidatePath(`/my-doula/lesson/${me.lesson.id}`);
+  return { ok: true };
+}
+
+/**
+ * Answer a class invitation for the family — the mother, or her partner if
+ * she let him in and the class is for him. Places are counted in people, and
+ * checked inside one transaction so two families cannot take the last place.
+ * The doula is told who is coming.
+ */
+export async function answerClass(classId: string, answer: "YES" | "NO", people = 1): Promise<Result> {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/sign-in?callbackUrl=/my-doula");
+  const active = await getActiveMembership(session.user.id);
+  if (!active || (active.role !== "MOTHER" && active.role !== "PARTNER")) return { ok: false, error: "That class isn't here for you." };
+  if (!(await allowAll([[`doula-rsvp:${session.user.id}`, 60, HOUR]]))) return { ok: false, error: "Please try again later." };
+  const want = answer === "YES" ? "YES" : "NO";
+  const n = Math.max(1, Math.min(PEOPLE_MAX, Math.round(Number(people) || 1)));
+  const seat = await prisma.doulaSeat.findFirst({
+    where: { classId: String(classId), link: { journeyId: active.journey.id, endedAt: null } },
+    select: {
+      id: true,
+      linkId: true,
+      link: { select: { partnerSees: true, journey: { select: { owner: { select: { name: true } } } } } },
+      class: { select: { id: true, title: true, startsAt: true, capacity: true, cancelledAt: true, audience: true, doula: { select: { userId: true } } } },
+    },
+  });
+  if (!seat || !lessonVisibleTo(seat.class.audience, active.role, seat.link.partnerSees)) return { ok: false, error: "That class isn't here for you." };
+  if (seat.class.cancelledAt) return { ok: false, error: "That class is cancelled." };
+  if (seat.class.startsAt.getTime() < Date.now()) return { ok: false, error: "That class has already started." };
+  let full: boolean;
+  try {
+    full = await prisma.$transaction(
+    async (tx) => {
+      if (want === "YES") {
+        const seats = await tx.doulaSeat.findMany({ where: { classId: seat.class.id, link: { endedAt: null } }, select: { linkId: true, answer: true, people: true } });
+        if (!canTakeSeats(seat.class.capacity, seats, seat.linkId, n)) return true;
+      }
+      await tx.doulaSeat.update({ where: { id: seat.id }, data: { answer: want, people: n, answeredById: session.user!.id, answeredAt: new Date() } });
+      return false;
+    },
+    { isolationLevel: "Serializable" },
+  );
+  } catch (err) {
+    // Two answers at the same moment: one of them is asked to try again.
+    if ((err as { code?: string })?.code === "P2034") return { ok: false, error: "Someone answered at the same moment — please try again." };
+    throw err;
+  }
+  if (full) return { ok: false, error: "There aren't enough places left for that many." };
+  const family = seat.link.journey.owner.name?.trim().split(/\s+/)[0] || "A family";
+  await notify({
+    userId: seat.class.doula.userId,
+    type: "doula",
+    title: want === "YES" ? `${family}'s family is coming` : `${family}'s family can't make it`,
+    body: `${seat.class.title}${want === "YES" ? ` · ${n} ${n === 1 ? "person" : "people"}` : ""}`,
+    href: `/doula/classes/${seat.class.id}`,
+  }).catch(() => {});
+  revalidatePath("/my-doula");
+  revalidatePath(`/doula/classes/${seat.class.id}`);
   return { ok: true };
 }

@@ -178,7 +178,14 @@ export type LessonInput = {
   checklist: string[];
   faith: boolean;
   audience: Audience;
+  draft: boolean;
 };
+
+/** True when her words are headings and nothing else — a starter not yet written. */
+export function isOnlyHeadings(body: string | null | undefined): boolean {
+  const b = blocksOf(body);
+  return b.length > 0 && b.every((x) => x.kind === "h");
+}
 
 /** What came in from her form, made safe — or the reason it cannot be saved. */
 export function cleanLesson(raw: Record<string, unknown>): { ok: true; data: LessonInput } | { ok: false; error: string } {
@@ -195,11 +202,14 @@ export function cleanLesson(raw: Record<string, unknown>): { ok: true; data: Les
     .filter(Boolean)
     .filter((x, i, a) => a.indexOf(x) === i)
     .slice(0, CHECK_ITEMS_MAX);
-  if (kind === "VIDEO" && !url && mediaKind(mediaUrl) !== "video") return { ok: false, error: "Upload the video, or paste its link." };
-  if (kind === "LINK" && !url) return { ok: false, error: "Paste the link." };
-  if (kind === "FILE" && mediaKind(mediaUrl) !== "pdf") return { ok: false, error: "Upload the PDF." };
-  if (kind === "CHECKLIST" && checklist.length === 0) return { ok: false, error: "Add at least one thing to tick." };
-  if (kind === "ARTICLE" && !body && !imageUrl) return { ok: false, error: "Write something, or add a picture." };
+  if (raw.draft !== true) {
+    if (kind === "VIDEO" && !url && mediaKind(mediaUrl) !== "video") return { ok: false, error: "Upload the video, or paste its link." };
+    if (kind === "LINK" && !url) return { ok: false, error: "Paste the link." };
+    if (kind === "FILE" && mediaKind(mediaUrl) !== "pdf") return { ok: false, error: "Upload the PDF." };
+    if (kind === "CHECKLIST" && checklist.length === 0) return { ok: false, error: "Add at least one thing to tick." };
+    if (kind === "ARTICLE" && !body && !imageUrl) return { ok: false, error: "Write something, or add a picture." };
+    if (kind === "ARTICLE" && body && isOnlyHeadings(body) && !imageUrl) return { ok: false, error: "Write something under your headings, or keep it as still being written." };
+  }
   return {
     ok: true,
     data: {
@@ -212,6 +222,7 @@ export function cleanLesson(raw: Record<string, unknown>): { ok: true; data: Les
       checklist: kind === "CHECKLIST" ? checklist : [],
       faith: raw.faith === true || raw.faith === "on",
       audience: isAudience(raw.audience) ? raw.audience : "BOTH",
+      draft: raw.draft === true,
     },
   };
 }

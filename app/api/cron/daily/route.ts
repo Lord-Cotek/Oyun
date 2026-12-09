@@ -25,6 +25,7 @@ import { recordRun, type Budget } from "@/lib/cron-run";
 import { tidyLogs } from "@/lib/health";
 import { removeFromStorage } from "@/lib/health-log-db";
 import { completeJourneys } from "@/lib/journey-complete";
+import { releaseCourses } from "@/lib/doula-release";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -206,11 +207,14 @@ async function runDaily(budget: Budget) {
   // Health photos uploaded for a reading that was never saved: out of
   // storage as well as out of the table. A day's grace for a slow save.
   const healthOrphans = budget.out() ? 0 : await sweepHealthOrphans(now).catch(() => 0);
+  // A doula's course lessons reaching families at their week — see lib/doula-release.ts.
+  const doulaCourses = budget.out() ? {} : await releaseCourses({ budget }).catch((e) => ({ error: String(e).slice(0, 200) }));
   if (budget.out()) budget.stopped();
 
   return {
     tidied,
     healthOrphans,
+    doulaCourses,
     reminders: sent,
     notified: people,
     ...guests,

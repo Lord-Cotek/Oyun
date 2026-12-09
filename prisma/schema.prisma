@@ -2450,6 +2450,8 @@ model Doula {
   links       DoulaLink[]
   invites     DoulaInvite[]
   lessons     DoulaLesson[]
+  courses     DoulaCourse[]
+  classes     DoulaClass[]
 }
 
 /// A doula working with one family, and what the mother has chosen to share.
@@ -2457,30 +2459,32 @@ model Doula {
 /// Only the mother makes or changes one. Either side can end it, and it ends
 /// at once: every doula page asks doulaAccess first.
 model DoulaLink {
-  id                String      @id @default(cuid())
+  id                String       @id @default(cuid())
   doulaId           String
-  doula             Doula       @relation(fields: [doulaId], references: [id], onDelete: Cascade)
+  doula             Doula        @relation(fields: [doulaId], references: [id], onDelete: Cascade)
   journeyId         String
-  journey           Journey     @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  journey           Journey      @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   /// The mother who agreed. Not a relation: the agreement is a fact about the
   /// past and stays true whatever happens to accounts later.
   grantedById       String
-  createdAt         DateTime    @default(now())
+  createdAt         DateTime     @default(now())
   endedAt           DateTime?
   /// "MOTHER" or "DOULA" — who ended it.
   endedBy           String?
   /// Whether her partner sees the doula's lessons and messages too. Hers to
   /// decide, and to change.
-  partnerSees       Boolean     @default(true)
+  partnerSees       Boolean      @default(true)
   /// What the doula may read. Each is the mother's choice, off unless chosen.
-  shareHealth       Boolean     @default(false)
-  shareAppointments Boolean     @default(false)
-  shareBirthPrep    Boolean     @default(false)
+  shareHealth       Boolean      @default(false)
+  shareAppointments Boolean      @default(false)
+  shareBirthPrep    Boolean      @default(false)
   /// Contractions as she times them, on the day.
-  shareLabour       Boolean     @default(false)
+  shareLabour       Boolean      @default(false)
   views             DoulaView[]
   sends             DoulaSend[]
   dones             DoulaDone[]
+  enrols            DoulaEnrol[]
+  seats             DoulaSeat[]
 
   @@unique([doulaId, journeyId])
   @@index([journeyId])
@@ -2522,47 +2526,54 @@ model DoulaInvite {
 /// Something a doula teaches — lib/doula-lessons.ts. Written once, sent to as
 /// many families as she likes. What she writes is shown as she wrote it.
 model DoulaLesson {
-  id         String      @id @default(cuid())
-  doulaId    String
-  doula      Doula       @relation(fields: [doulaId], references: [id], onDelete: Cascade)
-  title      String
+  id          String            @id @default(cuid())
+  doulaId     String
+  doula       Doula             @relation(fields: [doulaId], references: [id], onDelete: Cascade)
+  title       String
   /// ARTICLE | VIDEO | LINK | FILE | CHECKLIST
-  kind       String      @default("ARTICLE")
+  kind        String            @default("ARTICLE")
   /// Her words: paragraphs, "## " headings and "- " lists.
-  body       String?
+  body        String?
   /// A video or page elsewhere (YouTube, Vimeo, a website).
-  url        String?
+  url         String?
   /// Something she uploaded: a video, a PDF handout or a picture.
-  mediaUrl   String?
+  mediaUrl    String?
   /// A picture to go with it — a chart, a diagram.
-  imageUrl   String?
+  imageUrl    String?
   /// For a checklist: the things to tick.
-  checklist  String[]    @default([])
+  checklist   String[]          @default([])
   /// She marked it as including faith content. A family who chose Oyun
   /// without religious content sees it folded away and labelled.
-  faith      Boolean     @default(false)
+  faith       Boolean           @default(false)
   /// MOTHER | PARTNER | BOTH — who in the family it is for.
-  audience   String      @default("BOTH")
-  createdAt  DateTime    @default(now())
-  updatedAt  DateTime    @updatedAt
+  audience    String            @default("BOTH")
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
   /// Put away: no longer offered to send. Families who have it keep it.
-  archivedAt DateTime?
-  sends      DoulaSend[]
-  dones      DoulaDone[]
+  archivedAt  DateTime?
+  /// Still being written (a course's starter heading, say): not sent or
+  /// released to anyone until she says it is ready.
+  draft       Boolean           @default(false)
+  sends       DoulaSend[]
+  dones       DoulaDone[]
+  courseItems DoulaCourseItem[]
 
   @@index([doulaId])
 }
 
 /// A lesson sent to one family.
 model DoulaSend {
-  id       String      @id @default(cuid())
+  id       String       @id @default(cuid())
   lessonId String
-  lesson   DoulaLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lesson   DoulaLesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   linkId   String
-  link     DoulaLink   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  link     DoulaLink    @relation(fields: [linkId], references: [id], onDelete: Cascade)
   /// A word from her with it, for this family.
   note     String?
-  sentAt   DateTime    @default(now())
+  sentAt   DateTime     @default(now())
+  /// Released as part of this course, rather than sent by hand.
+  courseId String?
+  course   DoulaCourse? @relation(fields: [courseId], references: [id], onDelete: SetNull)
 
   @@unique([lessonId, linkId])
   @@index([linkId])
@@ -2582,4 +2593,99 @@ model DoulaDone {
   updatedAt DateTime    @updatedAt
 
   @@unique([lessonId, linkId])
+}
+
+/// A course: lessons from her library in order, each released to a family
+/// when they join, at a week of pregnancy, or a number of weeks after birth.
+/// See lib/doula-courses.ts.
+model DoulaCourse {
+  id         String            @id @default(cuid())
+  doulaId    String
+  doula      Doula             @relation(fields: [doulaId], references: [id], onDelete: Cascade)
+  title      String
+  about      String?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  archivedAt DateTime?
+  items      DoulaCourseItem[]
+  enrols     DoulaEnrol[]
+  sends      DoulaSend[]
+
+  @@index([doulaId])
+}
+
+model DoulaCourseItem {
+  id        String      @id @default(cuid())
+  courseId  String
+  course    DoulaCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId  String
+  lesson    DoulaLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  position  Int         @default(0)
+  /// NOW (when they join) | WEEK (at week `releaseAt` of pregnancy) |
+  /// BIRTH (`releaseAt` weeks after the birth).
+  release   String      @default("NOW")
+  releaseAt Int?
+
+  @@unique([courseId, lessonId])
+  @@index([courseId])
+}
+
+model DoulaEnrol {
+  id         String      @id @default(cuid())
+  courseId   String
+  course     DoulaCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  linkId     String
+  link       DoulaLink   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  enrolledAt DateTime    @default(now())
+
+  @@unique([courseId, linkId])
+  @@index([linkId])
+}
+
+/// A class she runs — in person or online — with the families she invites.
+model DoulaClass {
+  id          String      @id @default(cuid())
+  doulaId     String
+  doula       Doula       @relation(fields: [doulaId], references: [id], onDelete: Cascade)
+  title       String
+  about       String?
+  startsAt    DateTime
+  minutes     Int         @default(90)
+  /// Where, in her words; or null if online only.
+  place       String?
+  /// The meeting link, shown only to families she invited.
+  onlineUrl   String?
+  /// Places, counted in people. Null: no limit.
+  capacity    Int?
+  faith       Boolean     @default(false)
+  /// MOTHER | PARTNER | BOTH
+  audience    String      @default("BOTH")
+  /// Whether families going see each other's first names. Off unless she
+  /// chooses: otherwise each family sees only how many are going.
+  showNames   Boolean     @default(false)
+  cancelledAt DateTime?
+  remindedAt  DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  seats       DoulaSeat[]
+
+  @@index([doulaId, startsAt])
+  @@index([startsAt])
+}
+
+model DoulaSeat {
+  id           String     @id @default(cuid())
+  classId      String
+  class        DoulaClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  linkId       String
+  link         DoulaLink  @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  invitedAt    DateTime   @default(now())
+  /// YES | NO, or null while they have not answered.
+  answer       String?
+  people       Int        @default(1)
+  answeredById String?
+  answeredAt   DateTime?
+
+  @@unique([classId, linkId])
+  @@index([linkId])
 }

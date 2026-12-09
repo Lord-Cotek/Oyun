@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { remindDoulaClasses } from "@/lib/doula-release";
 import { sendMorningNotes } from "@/lib/morning-send";
 import { sendOwnMornings } from "@/lib/own-morning";
 import { isOn } from "@/lib/flags";
@@ -27,13 +28,15 @@ export async function GET(req: Request) {
     // Not behind the morning note's switch: somebody who turned the note off
     // still asked to be reminded. See lib/own-morning.ts.
     const reminders = await sendOwnMornings();
+    // A doula's classes, a day ahead, to the families going.
+    const classes = await remindDoulaClasses().catch((e) => ({ error: String(e).slice(0, 200) }));
 
     // Checked before any work, so it can be stopped from the admin centre
     // without waiting for a deploy. Said out loud rather than silently skipped.
     if (!(await isOn("morning-note"))) {
-      return { skipped: "the morning note is switched off", reminders };
+      return { skipped: "the morning note is switched off", reminders, classes };
     }
-    return { ...(await sendMorningNotes()), reminders };
+    return { ...(await sendMorningNotes()), reminders, classes };
   });
   return NextResponse.json({ ok: true, ...result });
 }

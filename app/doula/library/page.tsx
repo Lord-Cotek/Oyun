@@ -31,6 +31,7 @@ export default async function DoulaLibrary() {
       faith: true,
       audience: true,
       archivedAt: true,
+      draft: true,
       _count: { select: { sends: { where: { link: { endedAt: null } } }, dones: { where: { doneAt: { not: null }, link: { endedAt: null } } } } },
     },
   });
@@ -46,6 +47,7 @@ export default async function DoulaLibrary() {
             {kindLabel(l.kind)}
             {l.audience !== "BOTH" ? ` · for ${AUDIENCES.find((a) => a.key === l.audience)?.label.toLowerCase()}` : ""}
             {l.faith ? " · faith" : ""}
+            {l.draft ? " · still writing" : ""}
           </span>
         </span>
         <span className="font-mono text-xs text-muted">

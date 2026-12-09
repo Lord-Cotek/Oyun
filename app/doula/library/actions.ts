@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { HOUR, allowAll } from "@/lib/rate-limit";
 import { notify } from "@/lib/notify";
 import { doulaOf } from "@/lib/doula";
+import { releaseCourses } from "@/lib/doula-release";
 import { NOTE_MAX, cleanLesson, faithFold, lessonNotice, lessonVisibleTo } from "@/lib/doula-lessons";
 
 type Result = { ok: boolean; error?: string; id?: string; message?: string };
@@ -43,9 +44,13 @@ export async function updateLesson(id: string, input: Record<string, unknown>): 
   if (!doula) return NONE;
   const c = cleanLesson(input);
   if (!c.ok) return c;
+  // A lesson families already have can't go back to being a draft.
+  if (c.data.draft && (await prisma.doulaSend.count({ where: { lessonId: String(id) } })) > 0) c.data.draft = false;
   const done = await prisma.doulaLesson.updateMany({ where: { id: String(id), doulaId: doula.id }, data: c.data });
   if (!done.count) return { ok: false, error: "That lesson is not yours to change." };
   refresh(String(id));
+  // Ready now? Anything a course was holding back for it goes out.
+  if (!c.data.draft) await releaseCourses({ lessonId: String(id) }).catch(() => {});
   return { ok: true, id: String(id), message: "Saved." };
 }
 
@@ -69,8 +74,9 @@ export async function sendLesson(input: { lessonId: string; linkIds: string[]; n
   const { userId, doula } = await me();
   if (!doula) return NONE;
   if (!(await allowAll([[`doula-send:${userId}`, 300, HOUR]]))) return { ok: false, error: "That is a lot of sending in an hour. Please try again later." };
-  const lesson = await prisma.doulaLesson.findFirst({ where: { id: String(input.lessonId), doulaId: doula.id }, select: { id: true, title: true, audience: true, faith: true } });
+  const lesson = await prisma.doulaLesson.findFirst({ where: { id: String(input.lessonId), doulaId: doula.id }, select: { id: true, title: true, audience: true, faith: true, draft: true } });
   if (!lesson) return { ok: false, error: "That lesson is not yours." };
+  if (lesson.draft) return { ok: false, error: "Finish writing it first: untick “Still writing”." };
   const ids = [...new Set(Array.isArray(input.linkIds) ? input.linkIds.map(String) : [])].slice(0, 200);
   const links = await prisma.doulaLink.findMany({
     where: { id: { in: ids }, doulaId: doula.id, endedAt: null },
