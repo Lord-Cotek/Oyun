@@ -76,6 +76,24 @@ check(/if \(res\.status !== 429 \|\| attempt >= 2\) return res;/.test(email), "o
 check(/nextMailSlot = Math\.max\(now, nextMailSlot\) \+ MAIL_GAP_MS/.test(email) && /const MAIL_GAP_MS = (\d+)/.test(email) && Number(email.match(/const MAIL_GAP_MS = (\d+)/)[1]) >= 110, "sends are spaced to stay under ten a second");
 check((email.match(/await fetch\(/g) ?? []).length === 1 && (email.match(/await postMail\(/g) ?? []).length === 2, "every email, single or batch, goes through that one door");
 
+// ── Signed out, on a room with a loading screen ──────────────────────────
+// The page's own redirect would land mid-stream and trip the router fault;
+// the middleware sends somebody with no session to sign-in first. Every room
+// with a loading.tsx must be on its list and in its matcher.
+{
+  const { readdirSync, existsSync } = await import("node:fs");
+  const mw = read("middleware.ts");
+  const rooms = readdirSync(path.join(root, "app"), { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith("(") && !d.name.startsWith("[") && existsSync(path.join(root, "app", d.name, "loading.tsx")))
+    .map((d) => `/${d.name}`);
+  const listed = [...(mw.match(/const SIGNED_IN_ROOMS = \[([\s\S]*?)\];/)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const matched = [...(mw.match(/matcher: \[([\s\S]*?)\]/)?.[1] ?? "").matchAll(/"([^"]+)"/g)].map((m) => m[1].replace(/\/:path\*$/, ""));
+  const missing = rooms.filter((r) => !listed.includes(r) || !matched.includes(r));
+  check(rooms.length > 0 && missing.length === 0, "every room with a loading screen sends a signed-out visitor to sign-in before it streams" + (missing.length ? `: missing ${missing.join(", ")}` : ""));
+  check(/req\.method !== "GET" && req\.method !== "HEAD"/.test(mw) && /path === "\/registry\/qr"/.test(mw), "and only plain visits: form posts and files pass through untouched");
+  check(/to\.searchParams\.set\("callbackUrl", req\.nextUrl\.pathname \+ req\.nextUrl\.search\)/.test(mw), "they come back to where they were going once signed in");
+}
+
 if (failed) {
   console.error(`\n${failed} check(s) failed — a known outside fault would reach a family again.`);
   process.exit(1);

@@ -51,12 +51,54 @@ const HOME = "/journey";
  */
 const STAY = "stay";
 
-export function middleware(req: NextRequest) {
-  if (req.nextUrl.searchParams.has(STAY)) return NextResponse.next();
+/**
+ * The rooms that show a loading screen while they are fetched (each has a
+ * loading.tsx). For somebody signed out, the page's own redirect to sign-in
+ * would arrive in the middle of that stream, which works but makes React log
+ * an error on every such visit — on /journey, that is everybody whose
+ * session ran out and who opens the app from the home screen. So somebody
+ * with no session cookie at all is sent to sign-in here, before the stream
+ * begins. Each page still checks the session properly for itself: this only
+ * decides where to send somebody, never what they may see.
+ */
+const SIGNED_IN_ROOMS = [
+  "/appointments",
+  "/care",
+  "/child",
+  "/circle",
+  "/firsts",
+  "/help",
+  "/journal",
+  "/journey",
+  "/letters",
+  "/life",
+  "/prayer",
+  "/registry",
+  "/search",
+  "/settings",
+  "/shared",
+  "/worship",
+];
 
+export function middleware(req: NextRequest) {
   const signedIn = req.cookies
     .getAll()
     .some((c) => SESSION_COOKIE.test(c.name) && c.value.length > 0);
+
+  const path = req.nextUrl.pathname;
+  if (path !== "/") {
+    const room = SIGNED_IN_ROOMS.some((r) => path === r || path.startsWith(`${r}/`));
+    // Only a plain visit to one of the rooms; a form post, a file such as
+    // the registry's QR code, or anything else goes on untouched.
+    if (!room || path === "/registry/qr" || signedIn || (req.method !== "GET" && req.method !== "HEAD")) return NextResponse.next();
+    const to = req.nextUrl.clone();
+    to.pathname = "/sign-in";
+    to.search = "";
+    to.searchParams.set("callbackUrl", req.nextUrl.pathname + req.nextUrl.search);
+    return NextResponse.redirect(to);
+  }
+
+  if (req.nextUrl.searchParams.has(STAY)) return NextResponse.next();
   if (!signedIn) return NextResponse.next();
 
   const to = req.nextUrl.clone();
@@ -66,10 +108,30 @@ export function middleware(req: NextRequest) {
 }
 
 /**
- * The front page and nothing else.
+ * The front page, and the signed-in rooms above (with what is under them).
  *
  * Deliberately narrow: this runs before a request is served, so every path
- * added here is a cost paid on every visit to it. Nothing else in the app
- * needs it — each page already guards itself.
+ * added here is a cost paid on every visit to it — here, a look at the
+ * cookie names and nothing more. Next needs the list written out literally.
  */
-export const config = { matcher: ["/"] };
+export const config = {
+  matcher: [
+    "/",
+    "/appointments/:path*",
+    "/care/:path*",
+    "/child/:path*",
+    "/circle/:path*",
+    "/firsts/:path*",
+    "/help/:path*",
+    "/journal/:path*",
+    "/journey/:path*",
+    "/letters/:path*",
+    "/life/:path*",
+    "/prayer/:path*",
+    "/registry",
+    "/search/:path*",
+    "/settings/:path*",
+    "/shared/:path*",
+    "/worship/:path*",
+  ],
+};
