@@ -18,8 +18,12 @@ export function PushToggle() {
   const [subscribed, setSubscribed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [inStoreApp, setInStoreApp] = useState(false);
 
   useEffect(() => {
+    setInStoreApp(
+      !!(window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.(),
+    );
     const ok =
       typeof window !== "undefined" &&
       "serviceWorker" in navigator &&
@@ -41,6 +45,18 @@ export function PushToggle() {
     );
   }
 
+  // Inside the App Store / Play Store app: its WebView may claim push and
+  // then fail, and the app's own push needs Firebase, which Oyun does not
+  // use. Point them to the browser version, which works.
+  if (inStoreApp) {
+    return (
+      <p className="prose-serif-xs text-muted">
+        Notifications can&rsquo;t be turned on in this app yet. Open oyun.cotek.app in
+        Safari (iPhone) or Chrome (Android), add it to your Home Screen, sign in, and
+        turn them on there.
+      </p>
+    );
+  }
   if (!supported) {
     return (
       <p className="prose-serif-xs text-muted">
