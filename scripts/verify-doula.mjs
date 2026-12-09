@@ -182,6 +182,10 @@ check(/where: \{ id: String\(linkId\), journeyId: active\.journey\.id, endedAt: 
 const fmp = read("app/my-doula/messages/[link]/page.tsx");
 check(/where: \{ id: params\.link, journeyId: active\.journey\.id, endedAt: null \}/.test(fmp) && /role === "PARTNER" && !link\.partnerSees/.test(fmp), "and reads only that thread");
 check(/sharedAt: \{ not: null \}/.test(read("app/my-doula/page.tsx")), "the family reads only the visit notes she shared");
+const labourFile = read("lib/doula-labour.ts");
+check(!/email:\s*true/.test(labourFile), "her labour reaches her doula by push and the bell, never by email");
+check(/href: `\/doula\/f\/\$\{link\.id\}\?tab=messages`, email: true \}/.test(fm) || /tab=messages`, email: true/.test(read("app/my-doula/actions.ts")), "a family's message can reach the doula by email too, with no words in it");
+check(/workOnly \? \(/.test(read("app/settings/page.tsx")) && /doula-house-note/.test(read("components/settings/SettingsForms.tsx")), "a doula is told which switch brings her families' word");
 check(/Can my doula use Oyun with us\?/.test(read("app/help/page.tsx")) && /I&rsquo;m a doula/.test(read("app/help/page.tsx")), "the help page explains doulas, for families and for doulas");
 
 console.log("Words");

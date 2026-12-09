@@ -58,6 +58,7 @@ async function tellDoula(doulaUserId: string, motherName: string, linkId: string
     title: `${motherName} has joined you in Oyun`,
     body: "Her family is now in your list.",
     href: `/doula/f/${linkId}`,
+    email: true,
   });
 }
 
@@ -301,7 +302,9 @@ export async function sendFamilyMessage(linkId: string, body: string): Promise<R
   await prisma.doulaRead.upsert({ where: { linkId_userId: { linkId: link.id, userId: session.user.id } }, create: { linkId: link.id, userId: session.user.id }, update: { readAt: new Date() } });
   const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true } });
   const w = messageNotice(me?.name?.trim().split(/\s+/)[0] || "Your family");
-  await notify({ userId: link.doula.userId, type: "doula", title: w.title, body: w.body, href: `/doula/f/${link.id}?tab=messages` }).catch(() => {});
+  // By email too, if she asked for that: a doula may not have Oyun open, and
+  // the notice carries only who wrote, never the words.
+  await notify({ userId: link.doula.userId, type: "doula", title: w.title, body: w.body, href: `/doula/f/${link.id}?tab=messages`, email: true }).catch(() => {});
   const other = await prisma.membership.findFirst({
     where: { journeyId: active.journey.id, role: active.role === "MOTHER" ? "PARTNER" : "MOTHER", userId: { not: session.user.id } },
     select: { userId: true },

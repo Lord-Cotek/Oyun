@@ -28,6 +28,9 @@ export async function tellDoulasLabour(journeyId: string, contractionId: string,
       title: `${first} is timing contractions`,
       body: "She chose to share them with you. Open to follow along.",
       href: `/doula/f/${l.id}?tab=labour`,
+      // Push and the bell only, never email: an email would hand a named
+      // mother's labour to the mail provider, and health stays out of
+      // third-party hands.
     }).catch(() => {});
   }
   return links.length;

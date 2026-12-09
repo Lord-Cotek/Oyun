@@ -69,6 +69,9 @@ export default async function SettingsPage() {
   // (how Oyun speaks to you, the morning note, the export of a journey) are
   // about rooms they do not have, so this page shows them only what is theirs.
   const clinicianOnly = !!clinician && !active;
+  // Here for their work alone — a clinician, a doula, or both — with no
+  // journey: the family's notification rows are about rooms they lack.
+  const workOnly = (!!clinician || !!doula) && !active;
   const supporterCount =
     isMother && active
       ? await prisma.membership.count({
@@ -151,8 +154,13 @@ export default async function SettingsPage() {
 
           <Card className="p-8">
             <Eyebrow className="mb-4">Notifications</Eyebrow>
-            {clinicianOnly ? (
-              <ClinicianNotificationForm notifyHouse={user.notifyHouse} notifyByEmail={user.notifyByEmail} />
+            {workOnly ? (
+              <ClinicianNotificationForm
+                notifyHouse={user.notifyHouse}
+                notifyByEmail={user.notifyByEmail}
+                clinician={!!clinician}
+                doula={!!doula}
+              />
             ) : (
             <NotificationForm
               notifyByEmail={user.notifyByEmail}
@@ -166,6 +174,7 @@ export default async function SettingsPage() {
                 notifyMorning: user.notifyMorning,
               }}
               morningHour={user.morningHour}
+              doula={!!doula}
             />
             )}
             <div className="mt-6 border-t border-border pt-6">

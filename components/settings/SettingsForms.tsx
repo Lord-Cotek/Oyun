@@ -170,17 +170,41 @@ export function PasswordForm() {
  * switches underneath. The rows and their wording live in lib/notify-prefs.ts
  * beside the map that assigns every notification type to one.
  */
-/** What may interrupt a clinician — see updateClinicianNotifications. */
-export function ClinicianNotificationForm({ notifyHouse, notifyByEmail }: { notifyHouse: boolean; notifyByEmail: boolean }) {
+/**
+ * What may interrupt somebody who is here for their work only — a clinician,
+ * a doula, or both — with no journey of their own: the family's five rows
+ * are about rooms they do not have. See updateClinicianNotifications, which
+ * saves the same two switches for either.
+ */
+export function ClinicianNotificationForm({
+  notifyHouse,
+  notifyByEmail,
+  clinician = true,
+  doula = false,
+}: {
+  notifyHouse: boolean;
+  notifyByEmail: boolean;
+  clinician?: boolean;
+  doula?: boolean;
+}) {
   const { busy, result, run } = useAction(updateClinicianNotifications);
+  const title = clinician && doula
+    ? "Word about my patients and families"
+    : doula
+      ? "Word about my families"
+      : "When a patient shares her records with me";
+  const hint = [
+    clinician ? "A patient entering your code, or accepting. Oyun never alerts you about a patient’s readings." : "",
+    doula ? "A mother joining you, a message from her family, a reply to a class — and her contractions, when she has chosen to share them with you." : "",
+  ].filter(Boolean).join(" ");
   return (
     <form action={run} className="space-y-5">
       <div className="space-y-4">
         <Toggle
           name="notifyHouse"
           defaultChecked={notifyHouse}
-          title="When a patient shares her records with me"
-          hint="A patient entering your code, or accepting — and nothing else. Oyun never alerts you about a patient’s readings."
+          title={title}
+          hint={clinician && !doula ? "A patient entering your code, or accepting — and nothing else. Oyun never alerts you about a patient’s readings." : hint}
         />
         <Toggle
           name="notifyByEmail"
@@ -202,11 +226,14 @@ export function NotificationForm({
   weeklyDigest,
   categories,
   morningHour,
+  doula = false,
 }: {
   notifyByEmail: boolean;
   weeklyDigest: boolean;
   categories: Record<string, boolean>;
   morningHour: number;
+  /** Also a doula: her families' word comes under Housekeeping. */
+  doula?: boolean;
 }) {
   const { busy, result, run } = useAction(updateNotifications);
   return (
@@ -240,6 +267,13 @@ export function NotificationForm({
                 </select>
                 <span className="prose-serif-xs text-muted">your time</span>
               </label>
+            )}
+            {c.id === "house" && doula && (
+              <p className="mt-1 pl-1 prose-serif-xs text-muted" data-testid="doula-house-note">
+                Your doula work comes here too: a mother joining you, a message
+                from her family, a reply to a class, and her contractions when
+                she shares them. Leave this on to hear about your families.
+              </p>
             )}
             {c.id === "morning" && (
               <p className="mt-1 pl-1 prose-serif-xs text-muted">
