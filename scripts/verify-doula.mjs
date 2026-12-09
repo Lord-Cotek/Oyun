@@ -162,8 +162,30 @@ check(/k\.showNames && names\.length/.test(room) && !/email/.test(room.slice(roo
 check(/k\.onlineUrl && !k\.cancelledAt/.test(room), "the meeting link is for invited families, and goes when the class is cancelled");
 check(["/doula/courses", "/doula/classes"].every((h) => read("components/doula/DoulaHeader.tsx").includes(`href: "${h}"`)), "courses and classes are in her menu");
 
+console.log("Contractions, messages and visit notes");
+check(R.labourStarting(null, new Date()) && R.labourStarting(new Date(Date.now() - 3 * 3_600_000), new Date()) && !R.labourStarting(new Date(Date.now() - 20 * 60_000), new Date()), "her doula is told when she starts timing after a gap — not at every contraction");
+const lab = read("lib/doula-labour.ts");
+check(/where: \{ journeyId, endedAt: null, shareLabour: true \}/.test(lab), "only a doula she shares contractions with is told");
+const timer = read("app/health/birth/timer/actions.ts");
+check(/await tellDoulasLabour\(a\.journeyId, c\.id, c\.startedAt\)\.catch\(\(\) => \{\}\);/.test(timer), "and telling her can never stop the timer");
+check(/\{tab === "labour" && link\.shareLabour &&/.test(page) && /doulaLinks: \{ some: \{ id: linkId, shareLabour: true, endedAt: null \} \}/.test(page), "contractions are read only when she shares them, and the query says so itself");
+check(/at: \{ gt: new Date\(Date\.now\(\) - 5 \* 60_000\) \}/.test(page), "a page refreshing itself is one opening, not many");
+check(!/body: text|body: input\.body|text\.slice/.test(read("app/doula/talk-actions.ts").replace(/doulaMessage\.create\(\{ data: \{[^}]*\} \}\)/g, "")) && R.messageNotice("Funke").body === "Open Oyun to read it.", "a bell says there is a message, never what it says");
+check(R.cleanMessage("  \n ") === null && R.cleanMessage("a".repeat(3000)).length === 2000, "an empty message isn't sent and a long one is trimmed");
+check(R.cleanVisitDay("2027-02-30") === null && R.cleanVisitDay("2027-02-28").toISOString() === "2027-02-28T12:00:00.000Z", "a visit day is a real day, the same everywhere");
+const talk = read("app/doula/talk-actions.ts");
+for (const n of ["sendDoulaMessage", "saveVisit", "deleteVisit"]) check(/const link = await doulaAccess\(userId, String\((linkId|input\.linkId)\)\);\n  if \(!link\) return GONE;/.test(fn(talk, n)), `${n}: only her own live families`);
+check(/where: \{ id: String\(input\.id\), linkId: link\.id \}/.test(fn(talk, "saveVisit")) && /where: \{ id: String\(id\), linkId: link\.id \}/.test(fn(talk, "deleteVisit")), "a visit note is changed only through its own family");
+check(/m\.role === "PARTNER" && !link\.partnerSees/.test(fn(talk, "sendDoulaMessage")) && /m\.role === "PARTNER" && !link\.partnerSees/.test(fn(talk, "saveVisit")), "her partner hears only if she let him in");
+const fm = fn(fam, "sendFamilyMessage");
+check(/where: \{ id: String\(linkId\), journeyId: active\.journey\.id, endedAt: null \}/.test(fm) && /active\.role === "PARTNER" && !link\.partnerSees/.test(fm), "a family writes only in its own live thread, her partner only if let in");
+const fmp = read("app/my-doula/messages/[link]/page.tsx");
+check(/where: \{ id: params\.link, journeyId: active\.journey\.id, endedAt: null \}/.test(fmp) && /role === "PARTNER" && !link\.partnerSees/.test(fmp), "and reads only that thread");
+check(/sharedAt: \{ not: null \}/.test(read("app/my-doula/page.tsx")), "the family reads only the visit notes she shared");
+check(/Can my doula use Oyun with us\?/.test(read("app/help/page.tsx")) && /I&rsquo;m a doula/.test(read("app/help/page.tsx")), "the help page explains doulas, for families and for doulas");
+
 console.log("Words");
-for (const f of ["app/doula/page.tsx", "app/doula/join/page.tsx", "app/my-doula/page.tsx", "app/my-doula/invite/[token]/page.tsx", "components/my-doula/ShareChoices.tsx", "components/doula/DoulaForms.tsx", "app/doula/f/[link]/page.tsx", "app/doula/library/page.tsx", "app/doula/library/new/page.tsx", "app/doula/library/[id]/page.tsx", "app/my-doula/lesson/[id]/page.tsx", "components/doula/LessonEditor.tsx", "components/doula/LessonView.tsx", "components/doula/SendLesson.tsx", "components/my-doula/LessonProgress.tsx", "lib/doula-lessons.ts", "lib/doula-courses.ts", "lib/doula-release.ts", "app/doula/courses/page.tsx", "app/doula/courses/[id]/page.tsx", "app/doula/classes/page.tsx", "app/doula/classes/[id]/page.tsx", "components/doula/CourseForms.tsx", "components/doula/ClassForms.tsx", "components/my-doula/ClassAnswer.tsx"]) {
+for (const f of ["app/doula/page.tsx", "app/doula/join/page.tsx", "app/my-doula/page.tsx", "app/my-doula/invite/[token]/page.tsx", "components/my-doula/ShareChoices.tsx", "components/doula/DoulaForms.tsx", "app/doula/f/[link]/page.tsx", "app/doula/library/page.tsx", "app/doula/library/new/page.tsx", "app/doula/library/[id]/page.tsx", "app/my-doula/lesson/[id]/page.tsx", "components/doula/LessonEditor.tsx", "components/doula/LessonView.tsx", "components/doula/SendLesson.tsx", "components/my-doula/LessonProgress.tsx", "lib/doula-lessons.ts", "lib/doula-courses.ts", "lib/doula-release.ts", "app/doula/courses/page.tsx", "app/doula/courses/[id]/page.tsx", "app/doula/classes/page.tsx", "app/doula/classes/[id]/page.tsx", "components/doula/CourseForms.tsx", "components/doula/ClassForms.tsx", "components/my-doula/ClassAnswer.tsx", "app/doula/talk-actions.ts", "lib/doula-labour.ts", "app/my-doula/messages/[link]/page.tsx", "components/doula/Thread.tsx", "components/doula/MessageBox.tsx", "components/doula/VisitForm.tsx"]) {
   check(!BANNED.test(strip(read(f))), `${f}: no religious language in Oyun's own words`);
 }
 check(/Oyun does not check it, and never says it has/.test(read("components/doula/DoulaForms.tsx")) && /Training, in her words/.test(read("app/my-doula/page.tsx")), "her training is shown as hers, never as checked by Oyun");

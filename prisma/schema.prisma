@@ -2459,32 +2459,35 @@ model Doula {
 /// Only the mother makes or changes one. Either side can end it, and it ends
 /// at once: every doula page asks doulaAccess first.
 model DoulaLink {
-  id                String       @id @default(cuid())
+  id                String         @id @default(cuid())
   doulaId           String
-  doula             Doula        @relation(fields: [doulaId], references: [id], onDelete: Cascade)
+  doula             Doula          @relation(fields: [doulaId], references: [id], onDelete: Cascade)
   journeyId         String
-  journey           Journey      @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  journey           Journey        @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   /// The mother who agreed. Not a relation: the agreement is a fact about the
   /// past and stays true whatever happens to accounts later.
   grantedById       String
-  createdAt         DateTime     @default(now())
+  createdAt         DateTime       @default(now())
   endedAt           DateTime?
   /// "MOTHER" or "DOULA" — who ended it.
   endedBy           String?
   /// Whether her partner sees the doula's lessons and messages too. Hers to
   /// decide, and to change.
-  partnerSees       Boolean      @default(true)
+  partnerSees       Boolean        @default(true)
   /// What the doula may read. Each is the mother's choice, off unless chosen.
-  shareHealth       Boolean      @default(false)
-  shareAppointments Boolean      @default(false)
-  shareBirthPrep    Boolean      @default(false)
+  shareHealth       Boolean        @default(false)
+  shareAppointments Boolean        @default(false)
+  shareBirthPrep    Boolean        @default(false)
   /// Contractions as she times them, on the day.
-  shareLabour       Boolean      @default(false)
+  shareLabour       Boolean        @default(false)
   views             DoulaView[]
   sends             DoulaSend[]
   dones             DoulaDone[]
   enrols            DoulaEnrol[]
   seats             DoulaSeat[]
+  messages          DoulaMessage[]
+  reads             DoulaRead[]
+  visits            DoulaVisit[]
 
   @@unique([doulaId, journeyId])
   @@index([journeyId])
@@ -2688,4 +2691,47 @@ model DoulaSeat {
 
   @@unique([classId, linkId])
   @@index([linkId])
+}
+
+/// The thread between a doula and a family: the doula, the mother, and her
+/// partner if she let him in. Never sent anywhere but here; a bell says only
+/// that there is a message, never what it says.
+model DoulaMessage {
+  id        String    @id @default(cuid())
+  linkId    String
+  link      DoulaLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  /// Who wrote it. Not a relation: what was said stays said.
+  fromId    String
+  fromDoula Boolean   @default(false)
+  body      String
+  createdAt DateTime  @default(now())
+
+  @@index([linkId, createdAt])
+}
+
+/// How far each person has read a family's thread.
+model DoulaRead {
+  id     String    @id @default(cuid())
+  linkId String
+  link   DoulaLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  userId String
+  readAt DateTime  @default(now())
+
+  @@unique([linkId, userId])
+}
+
+/// A doula's note of a visit — after the birth, or before. Hers, unless she
+/// shares it with the family.
+model DoulaVisit {
+  id        String    @id @default(cuid())
+  linkId    String
+  link      DoulaLink @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  /// The day of the visit, at midday UTC so it is the same day everywhere.
+  day       DateTime
+  body      String
+  sharedAt  DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([linkId, day])
 }

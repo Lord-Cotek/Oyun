@@ -115,3 +115,40 @@ export function doulaVoiceNote(voice: string | null | undefined, isNewAccount: b
     ? "Oyun speaks to you without religious content, and your doula pages will too. You can change this in Settings."
     : "Oyun speaks to you with Christian faith, and your doula pages will too. You can change this in Settings.";
 }
+
+// ── Messages and visit notes ─────────────────────────────────────────────
+
+export const MESSAGE_MAX = 2000;
+export const VISIT_MAX = 6000;
+
+/** A message as typed, tidied — or null if there is nothing to send. */
+export function cleanMessage(v: unknown, max = MESSAGE_MAX): string | null {
+  const s = String(v ?? "").replace(/\r\n?/g, "\n").replace(/\n{4,}/g, "\n\n\n").trim().slice(0, max);
+  return s || null;
+}
+
+/**
+ * What a bell says about a message. Only who it is from — never what it
+ * says: a notification can travel through a phone maker's push service, and
+ * what a family tells their doula stays in Oyun.
+ */
+export function messageNotice(fromFirst: string): { title: string; body: string } {
+  return { title: `${fromFirst} sent you a message`, body: "Open Oyun to read it." };
+}
+
+/** A day typed as "2027-03-04", as midday UTC — the same day everywhere. */
+export function cleanVisitDay(v: unknown): Date | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? "").trim());
+  if (!m) return null;
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12));
+  if (Number.isNaN(d.getTime()) || d.getUTCDate() !== +m[3]) return null;
+  return d;
+}
+
+/** Contractions after a gap this long are labour starting (again), worth telling her doula. */
+export const LABOUR_GAP_MS = 2 * 3_600_000;
+
+/** Is this new contraction the first after a gap — the moment to tell her doula? */
+export function labourStarting(previousStart: Date | null | undefined, thisStart: Date): boolean {
+  return !previousStart || thisStart.getTime() - previousStart.getTime() > LABOUR_GAP_MS;
+}

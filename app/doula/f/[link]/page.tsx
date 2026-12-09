@@ -14,6 +14,11 @@ import { MOOD_OPTIONS } from "@/lib/mood-check";
 import { ReportDocument } from "@/components/health/report/ReportDocument";
 import { PreferenceSheet } from "@/components/health/birth/PreferenceSheet";
 import { EndFamilyButton } from "@/components/doula/DoulaForms";
+import { contractionRows, clock, spoken, summarise, FORGOTTEN_AFTER_SEC } from "@/lib/labour";
+import { Thread } from "@/components/doula/Thread";
+import { MessageBox } from "@/components/doula/MessageBox";
+import { AutoRefresh } from "@/components/doula/AutoRefresh";
+import { VisitForm } from "@/components/doula/VisitForm";
 
 export const dynamic = "force-dynamic";
 // No title from her name: a tab or a history list is not where it should sit.
@@ -62,7 +67,10 @@ export default async function DoulaFamily({
   }
 
   // Recorded before anything is read, so she sees every opening.
-  await prisma.doulaView.create({ data: { linkId: link.id } });
+  // A page refreshing itself (a thread, contractions) is the same visit:
+  // one record per five minutes, so her list shows openings, not ticks.
+  const recentView = await prisma.doulaView.findFirst({ where: { linkId: link.id, at: { gt: new Date(Date.now() - 5 * 60_000) } }, select: { id: true } });
+  if (!recentView) await prisma.doulaView.create({ data: { linkId: link.id } });
 
   const j = link.journey;
   const name = j.owner.name?.trim() || j.owner.email || "A mother";
@@ -74,13 +82,23 @@ export default async function DoulaFamily({
     ? await prisma.membership.findFirst({ where: { journeyId: j.id, role: "PARTNER" }, select: { user: { select: { name: true } } } })
     : null;
 
+  const [meUser, lastRead] = await Promise.all([
+    prisma.user.findUnique({ where: { id: session.user.id }, select: { timeZone: true } }),
+    prisma.doulaRead.findUnique({ where: { linkId_userId: { linkId: link.id, userId: session.user.id } }, select: { readAt: true } }),
+  ]);
+  const myTz = meUser?.timeZone || tz;
+  const unread = await prisma.doulaMessage.count({ where: { linkId: link.id, fromDoula: false, ...(lastRead ? { createdAt: { gt: lastRead.readAt } } : {}) } });
+
   const TABS = [
     { key: "overview", label: "Overview", on: true },
+    { key: "labour", label: "Contractions", on: link.shareLabour },
+    { key: "messages", label: unread ? `Messages (${unread})` : "Messages", on: true },
     { key: "birth", label: "Birth plan", on: link.shareBirthPrep },
     { key: "appointments", label: "Appointments", on: link.shareAppointments },
     { key: "health", label: "Health report", on: link.shareHealth },
     { key: "mood", label: "Mood checks", on: true },
     { key: "lessons", label: "Lessons", on: true },
+    { key: "visits", label: "Visit notes", on: true },
   ].filter((t) => t.on);
   const tab = TABS.some((t) => t.key === searchParams.tab) ? searchParams.tab! : "overview";
 
@@ -127,6 +145,9 @@ export default async function DoulaFamily({
         {tab === "health" && link.shareHealth && <Health journeyId={j.id} dueDate={j.dueDate} tz={tz} />}
         {tab === "mood" && <Mood journeyId={j.id} first={first} />}
         {tab === "lessons" && <Lessons linkId={link.id} first={first} tz={tz} />}
+        {tab === "labour" && link.shareLabour && <Labour linkId={link.id} journeyId={j.id} first={first} tz={myTz} />}
+        {tab === "messages" && <Messages linkId={link.id} me={session.user.id} tz={myTz} />}
+        {tab === "visits" && <Visits linkId={link.id} first={first} tz={myTz} />}
       </div>
     </main>
   );
@@ -347,5 +368,124 @@ async function Lessons({ linkId, first, tz }: { linkId: string; first: string; t
         );
       })}
     </ul>
+  );
+}
+
+/**
+ * Her contractions as she times them, read-only, refreshed every half
+ * minute. Only when she shares them: the query itself carries that
+ * condition, so a link without it reads nothing even if the tab is typed.
+ */
+async function Labour({ linkId, journeyId, first, tz }: { linkId: string; journeyId: string; first: string; tz: string }) {
+  const since = new Date(Date.now() - 24 * 3_600_000);
+  const list = await prisma.contraction.findMany({
+    where: { journeyId, startedAt: { gte: since }, journey: { doulaLinks: { some: { id: linkId, shareLabour: true, endedAt: null } } } },
+    orderBy: { startedAt: "asc" },
+    take: 300,
+    select: { id: true, startedAt: true, endedAt: true },
+  });
+  const rows = contractionRows(list);
+  const now = Date.now();
+  const s = summarise(rows, now);
+  const running = rows.find((r) => r.end === null && (now - r.start) / 1000 < FORGOTTEN_AFTER_SEC);
+  const time = (ms: number) => new Date(ms).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: tz });
+  return (
+    <div className="max-w-2xl">
+      <AutoRefresh seconds={30} />
+      {rows.length === 0 ? (
+        <p className="prose-serif-sm text-muted">{first} hasn&rsquo;t timed any contractions in the last day. You&rsquo;ll be told when she starts.</p>
+      ) : (
+        <>
+          <div className="rounded-2xl border border-border bg-surface p-5">
+            {running && <p className="mb-2 font-mono text-xs uppercase tracking-widest text-accent">One is happening now · since {time(running.start)}</p>}
+            <p className="font-serif text-xl text-ink" data-testid="labour-summary">
+              {s ? spoken(s) : `${rows.length} timed so far — not enough yet to say how far apart.`}
+            </p>
+            <p className="mt-2 prose-serif-xs text-muted">As {first} times them in Oyun. Refreshes by itself every half minute.</p>
+          </div>
+          <table className="mt-4 w-full text-left">
+            <thead>
+              <tr className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                <th className="py-2 font-normal">Started</th>
+                <th className="py-2 font-normal">Lasted</th>
+                <th className="py-2 font-normal">Apart</th>
+              </tr>
+            </thead>
+            <tbody className="font-mono text-sm text-ink" style={{ fontVariantNumeric: "tabular-nums" }}>
+              {[...rows].reverse().slice(0, 40).map((r) => (
+                <tr key={r.id} className="border-t border-border/60">
+                  <td className="py-2">{time(r.start)}</td>
+                  <td className="py-2">{r.lengthSec != null ? clock(r.lengthSec) : "…"}</td>
+                  <td className="py-2">{r.gapSec != null ? clock(r.gapSec) : "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+      <p className="mt-4 prose-serif-xs text-muted">Timings are what she records. Her midwife or maternity unit decides when she should come in.</p>
+    </div>
+  );
+}
+
+/** The thread with this family. Opening it marks it read. */
+async function Messages({ linkId, me, tz }: { linkId: string; me: string; tz: string }) {
+  const [messages, people] = await Promise.all([
+    prisma.doulaMessage.findMany({ where: { linkId }, orderBy: { createdAt: "desc" }, take: 200, select: { id: true, fromId: true, fromDoula: true, body: true, createdAt: true } }),
+    prisma.doulaLink.findUnique({
+      where: { id: linkId },
+      select: { journey: { select: { memberships: { where: { role: { in: ["MOTHER", "PARTNER"] } }, select: { user: { select: { id: true, name: true } } } } } } },
+    }),
+  ]);
+  await prisma.doulaRead.upsert({ where: { linkId_userId: { linkId, userId: me } }, create: { linkId, userId: me }, update: { readAt: new Date() } });
+  const names = Object.fromEntries((people?.journey.memberships ?? []).map((m) => [m.user.id, m.user.name?.trim().split(/\s+/)[0] || "Family"]));
+  return (
+    <div className="max-w-2xl space-y-5">
+      <AutoRefresh seconds={20} />
+      <Thread messages={messages.reverse()} me={me} names={names} tz={tz} />
+      <MessageBox linkId={linkId} side="doula" />
+    </div>
+  );
+}
+
+/** Her notes of visits — hers, unless she shares one. */
+async function Visits({ linkId, first, tz }: { linkId: string; first: string; tz: string }) {
+  const visits = await prisma.doulaVisit.findMany({ where: { linkId }, orderBy: { day: "desc" }, take: 100, select: { id: true, day: true, body: true, sharedAt: true } });
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: tz });
+  const ymd = (d: Date) => d.toISOString().slice(0, 10);
+  return (
+    <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
+      <section className="rounded-2xl border border-border bg-surface p-5">
+        <h2 className="mb-3 font-serif text-xl text-ink">A new note</h2>
+        <VisitForm linkId={linkId} today={today} />
+      </section>
+      <section>
+        <h2 className="mb-3 font-serif text-xl text-ink">Notes</h2>
+        {visits.length === 0 ? (
+          <p className="prose-serif-sm text-muted">No notes yet. They stay yours unless you share one with {first}&rsquo;s family.</p>
+        ) : (
+          <ul className="space-y-3" data-testid="visits">
+            {visits.map((v) => (
+              <li key={v.id} className="rounded-xl border border-border bg-surface p-4">
+                <details>
+                  <summary className="cursor-pointer">
+                    <span className="font-mono text-xs text-ink">
+                      {v.day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
+                    </span>
+                    <span className={`ml-2 font-mono text-[0.6rem] uppercase tracking-widest ${v.sharedAt ? "text-accent" : "text-muted"}`}>
+                      {v.sharedAt ? "Shared with the family" : "Only you"}
+                    </span>
+                    <span className="mt-1 block whitespace-pre-line prose-serif-sm text-ink/90">{v.body}</span>
+                  </summary>
+                  <div className="mt-4 border-t border-border pt-4">
+                    <VisitForm linkId={linkId} id={v.id} day={ymd(v.day)} body={v.body} shared={!!v.sharedAt} today={today} />
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }

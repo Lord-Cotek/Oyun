@@ -569,6 +569,26 @@ export default async function HelpPage() {
             your Oyun account has — or give her your clinic code.
           </Q>
 
+          <Q q="Can my doula use Oyun with us?">
+            Yes. If she uses Oyun she can invite you by email, or give you her code to type under{" "}
+            <Link href="/my-doula" className="text-accent underline underline-offset-4">Your doula</Link>. The mother
+            chooses what she may see — birth preferences and bag, appointments, the health report, contractions on the
+            day — and whether her partner joins in, and can change any of it or stop at any time. Your doula sends
+            lessons, videos, courses and class invitations; you can message her and tick off what you have done. She
+            never sees your letters, journal, posts or your circle. Lessons or classes she marks as including faith
+            content are folded away and labelled for anyone who chose Oyun without it.
+          </Q>
+
+          <Q q="I&rsquo;m a doula, and I&rsquo;m on Oyun myself. How do the two fit together?">
+            One sign-in, two rooms that never mix. In{" "}
+            <Link href="/settings" className="text-accent underline underline-offset-4">Settings</Link>, under{" "}
+            <span className="text-ink">For doulas</span>, set up a doula account beside your own — the way Oyun speaks
+            to you carries over. <span className="text-ink">My families</span> appears in your menu; from there you have
+            your library, courses and classes, and <span className="text-ink">My journey</span> brings you back. Being
+            someone&rsquo;s doula does not put you in their circle, and nothing of your own journey is shown to them.{" "}
+            <Link href="/doulas" className="text-accent underline underline-offset-4">More for doulas</Link>.
+          </Q>
+
           {home && (
             <Q q="Can I download or delete my health log?">
               Yes — it is yours. In{" "}

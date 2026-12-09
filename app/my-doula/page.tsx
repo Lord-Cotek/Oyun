@@ -136,6 +136,22 @@ export default async function MyDoula() {
         },
       })
     : [];
+  // New messages for this reader, and visit notes shared with the family.
+  const [myReads, visits] = shown.length
+    ? await Promise.all([
+        prisma.doulaRead.findMany({ where: { userId: session.user.id, linkId: { in: shown.map((l) => l.id) } }, select: { linkId: true, readAt: true } }),
+        prisma.doulaVisit.findMany({ where: { linkId: { in: shown.map((l) => l.id) }, sharedAt: { not: null } }, orderBy: { day: "desc" }, take: 30, select: { id: true, linkId: true, day: true, body: true } }),
+      ])
+    : [[], []];
+  const unreadFor = new Map(
+    await Promise.all(
+      shown.map(async (l) => {
+        const since = myReads.find((r) => r.linkId === l.id)?.readAt;
+        const n = await prisma.doulaMessage.count({ where: { linkId: l.id, fromId: { not: session.user!.id }, ...(since ? { createdAt: { gt: since } } : {}) } });
+        return [l.id, n] as const;
+      }),
+    ),
+  );
   const classesFor = (l: (typeof shown)[number]) => seats.filter((s) => s.linkId === l.id && lessonVisibleTo(s.class.audience, role, l.partnerSees));
 
   // Invitations waiting for her, by her confirmed address only: the address
@@ -218,6 +234,39 @@ export default async function MyDoula() {
                       </a>
                     )}
                   </p>
+                )}
+
+                <div className="mt-5 border-t border-border pt-4">
+                  <Link
+                    href={`/my-doula/messages/${l.id}`}
+                    className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border bg-bg/40 px-4 py-2 hover:border-accent"
+                    data-testid="messages-link"
+                  >
+                    <span className="prose-serif-sm text-ink">Messages with {l.doula.displayName.split(/\s+/)[0]}</span>
+                    <span className={`font-mono text-[0.62rem] uppercase tracking-widest ${unreadFor.get(l.id) ? "text-accent" : "text-muted"}`}>
+                      {unreadFor.get(l.id) ? `${unreadFor.get(l.id)} new` : "Open"}
+                    </span>
+                  </Link>
+                </div>
+
+                {visits.some((v) => v.linkId === l.id) && (
+                  <div id="visits" className="mt-5 scroll-mt-24 border-t border-border pt-4">
+                    <p className="eyebrow mb-2 text-muted">Notes from her visits</p>
+                    <ul className="space-y-3" data-testid="family-visits">
+                      {visits
+                        .filter((v) => v.linkId === l.id)
+                        .map((v) => (
+                          <li key={v.id}>
+                            <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                              {v.day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
+                            </p>
+                            <p className="mt-0.5 whitespace-pre-line prose-serif-sm text-ink/90">
+                              <Linked text={v.body} />
+                            </p>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
                 )}
 
                 {(() => {

@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getActiveMembership } from "@/lib/data";
 import { logAccess, type LogAccess } from "@/lib/health-log-db";
 import { LABOUR_NOTE_MAX, cleanTapTime } from "@/lib/labour";
+import { tellDoulasLabour } from "@/lib/doula-labour";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -54,6 +55,9 @@ export async function startContraction(at?: string): Promise<Result<{ id: string
     data: { journeyId: a.journeyId, recordedById: a.userId, startedAt: cleanTapTime(at, new Date()) },
     select: { id: true, startedAt: true },
   });
+  // Her doula, if she shares her contractions — only at the start of a
+  // stretch. Never allowed to stop the timer.
+  await tellDoulasLabour(a.journeyId, c.id, c.startedAt).catch(() => {});
   refresh();
   return { ok: true, id: c.id, startedAt: c.startedAt.toISOString() };
 }

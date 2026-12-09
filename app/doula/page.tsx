@@ -34,6 +34,19 @@ export default async function DoulaHome() {
     prisma.user.findUnique({ where: { id: session.user.id }, select: { voice: true } }),
   ]);
   const now = new Date();
+  // New messages from each family since she last read their thread.
+  const reads = new Map(
+    (await prisma.doulaRead.findMany({ where: { userId: session.user.id, linkId: { in: families.map((f) => f.linkId) } }, select: { linkId: true, readAt: true } })).map((r) => [r.linkId, r.readAt]),
+  );
+  const unread = new Map(
+    await Promise.all(
+      families.map(async (f) => {
+        const since = reads.get(f.linkId);
+        const n = await prisma.doulaMessage.count({ where: { linkId: f.linkId, fromDoula: false, ...(since ? { createdAt: { gt: since } } : {}) } });
+        return [f.linkId, n] as const;
+      }),
+    ),
+  );
 
   return (
     <main className="mx-auto max-w-4xl px-4 pb-16 pt-6 sm:px-6">
@@ -65,6 +78,11 @@ export default async function DoulaHome() {
                     {!f.born && !f.loss ? ` · due ${day(f.dueDate)}` : ""}
                   </p>
                   <p className="mt-2 prose-serif-xs text-muted">{sharesLine(f.shares)}</p>
+                  {(unread.get(f.linkId) ?? 0) > 0 && (
+                    <p className="mt-2 font-mono text-[0.62rem] uppercase tracking-widest text-accent" data-testid="family-unread">
+                      {unread.get(f.linkId)} new {unread.get(f.linkId) === 1 ? "message" : "messages"}
+                    </p>
+                  )}
                 </Link>
               </li>
             ))}

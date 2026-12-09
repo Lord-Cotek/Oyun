@@ -11,6 +11,7 @@ import { doulaLine, normaliseDoulaCode, readShareFlags, type ShareFlags } from "
 import { hashInviteToken } from "@/lib/clinician-invite";
 import { lessonVisibleTo } from "@/lib/doula-lessons";
 import { PEOPLE_MAX, canTakeSeats } from "@/lib/doula-courses";
+import { cleanMessage, messageNotice } from "@/lib/doula-rules";
 
 type Result = { ok: boolean; error?: string };
 
@@ -275,5 +276,41 @@ export async function answerClass(classId: string, answer: "YES" | "NO", people 
   }).catch(() => {});
   revalidatePath("/my-doula");
   revalidatePath(`/doula/classes/${seat.class.id}`);
+  return { ok: true };
+}
+
+/**
+ * The family's side of a thread with their doula: the mother, or her partner
+ * if she let him in. The doula, and the other one of them, are told there is
+ * a message — never what it says.
+ */
+export async function sendFamilyMessage(linkId: string, body: string): Promise<Result> {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/sign-in?callbackUrl=/my-doula");
+  const active = await getActiveMembership(session.user.id);
+  if (!active || (active.role !== "MOTHER" && active.role !== "PARTNER")) return { ok: false, error: "This conversation isn't yours." };
+  const link = await prisma.doulaLink.findFirst({
+    where: { id: String(linkId), journeyId: active.journey.id, endedAt: null },
+    select: { id: true, partnerSees: true, doula: { select: { userId: true } } },
+  });
+  if (!link || (active.role === "PARTNER" && !link.partnerSees)) return { ok: false, error: "This conversation isn't yours." };
+  if (!(await allowAll([[`family-msg:${session.user.id}`, 20, MINUTE], [`family-msg-h:${session.user.id}`, 200, HOUR]]))) return { ok: false, error: "That is a lot of messages. Please wait a moment." };
+  const text = cleanMessage(body);
+  if (!text) return { ok: false, error: "Write something first." };
+  await prisma.doulaMessage.create({ data: { linkId: link.id, fromId: session.user.id, body: text } });
+  await prisma.doulaRead.upsert({ where: { linkId_userId: { linkId: link.id, userId: session.user.id } }, create: { linkId: link.id, userId: session.user.id }, update: { readAt: new Date() } });
+  const me = await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true } });
+  const w = messageNotice(me?.name?.trim().split(/\s+/)[0] || "Your family");
+  await notify({ userId: link.doula.userId, type: "doula", title: w.title, body: w.body, href: `/doula/f/${link.id}?tab=messages` }).catch(() => {});
+  const other = await prisma.membership.findFirst({
+    where: { journeyId: active.journey.id, role: active.role === "MOTHER" ? "PARTNER" : "MOTHER", userId: { not: session.user.id } },
+    select: { userId: true },
+  });
+  if (other && (active.role === "PARTNER" || link.partnerSees)) {
+    await notify({ userId: other.userId, type: "doula", title: w.title, body: w.body, href: `/my-doula/messages/${link.id}` }).catch(() => {});
+  }
+  revalidatePath(`/my-doula/messages/${link.id}`);
+  revalidatePath(`/doula/f/${link.id}`);
+  revalidatePath("/my-doula");
   return { ok: true };
 }
