@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { Thread } from "@/components/doula/Thread";
 import { MessageBox } from "@/components/doula/MessageBox";
 import { AutoRefresh } from "@/components/doula/AutoRefresh";
+import { firstName } from "@/lib/names";
 
 export const metadata: Metadata = { title: "Messages with your doula", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -53,7 +54,7 @@ export default async function FamilyMessages({ params }: { params: { link: strin
   ]);
   await prisma.doulaRead.upsert({ where: { linkId_userId: { linkId: link.id, userId: session.user.id } }, create: { linkId: link.id, userId: session.user.id }, update: { readAt: new Date() } });
   const names: Record<string, string> = Object.fromEntries(link.journey.memberships.map((m) => [m.user.id, m.user.name?.trim().split(/\s+/)[0] || "Family"]));
-  names[link.doula.userId] = link.doula.displayName.split(/\s+/)[0];
+  names[link.doula.userId] = (firstName(link.doula.displayName) ?? "Your doula");
   return (
     <>
       <SiteHeader active="doula" />

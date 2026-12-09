@@ -3,6 +3,7 @@ import { notify } from "@/lib/notify";
 import { classNotice, classWhen, familyPosition, isReleased } from "@/lib/doula-courses";
 import { faithFold, lessonNotice, lessonVisibleTo } from "@/lib/doula-lessons";
 import type { Budget } from "@/lib/cron-run";
+import { firstName } from "@/lib/names";
 
 /**
  * Course lessons reaching families — see lib/doula-courses.ts.
@@ -84,7 +85,7 @@ export async function releaseCourses(
       }
     }
     if (!fresh.length || opts.quiet) continue;
-    const first = e.course.doula.displayName.split(/\s+/)[0];
+    const first = (firstName(e.course.doula.displayName) ?? "Your doula");
     for (const m of e.link.journey.memberships) {
       const mine = fresh.filter((l) => lessonVisibleTo(l.audience, m.role, e.link.partnerSees));
       if (!mine.length) continue;
@@ -140,7 +141,7 @@ export async function remindDoulaClasses(now: Date = new Date()): Promise<{ clas
       },
     });
     if (!k) continue;
-    const first = k.doula.displayName.split(/\s+/)[0];
+    const first = (firstName(k.doula.displayName) ?? "Your doula");
     for (const s of k.seats) {
       for (const m of s.link.journey.memberships) {
         if (!lessonVisibleTo(k.audience, m.role, s.link.partnerSees)) continue;

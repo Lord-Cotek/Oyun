@@ -13,6 +13,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { HealthTabs } from "@/components/health/HealthTabs";
 import { MoodCheckForm } from "@/components/health/mood/MoodCheckForm";
 import { KeptMoodControls } from "@/components/health/mood/KeptMood";
+import { firstName } from "@/lib/names";
 
 export const metadata: Metadata = {
   title: "Mood check",
@@ -113,7 +114,7 @@ export default async function MoodPage() {
     orderBy: { createdAt: "asc" },
     select: { doula: { select: { displayName: true } } },
   });
-  const doulaName = doulaLink ? doulaLink.doula.displayName.split(/\s+/)[0] : null;
+  const doulaName = doulaLink ? (firstName(doulaLink.doula.displayName) ?? "Your doula") : null;
 
   return (
     <>

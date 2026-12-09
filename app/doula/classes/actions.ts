@@ -9,6 +9,7 @@ import { notify } from "@/lib/notify";
 import { doulaOf } from "@/lib/doula";
 import { CLASS_ABOUT_MAX, CLASS_TITLE_MAX, classNotice, classWhen, wallTimeToInstant } from "@/lib/doula-courses";
 import { cleanLink, faithFold, isAudience, lessonVisibleTo } from "@/lib/doula-lessons";
+import { firstName } from "@/lib/names";
 
 type Result = { ok: boolean; error?: string; id?: string; message?: string };
 
@@ -112,7 +113,7 @@ async function tellFamilies(
     },
   });
   if (!k) return;
-  const first = k.doula.displayName.split(/\s+/)[0];
+  const first = (firstName(k.doula.displayName) ?? "Your doula");
   for (const s of k.seats) {
     for (const m of s.link.journey.memberships) {
       if (!lessonVisibleTo(k.audience, m.role, s.link.partnerSees)) continue;

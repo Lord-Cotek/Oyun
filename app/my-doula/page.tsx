@@ -13,6 +13,7 @@ import { ClassAnswer } from "@/components/my-doula/ClassAnswer";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PageHero } from "@/components/ui/PageHero";
 import { AcceptInvite, ChangeSharing, LinkByCode } from "@/components/my-doula/ShareChoices";
+import { firstName } from "@/lib/names";
 
 export const metadata: Metadata = { title: "Your doula", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -242,7 +243,7 @@ export default async function MyDoula() {
                     className="flex min-h-11 items-center justify-between gap-3 rounded-xl border border-border bg-bg/40 px-4 py-2 hover:border-accent"
                     data-testid="messages-link"
                   >
-                    <span className="prose-serif-sm text-ink">Messages with {l.doula.displayName.split(/\s+/)[0]}</span>
+                    <span className="prose-serif-sm text-ink">Messages with {(firstName(l.doula.displayName) ?? "Your doula")}</span>
                     <span className={`font-mono text-[0.62rem] uppercase tracking-widest ${unreadFor.get(l.id) ? "text-accent" : "text-muted"}`}>
                       {unreadFor.get(l.id) ? `${unreadFor.get(l.id)} new` : "Open"}
                     </span>
@@ -272,7 +273,7 @@ export default async function MyDoula() {
                 {(() => {
                   const ls = lessonsFor(l);
                   if (!ls.length) return null;
-                  const first = l.doula.displayName.split(/\s+/)[0];
+                  const first = (firstName(l.doula.displayName) ?? "Your doula");
                   return (
                     <div className="mt-5 border-t border-border pt-4">
                       <p className="eyebrow mb-2 text-muted">From {first}</p>

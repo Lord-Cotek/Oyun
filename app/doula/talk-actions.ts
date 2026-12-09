@@ -8,6 +8,7 @@ import { HOUR, MINUTE, allowAll } from "@/lib/rate-limit";
 import { notify } from "@/lib/notify";
 import { doulaAccess } from "@/lib/doula";
 import { VISIT_MAX, cleanMessage, cleanVisitDay, messageNotice } from "@/lib/doula-rules";
+import { firstName } from "@/lib/names";
 
 type Result = { ok: boolean; error?: string; message?: string };
 const GONE = { ok: false as const, error: "This family is no longer linked to you." };
@@ -36,7 +37,7 @@ export async function sendDoulaMessage(linkId: string, body: string): Promise<Re
   await prisma.doulaMessage.create({ data: { linkId: link.id, fromId: userId, fromDoula: true, body: text } });
   await prisma.doulaRead.upsert({ where: { linkId_userId: { linkId: link.id, userId } }, create: { linkId: link.id, userId }, update: { readAt: new Date() } });
   const family = await prisma.membership.findMany({ where: { journeyId: link.journey.id, role: { in: ["MOTHER", "PARTNER"] } }, select: { role: true, userId: true } });
-  const first = link.doula.displayName.split(/\s+/)[0];
+  const first = (firstName(link.doula.displayName) ?? "Your doula");
   for (const m of family) {
     if (m.role === "PARTNER" && !link.partnerSees) continue;
     const w = messageNotice(first);
@@ -71,7 +72,7 @@ export async function saveVisit(input: { linkId: string; id?: string; day: strin
   }
   if (input.share && !wasShared) {
     const family = await prisma.membership.findMany({ where: { journeyId: link.journey.id, role: { in: ["MOTHER", "PARTNER"] } }, select: { role: true, userId: true } });
-    const first = link.doula.displayName.split(/\s+/)[0];
+    const first = (firstName(link.doula.displayName) ?? "Your doula");
     for (const m of family) {
       if (m.role === "PARTNER" && !link.partnerSees) continue;
       await notify({ userId: m.userId, type: "doula", title: `${first} shared a note from her visit`, body: "Open Oyun to read it.", href: "/my-doula#visits" }).catch(() => {});

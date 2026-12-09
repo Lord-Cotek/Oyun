@@ -9,6 +9,7 @@ import { notify } from "@/lib/notify";
 import { doulaOf } from "@/lib/doula";
 import { OUTLINES, cleanRelease, starterBody } from "@/lib/doula-courses";
 import { releaseCourses } from "@/lib/doula-release";
+import { firstName } from "@/lib/names";
 
 type Result = { ok: boolean; error?: string; id?: string; message?: string };
 
@@ -143,7 +144,7 @@ export async function enrolFamilies(courseId: string, linkIds: string[]): Promis
   if (!fresh.length) return { ok: true, message: "Those families are already on it." };
   await prisma.doulaEnrol.createMany({ data: fresh.map((l) => ({ courseId: course.id, linkId: l.id })), skipDuplicates: true });
   const out = await releaseCourses({ courseId: course.id, linkIds: fresh.map((l) => l.id), quiet: true });
-  const first = doula.displayName.split(/\s+/)[0];
+  const first = (firstName(doula.displayName) ?? "Your doula");
   for (const l of fresh) {
     for (const m of l.journey.memberships) {
       if (m.role === "PARTNER" && !l.partnerSees) continue;

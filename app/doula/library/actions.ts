@@ -9,6 +9,7 @@ import { notify } from "@/lib/notify";
 import { doulaOf } from "@/lib/doula";
 import { releaseCourses } from "@/lib/doula-release";
 import { NOTE_MAX, cleanLesson, faithFold, lessonNotice, lessonVisibleTo } from "@/lib/doula-lessons";
+import { firstName } from "@/lib/names";
 
 type Result = { ok: boolean; error?: string; id?: string; message?: string };
 
@@ -94,7 +95,7 @@ export async function sendLesson(input: { lessonId: string; linkIds: string[]; n
   const fresh = links.filter((l) => !already.has(l.id));
   if (fresh.length) {
     await prisma.doulaSend.createMany({ data: fresh.map((l) => ({ lessonId: lesson.id, linkId: l.id, note })) });
-    const first = doula.displayName.split(/\s+/)[0];
+    const first = (firstName(doula.displayName) ?? "Your doula");
     for (const l of fresh) {
       for (const m of l.journey.memberships) {
         if (!lessonVisibleTo(lesson.audience, m.role, l.partnerSees)) continue;

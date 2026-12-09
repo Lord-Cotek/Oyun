@@ -7,6 +7,7 @@ import { doulaOf, doulaVoiceNote } from "@/lib/doula";
 import { familyList, sharesLine } from "@/lib/doula-db";
 import { CopyText } from "@/components/doctor/CopyText";
 import { DoulaProfileForm, InviteFamilyForm, InviteRowActions } from "@/components/doula/DoulaForms";
+import { firstName } from "@/lib/names";
 
 export const metadata: Metadata = { title: "Families" };
 export const dynamic = "force-dynamic";
@@ -51,7 +52,7 @@ export default async function DoulaHome() {
   return (
     <main className="mx-auto max-w-4xl px-4 pb-16 pt-6 sm:px-6">
       <p className="eyebrow text-accent">Your families</p>
-      <h1 className="mt-1 font-serif text-3xl text-ink">Hello, {doula.displayName.split(/\s+/)[0]}.</h1>
+      <h1 className="mt-1 font-serif text-3xl text-ink">Hello, {firstName(doula.displayName) ?? "there"}.</h1>
 
       <section aria-labelledby="families" className="mt-6">
         <h2 id="families" className="sr-only">

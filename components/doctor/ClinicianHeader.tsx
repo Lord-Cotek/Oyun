@@ -7,6 +7,8 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { NotificationBell } from "@/components/NotificationBell";
 import { TabBar, type Tab } from "@/components/TabBar";
 import { ClinicianNav, type ClinicianNavItem } from "@/components/doctor/ClinicianNav";
+import { JourneySwitcher } from "@/components/JourneySwitcher";
+import { getMyJourneys } from "@/lib/data";
 
 /**
  * The clinician's own menu — see lib/clinician.ts.
@@ -28,13 +30,18 @@ import { ClinicianNav, type ClinicianNavItem } from "@/components/doctor/Clinici
 export async function ClinicianHeader() {
   const session = await auth();
   const userId = session?.user?.id ?? null;
-  const [clinician, memberships, unread] = userId
+  const [clinician, journeys, doula, unread] = userId
     ? await Promise.all([
         prisma.clinician.findUnique({ where: { userId }, select: { id: true } }),
-        prisma.membership.count({ where: { userId } }),
+        getMyJourneys(userId),
+        prisma.doula.findUnique({ where: { userId }, select: { id: true } }),
         prisma.notification.count({ where: { userId, readAt: null } }),
       ])
-    : [null, 0, 0];
+    : [null, [], null, 0];
+  const memberships = journeys.length;
+  // Her other accounts — her own journey, circles she is in, a doula room —
+  // one tap from any clinician page. Nowhere else to go, no button.
+  const canSwitch = !!clinician && (journeys.length > 0 || !!doula);
 
   const items: ClinicianNavItem[] = userId
     ? [
@@ -53,13 +60,25 @@ export async function ClinicianHeader() {
     <>
       <header className="sticky top-0 z-30 safe-top border-b border-[var(--glass-hairline)] bg-[var(--glass-tint)] shadow-[var(--shadow-1)] backdrop-blur-xl backdrop-saturate-150 print:hidden">
         <div className="mx-auto flex h-16 max-w-shell items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href={clinician ? "/doctor" : "/"} className="flex min-w-0 items-center gap-2.5">
-            <OyunMark size={28} className="shrink-0 text-ink" />
-            <span className="font-serif text-lg text-ink">Oyun</span>
-            <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
-              For clinicians
-            </span>
-          </Link>
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <Link href={clinician ? "/doctor" : "/"} className="flex min-w-0 items-center gap-2.5">
+              <OyunMark size={28} className="shrink-0 text-ink" />
+              <span className={`font-serif text-lg text-ink ${canSwitch ? "hidden sm:inline" : ""}`}>Oyun</span>
+              <span className={`rounded-full border border-border px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest text-muted ${canSwitch ? "hidden sm:inline" : ""}`}>
+                For clinicians
+              </span>
+            </Link>
+            {canSwitch && (
+              <JourneySwitcher
+                journeys={journeys}
+                activeId={null}
+                canStartOwn={false}
+                clinician
+                doula={!!doula}
+                current="clinician"
+              />
+            )}
+          </div>
           <div className="flex items-center gap-1">
             {userId ? (
               <>
