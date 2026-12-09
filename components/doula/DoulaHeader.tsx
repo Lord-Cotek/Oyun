@@ -19,6 +19,7 @@ import { ClinicianNav, type ClinicianNavItem } from "@/components/doctor/Clinici
  */
 export const DOULA_SECTIONS: { href: string; label: string; icon: Tab["icon"] }[] = [
   { href: "/doula", label: "Families", icon: "users" },
+  { href: "/doula/library", label: "Library", icon: "book" },
 ];
 
 export async function DoulaHeader() {

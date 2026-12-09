@@ -2449,6 +2449,7 @@ model Doula {
   updatedAt   DateTime      @updatedAt
   links       DoulaLink[]
   invites     DoulaInvite[]
+  lessons     DoulaLesson[]
 }
 
 /// A doula working with one family, and what the mother has chosen to share.
@@ -2478,6 +2479,8 @@ model DoulaLink {
   /// Contractions as she times them, on the day.
   shareLabour       Boolean     @default(false)
   views             DoulaView[]
+  sends             DoulaSend[]
+  dones             DoulaDone[]
 
   @@unique([doulaId, journeyId])
   @@index([journeyId])
@@ -2514,4 +2517,69 @@ model DoulaInvite {
 
   @@index([email])
   @@index([doulaId])
+}
+
+/// Something a doula teaches — lib/doula-lessons.ts. Written once, sent to as
+/// many families as she likes. What she writes is shown as she wrote it.
+model DoulaLesson {
+  id         String      @id @default(cuid())
+  doulaId    String
+  doula      Doula       @relation(fields: [doulaId], references: [id], onDelete: Cascade)
+  title      String
+  /// ARTICLE | VIDEO | LINK | FILE | CHECKLIST
+  kind       String      @default("ARTICLE")
+  /// Her words: paragraphs, "## " headings and "- " lists.
+  body       String?
+  /// A video or page elsewhere (YouTube, Vimeo, a website).
+  url        String?
+  /// Something she uploaded: a video, a PDF handout or a picture.
+  mediaUrl   String?
+  /// A picture to go with it — a chart, a diagram.
+  imageUrl   String?
+  /// For a checklist: the things to tick.
+  checklist  String[]    @default([])
+  /// She marked it as including faith content. A family who chose Oyun
+  /// without religious content sees it folded away and labelled.
+  faith      Boolean     @default(false)
+  /// MOTHER | PARTNER | BOTH — who in the family it is for.
+  audience   String      @default("BOTH")
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  /// Put away: no longer offered to send. Families who have it keep it.
+  archivedAt DateTime?
+  sends      DoulaSend[]
+  dones      DoulaDone[]
+
+  @@index([doulaId])
+}
+
+/// A lesson sent to one family.
+model DoulaSend {
+  id       String      @id @default(cuid())
+  lessonId String
+  lesson   DoulaLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  linkId   String
+  link     DoulaLink   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  /// A word from her with it, for this family.
+  note     String?
+  sentAt   DateTime    @default(now())
+
+  @@unique([lessonId, linkId])
+  @@index([linkId])
+}
+
+/// A family's progress on one lesson: done, and which checklist items are
+/// ticked. One per family, so either of the two can tick for both.
+model DoulaDone {
+  id        String      @id @default(cuid())
+  lessonId  String
+  lesson    DoulaLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  linkId    String
+  link      DoulaLink   @relation(fields: [linkId], references: [id], onDelete: Cascade)
+  doneAt    DateTime?
+  doneById  String?
+  checks    String[]    @default([])
+  updatedAt DateTime    @updatedAt
+
+  @@unique([lessonId, linkId])
 }

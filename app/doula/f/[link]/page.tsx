@@ -80,6 +80,7 @@ export default async function DoulaFamily({
     { key: "appointments", label: "Appointments", on: link.shareAppointments },
     { key: "health", label: "Health report", on: link.shareHealth },
     { key: "mood", label: "Mood checks", on: true },
+    { key: "lessons", label: "Lessons", on: true },
   ].filter((t) => t.on);
   const tab = TABS.some((t) => t.key === searchParams.tab) ? searchParams.tab! : "overview";
 
@@ -125,6 +126,7 @@ export default async function DoulaFamily({
         {tab === "appointments" && link.shareAppointments && <Appointments journeyId={j.id} tz={tz} />}
         {tab === "health" && link.shareHealth && <Health journeyId={j.id} dueDate={j.dueDate} tz={tz} />}
         {tab === "mood" && <Mood journeyId={j.id} first={first} />}
+        {tab === "lessons" && <Lessons linkId={link.id} first={first} tz={tz} />}
       </div>
     </main>
   );
@@ -303,5 +305,47 @@ async function Mood({ journeyId, first }: { journeyId: string; first: string }) 
       </ul>
       <p className="mt-3 prose-serif-xs text-muted">Self-reported at home. A screening questionnaire, not a diagnosis.</p>
     </div>
+  );
+}
+
+/** What she has sent this family, and how far they have got with it. */
+async function Lessons({ linkId, first, tz }: { linkId: string; first: string; tz: string }) {
+  const sends = await prisma.doulaSend.findMany({
+    where: { linkId },
+    orderBy: { sentAt: "desc" },
+    take: 200,
+    select: { sentAt: true, lesson: { select: { id: true, title: true, kind: true, checklist: true, dones: { where: { linkId }, select: { doneAt: true, checks: true } } } } },
+  });
+  if (!sends.length) {
+    return (
+      <p className="max-w-prose prose-serif-sm text-muted">
+        You haven&rsquo;t sent {first} anything yet. Open a lesson in{" "}
+        <Link href="/doula/library" className="text-accent underline underline-offset-4">
+          your library
+        </Link>{" "}
+        to send it.
+      </p>
+    );
+  }
+  return (
+    <ul className="max-w-2xl space-y-2">
+      {sends.map(({ sentAt, lesson: l }) => {
+        const d = l.dones[0];
+        const ticks = l.kind === "CHECKLIST" ? `${d?.checks.length ?? 0} of ${l.checklist.length} ticked` : null;
+        return (
+          <li key={l.id}>
+            <Link href={`/doula/library/${l.id}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-border bg-surface px-4 py-3 hover:border-accent">
+              <span className="min-w-0">
+                <span className="block font-serif text-lg leading-snug text-ink">{l.title}</span>
+                <span className="block font-mono text-[0.62rem] uppercase tracking-widest text-muted">Sent {fmt(sentAt, tz)}</span>
+              </span>
+              <span className={`font-mono text-xs ${d?.doneAt ? "text-accent" : "text-muted"}`}>
+                {[ticks, d?.doneAt ? "✓ Done" : "Not done yet"].filter(Boolean).join(" · ")}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

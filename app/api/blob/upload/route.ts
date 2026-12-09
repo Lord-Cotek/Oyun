@@ -21,6 +21,9 @@ const ALLOWED_CONTENT_TYPES = [
   "video/x-m4v",
   "video/3gpp",
   "video/x-matroska",
+  // A doula's handouts — lib/doula-lessons.ts. The family feed only ever
+  // offers photos and videos, so this changes nothing there.
+  "application/pdf",
 ];
 
 const MAX_BYTES = 200 * 1024 * 1024; // 200 MB — room for a short video

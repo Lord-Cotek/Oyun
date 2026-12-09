@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveMembership } from "@/lib/data";
 import { doulaLine, visibleToFamily } from "@/lib/doula";
+import { faithFold, kindLabel, lessonVisibleTo } from "@/lib/doula-lessons";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PageHero } from "@/components/ui/PageHero";
 import { AcceptInvite, ChangeSharing, LinkByCode } from "@/components/my-doula/ShareChoices";
@@ -39,10 +40,38 @@ export default async function MyDoula() {
       include: { doula: true, views: { orderBy: { at: "desc" }, take: 1, select: { at: true } } },
     }),
     prisma.membership.findFirst({ where: { journeyId, role: "PARTNER" }, select: { user: { select: { name: true } } } }),
-    prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, emailVerified: true } }),
+    prisma.user.findUnique({ where: { id: session.user.id }, select: { email: true, emailVerified: true, voice: true } }),
   ]);
   const shown = visibleToFamily(links, role);
   const hasPartner = !!partner;
+
+  // What each doula has sent, as this reader may see it: a lesson for the
+  // other one of them is not listed, and one with faith content is named
+  // plainly, not by its title, for a reader who chose Oyun without.
+  const sends = shown.length
+    ? await prisma.doulaSend.findMany({
+        where: { linkId: { in: shown.map((l) => l.id) } },
+        orderBy: { sentAt: "desc" },
+        take: 300,
+        select: {
+          linkId: true,
+          sentAt: true,
+          lesson: { select: { id: true, title: true, kind: true, audience: true, faith: true, dones: { select: { linkId: true, doneAt: true } } } },
+        },
+      })
+    : [];
+  const lessonsFor = (l: (typeof shown)[number]) =>
+    sends
+      .filter((s) => s.linkId === l.id && lessonVisibleTo(s.lesson.audience, role, l.partnerSees))
+      .map((s) => ({
+        id: s.lesson.id,
+        title: faithFold(s.lesson.faith, me?.voice) ? "A lesson with faith content" : s.lesson.title,
+        kind: s.lesson.kind,
+        sentAt: s.sentAt,
+        done: s.lesson.dones.some((d) => d.linkId === l.id && d.doneAt),
+      }));
+  const WEEK = 7 * 86_400_000;
+  const nowMs = Date.now();
 
   // Invitations waiting for her, by her confirmed address only: the address
   // is the one thing that says an invitation is hers.
@@ -125,6 +154,34 @@ export default async function MyDoula() {
                     )}
                   </p>
                 )}
+
+                {(() => {
+                  const ls = lessonsFor(l);
+                  if (!ls.length) return null;
+                  const first = l.doula.displayName.split(/\s+/)[0];
+                  return (
+                    <div className="mt-5 border-t border-border pt-4">
+                      <p className="eyebrow mb-2 text-muted">From {first}</p>
+                      <ul className="divide-y divide-border/60" data-testid="doula-lessons">
+                        {ls.map((x) => (
+                          <li key={x.id}>
+                            <Link href={`/my-doula/lesson/${x.id}`} className="flex items-baseline justify-between gap-3 py-2.5 hover:text-accent">
+                              <span className="min-w-0">
+                                <span className="block prose-serif-sm text-ink">{x.title}</span>
+                                <span className="block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+                                  {kindLabel(x.kind)} · {day(x.sentAt)}
+                                </span>
+                              </span>
+                              <span className={`shrink-0 font-mono text-[0.62rem] uppercase tracking-widest ${x.done ? "text-muted" : "text-accent"}`}>
+                                {x.done ? "✓ Done" : nowMs - x.sentAt.getTime() < WEEK ? "New" : "Open"}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })()}
 
                 {isMother ? (
                   <div className="mt-5 border-t border-border pt-4">

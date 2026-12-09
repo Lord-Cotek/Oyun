@@ -9,6 +9,7 @@ import { HOUR, MINUTE, allowAll } from "@/lib/rate-limit";
 import { notify } from "@/lib/notify";
 import { doulaLine, normaliseDoulaCode, readShareFlags, type ShareFlags } from "@/lib/doula";
 import { hashInviteToken } from "@/lib/clinician-invite";
+import { lessonVisibleTo } from "@/lib/doula-lessons";
 
 type Result = { ok: boolean; error?: string };
 
@@ -163,5 +164,57 @@ export async function stopDoula(linkId: string): Promise<Result> {
     href: "/doula",
   });
   refresh();
+  return { ok: true };
+}
+
+/**
+ * A family member's own place in a doula lesson: the link it came through,
+ * if this person may see the lesson at all — the mother, or her partner if
+ * she let him in and the lesson is for him.
+ */
+async function lessonForMe(lessonId: string) {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/sign-in?callbackUrl=/my-doula");
+  const active = await getActiveMembership(session.user.id);
+  if (!active || (active.role !== "MOTHER" && active.role !== "PARTNER")) return null;
+  const send = await prisma.doulaSend.findFirst({
+    where: { lessonId: String(lessonId), link: { journeyId: active.journey.id, endedAt: null } },
+    select: { linkId: true, link: { select: { partnerSees: true } }, lesson: { select: { id: true, audience: true, checklist: true } } },
+  });
+  if (!send) return null;
+  if (!lessonVisibleTo(send.lesson.audience, active.role, send.link.partnerSees)) return null;
+  return { userId: session.user.id, linkId: send.linkId, lesson: send.lesson };
+}
+
+/** Mark a lesson done, or not done. For the family: either of them can. */
+export async function setLessonDone(lessonId: string, done: boolean): Promise<Result> {
+  const me = await lessonForMe(lessonId);
+  if (!me) return { ok: false, error: "That lesson is not here for you." };
+  await prisma.doulaDone.upsert({
+    where: { lessonId_linkId: { lessonId: me.lesson.id, linkId: me.linkId } },
+    create: { lessonId: me.lesson.id, linkId: me.linkId, doneAt: done ? new Date() : null, doneById: done ? me.userId : null },
+    update: { doneAt: done ? new Date() : null, doneById: done ? me.userId : null },
+  });
+  revalidatePath("/my-doula");
+  revalidatePath(`/my-doula/lesson/${me.lesson.id}`);
+  return { ok: true };
+}
+
+/** Tick or untick one item on a checklist lesson. Only items the lesson has. */
+export async function setLessonCheck(lessonId: string, item: string, on: boolean): Promise<Result> {
+  const me = await lessonForMe(lessonId);
+  if (!me) return { ok: false, error: "That lesson is not here for you." };
+  if (!me.lesson.checklist.includes(item)) return { ok: false, error: "That is not on the list." };
+  const row = await prisma.doulaDone.findUnique({ where: { lessonId_linkId: { lessonId: me.lesson.id, linkId: me.linkId } }, select: { checks: true } });
+  const now = new Set(row?.checks ?? []);
+  if (on) now.add(item);
+  else now.delete(item);
+  const checks = me.lesson.checklist.filter((x) => now.has(x));
+  await prisma.doulaDone.upsert({
+    where: { lessonId_linkId: { lessonId: me.lesson.id, linkId: me.linkId } },
+    create: { lessonId: me.lesson.id, linkId: me.linkId, checks },
+    update: { checks },
+  });
+  revalidatePath(`/my-doula/lesson/${me.lesson.id}`);
   return { ok: true };
 }
