@@ -583,7 +583,7 @@ export default async function HelpPage() {
             One sign-in, two rooms that never mix. In{" "}
             <Link href="/settings" className="text-accent underline underline-offset-4">Settings</Link>, under{" "}
             <span className="text-ink">For doulas</span>, set up a doula account beside your own — the way Oyun speaks
-            to you carries over. <span className="text-ink">My families</span> appears in your menu; from there you have
+            to you carries over. <span className="text-ink">My mamas</span> appears in your menu; from there you have
             your library, courses and classes, and <span className="text-ink">My journey</span> brings you back. Being
             someone&rsquo;s doula does not put you in their circle, and nothing of your own journey is shown to them.{" "}
             <Link href="/doulas" className="text-accent underline underline-offset-4">More for doulas</Link>.

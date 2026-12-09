@@ -54,7 +54,7 @@ export function JourneySwitcher({
 
   const inJourney = current === "journey";
   const active = inJourney ? journeys.find((j) => j.id === activeId) ?? journeys[0] : undefined;
-  const nowLabel = current === "doula" ? "My families" : current === "clinician" ? "My patients" : active?.label ?? "Journey";
+  const nowLabel = current === "doula" ? "My mamas" : current === "clinician" ? "My patients" : active?.label ?? "Journey";
 
   return (
     <div ref={ref} className="relative">
@@ -160,7 +160,7 @@ export function JourneySwitcher({
               }`}
             >
               <span className="min-w-0">
-                <span className="block font-mono text-sm text-ink">My families</span>
+                <span className="block font-mono text-sm text-ink">My mamas</span>
                 <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">Your doula account</span>
               </span>
               {current === "doula" && <span className="shrink-0 font-mono text-[0.6rem] text-accent">✓</span>}

@@ -178,7 +178,7 @@ export async function SiteHeader({
     // their own. Under More: it is a different room, not a family one.
     ...(isClinician ? [{ href: "/doctor", label: "My patients", current: false }] : []),
     // The families she supports as a doula. Under More: a different room.
-    ...(isDoula ? [{ href: "/doula", label: "My families", current: false }] : []),
+    ...(isDoula ? [{ href: "/doula", label: "My mamas", current: false }] : []),
     { href: "/help", label: "How this works", current: active === "help" },
     { href: "/settings", label: "Settings", current: active === "settings" },
   ];
