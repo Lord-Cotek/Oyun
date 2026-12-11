@@ -657,3 +657,310 @@ export async function seenSince(): Promise<Date | null> {
   const first = await prisma.user.findFirst({ where: { lastSeenAt: { not: null } }, orderBy: { lastSeenAt: "asc" }, select: { lastSeenAt: true } });
   return first?.lastSeenAt ?? null;
 }
+
+// ── The fuller picture ─────────────────────────────────────────────────────
+// Growth by week, how far people get, what they use, where in the road they
+// are, where in the world, and what is waiting. Every number here is a count;
+// nothing selected below is something a person wrote. Shown to every admin,
+// because none of it can name anybody.
+
+const DAY_MS = 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
+export const GROWTH_WEEKS = 12;
+
+/** Monday 00:00 UTC of the week that holds `d`. */
+function mondayOf(d: Date): Date {
+  const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7));
+  return x;
+}
+
+export interface WeekCount {
+  /** Monday the week began (UTC). */
+  start: Date;
+  /** Accounts made that week. */
+  joined: number;
+  /** Different people who did something that week. */
+  active: number;
+}
+
+/**
+ * The last twelve weeks, the current one last and still running.
+ *
+ * "Active" is the people who did something we can see the trace of — wrote,
+ * replied, reacted, logged a reading, a dose or a feed, checked
+ * in, or messaged a doula — plus anyone whose last visit fell that week.
+ * Somebody who only opened the app and read, in a week before their latest
+ * visit, leaves no trace and is not counted, so earlier weeks read slightly
+ * low. Mood checks are never read here, not even as a count: they are
+ * hers, her doctor's and her doula's (see the care checks). Counted per week, so a person is once in a week however much they did.
+ */
+export async function growth(): Promise<WeekCount[]> {
+  const first = new Date(mondayOf(new Date()).getTime() - (GROWTH_WEEKS - 1) * WEEK_MS);
+  const out: WeekCount[] = [];
+  for (let i = 0; i < GROWTH_WEEKS; i++) {
+    const from = new Date(first.getTime() + i * WEEK_MS);
+    const to = new Date(from.getTime() + WEEK_MS);
+    const at = { gte: from, lt: to };
+    const [joined, ...groups] = await Promise.all([
+      prisma.user.count({ where: { createdAt: at } }),
+      prisma.user.findMany({ where: { lastSeenAt: at }, select: { id: true } }),
+      prisma.post.groupBy({ by: ["authorId"], where: { createdAt: at } }),
+      prisma.postComment.groupBy({ by: ["authorId"], where: { createdAt: at } }),
+      prisma.postReaction.groupBy({ by: ["userId"], where: { createdAt: at } }),
+      prisma.healthReading.groupBy({ by: ["recordedById"], where: { createdAt: at } }),
+      prisma.medicationDose.groupBy({ by: ["recordedById"], where: { takenAt: at } }),
+      prisma.babyLog.groupBy({ by: ["recordedById"], where: { createdAt: at } }),
+      prisma.checkIn.groupBy({ by: ["userId"], where: { createdAt: at } }),
+      prisma.doulaMessage.groupBy({ by: ["fromId"], where: { createdAt: at } }),
+    ]);
+    const people = new Set<string>();
+    for (const g of groups) {
+      for (const r of g as Record<string, string | null>[]) {
+        const id = r.id ?? r.authorId ?? r.userId ?? r.recordedById ?? r.fromId;
+        if (id) people.add(id);
+      }
+    }
+    out.push({ start: from, joined, active: people.size });
+  }
+  return out;
+}
+
+export interface FunnelStep {
+  label: string;
+  people: number;
+}
+
+/**
+ * How far people get. Each step is inside the one before it, so the numbers
+ * only ever fall and the drop between two steps is real.
+ */
+export async function funnel(): Promise<FunnelStep[]> {
+  const since30 = daysAgo(30);
+  const confirmed = { emailVerified: { not: null } };
+  const onJourney = { memberships: { some: {} } };
+  const withSomeone = {
+    memberships: {
+      some: {
+        journey: {
+          OR: [
+            { invites: { some: {} } },
+            { memberships: { some: { role: { not: "MOTHER" as const } } } },
+            { doulaLinks: { some: {} } },
+            { clinicianLinks: { some: {} } },
+          ],
+        },
+      },
+    },
+  };
+  const active = {
+    OR: [
+      { lastSeenAt: { gte: since30 } },
+      { posts: { some: { createdAt: { gte: since30 } } } },
+      { healthReadings: { some: { createdAt: { gte: since30 } } } },
+    ],
+  };
+  const [all, c, j, w, a] = await Promise.all([
+    prisma.user.count(),
+    prisma.user.count({ where: confirmed }),
+    prisma.user.count({ where: { AND: [confirmed, onJourney] } }),
+    prisma.user.count({ where: { AND: [confirmed, onJourney, withSomeone] } }),
+    prisma.user.count({ where: { AND: [confirmed, onJourney, withSomeone, active] } }),
+  ]);
+  return [
+    { label: "Made an account", people: all },
+    { label: "Confirmed their email", people: c },
+    { label: "Started or joined a journey", people: j },
+    { label: "Has someone else on it", people: w },
+    { label: "Active in the last 30 days", people: a },
+  ];
+}
+
+export interface FeatureUse {
+  journeys: number;
+  accounts: number;
+  /** Journeys using each thing; see the labels on the page. */
+  healthLog30: number;
+  medicines: number;
+  tests: number;
+  testFiles: number;
+  babyLog30: number;
+  doctorJourneys: number;
+  doctorLinks: number;
+  clinicians: number;
+  doulaJourneys: number;
+  doulas: number;
+  /** Accounts. */
+  push: number;
+  emailOff: number;
+  /** Emails over the last seven days. */
+  mailSent7: number;
+  mailFailed7: number;
+}
+
+export async function featureUse(): Promise<FeatureUse> {
+  const since30 = daysAgo(30);
+  const since7 = daysAgo(7);
+  const [
+    journeys,
+    accounts,
+    healthLog30,
+    medicines,
+    tests,
+    testFiles,
+    babyLog30,
+    doctorJourneys,
+    doctorLinks,
+    clinicians,
+    doulaJourneys,
+    doulas,
+    push,
+    emailOff,
+    mailSent7,
+    mailFailed7,
+  ] = await Promise.all([
+    prisma.journey.count(),
+    prisma.user.count(),
+    prisma.journey.count({ where: { healthReadings: { some: { createdAt: { gte: since30 } } } } }),
+    prisma.journey.count({ where: { medicationPlans: { some: { stoppedAt: null } } } }),
+    prisma.journey.count({
+      where: { prenatalChecks: { some: { OR: [{ doneOn: { not: null } }, { result: { not: null } }] } } },
+    }),
+    prisma.healthFile.count({ where: { entryType: "check" } }),
+    prisma.journey.count({ where: { babyLogs: { some: { createdAt: { gte: since30 } } } } }),
+    prisma.journey.count({ where: { clinicianLinks: { some: { endedAt: null } } } }),
+    prisma.clinicianLink.count({ where: { endedAt: null } }),
+    prisma.clinician.count(),
+    prisma.journey.count({ where: { doulaLinks: { some: { endedAt: null } } } }),
+    prisma.doula.count(),
+    prisma.user.count({
+      where: { OR: [{ pushSubscriptions: { some: {} } }, { nativePushTokens: { some: {} } }] },
+    }),
+    prisma.user.count({ where: { notifyByEmail: false } }),
+    prisma.emailDelivery.count({ where: { ok: true, createdAt: { gte: since7 } } }),
+    prisma.emailDelivery.count({ where: { ok: false, createdAt: { gte: since7 } } }),
+  ]);
+  return {
+    journeys,
+    accounts,
+    healthLog30,
+    medicines,
+    tests,
+    testFiles,
+    babyLog30,
+    doctorJourneys,
+    doctorLinks,
+    clinicians,
+    doulaJourneys,
+    doulas,
+    push,
+    emailOff,
+    mailSent7,
+    mailFailed7,
+  };
+}
+
+export interface StageCount {
+  label: string;
+  journeys: number;
+}
+
+/**
+ * Where each journey is on the road, by its due date the way lib/stage.ts
+ * reads it: the second trimester from week 13, the third from week 28, and
+ * after the due date (which becomes the birth date) the first two years.
+ */
+export async function journeyStages(): Promise<StageCount[]> {
+  const now = Date.now();
+  const inDays = (n: number) => new Date(now + n * DAY_MS);
+  const live = { status: "ACTIVE" as const, completedAt: null };
+  const [t1, t2, t3, after, done, loss] = await Promise.all([
+    prisma.journey.count({ where: { ...live, dueDate: { gt: inDays(27 * 7) } } }),
+    prisma.journey.count({ where: { ...live, dueDate: { gt: inDays(12 * 7), lte: inDays(27 * 7) } } }),
+    prisma.journey.count({ where: { ...live, dueDate: { gt: new Date(now), lte: inDays(12 * 7) } } }),
+    prisma.journey.count({ where: { ...live, dueDate: { lte: new Date(now) } } }),
+    prisma.journey.count({ where: { status: "ACTIVE", completedAt: { not: null } } }),
+    prisma.journey.count({ where: { status: "LOSS" } }),
+  ]);
+  return [
+    { label: "First trimester", journeys: t1 },
+    { label: "Second trimester", journeys: t2 },
+    { label: "Third trimester", journeys: t3 },
+    { label: "Baby here, first two years", journeys: after },
+    { label: "Past the second birthday", journeys: done },
+    { label: "Remembering a loss", journeys: loss },
+  ];
+}
+
+export interface Places {
+  /** Biggest time zones first, then everything else folded into one. */
+  zones: { zone: string; people: number }[];
+  /** By the first part of the time zone: Africa, Europe, America… */
+  regions: { region: string; people: number }[];
+  unset: number;
+  faith: number;
+  general: number;
+}
+
+/**
+ * Where people are, as near as the app knows: the time zone their phone or
+ * browser gave. Not a country — Europe/London covers more than England — but
+ * close enough to see where Oyun is being used. And the voice they read in.
+ */
+export async function places(top = 8): Promise<Places> {
+  const [byZone, byVoice] = await Promise.all([
+    prisma.user.groupBy({ by: ["timeZone"], _count: { _all: true } }),
+    prisma.user.groupBy({ by: ["voice"], _count: { _all: true } }),
+  ]);
+  let unset = 0;
+  const zones: { zone: string; people: number }[] = [];
+  const regions = new Map<string, number>();
+  for (const z of byZone) {
+    const n = z._count._all;
+    if (!z.timeZone) {
+      unset += n;
+      continue;
+    }
+    zones.push({ zone: z.timeZone, people: n });
+    const region = z.timeZone.includes("/") ? z.timeZone.split("/")[0] : "UTC or unnamed";
+    regions.set(region, (regions.get(region) ?? 0) + n);
+  }
+  zones.sort((a, b) => b.people - a.people || a.zone.localeCompare(b.zone));
+  const shown = zones.slice(0, top);
+  const rest = zones.slice(top).reduce((s, z) => s + z.people, 0);
+  if (rest > 0) shown.push({ zone: `${zones.length - top} other time zones`, people: rest });
+  const voice = (v: "FAITH" | "GENERAL") => byVoice.find((x) => x.voice === v)?._count._all ?? 0;
+  return {
+    zones: shown,
+    regions: [...regions.entries()]
+      .map(([region, people]) => ({ region, people }))
+      .sort((a, b) => b.people - a.people || a.region.localeCompare(b.region)),
+    unset,
+    faith: voice("FAITH"),
+    general: voice("GENERAL"),
+  };
+}
+
+export interface Attention {
+  unconfirmedWeek: number;
+  suspended: number;
+  concerns: number;
+  mailFailedDay: number;
+  errorsDay: number;
+  jobsFailedDay: number;
+}
+
+/** What somebody here could act on today. */
+export async function needsAttention(): Promise<Attention> {
+  const day = daysAgo(1);
+  const [unconfirmedWeek, suspended, concerns, mailFailedDay, errorsDay, jobsFailedDay] =
+    await Promise.all([
+      prisma.user.count({ where: { emailVerified: null, createdAt: { lt: daysAgo(7) } } }),
+      prisma.user.count({ where: { suspendedAt: { not: null } } }),
+      openConcernCount(),
+      prisma.emailDelivery.count({ where: { ok: false, createdAt: { gte: day } } }),
+      prisma.errorEvent.count({ where: { at: { gte: day } } }),
+      prisma.cronRun.count({ where: { ok: false, startedAt: { gte: day } } }),
+    ]);
+  return { unconfirmedWeek, suspended, concerns, mailFailedDay, errorsDay, jobsFailedDay };
+}
