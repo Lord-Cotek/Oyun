@@ -2363,14 +2363,12 @@ model ClinicianLink {
   journey          Journey         @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   grantedById      String
   grantedBy        User            @relation("ClinicianLinkGrantedBy", fields: [grantedById], references: [id], onDelete: Cascade)
-  /// Photographs and PDFs attached to her daily log — readings and doses (a
-  /// home test strip). On unless she turns it off.
+  /// Photographs and PDFs attached to readings and tests (a home test strip,
+  /// a result letter, a laboratory report). On unless she turns it off.
   withPhotos       Boolean         @default(true)
-  /// The reports on her tests — the PDFs, blood results and scan reports
-  /// attached to them — kept apart from the daily log, her choice alone.
-  /// Null on a link made before this switch existed: it then follows
-  /// withPhotos, which is what covered test reports when she agreed. Read it
-  /// through sharesTestReports() in lib/clinician.ts, never directly.
+  /// Not used. A separate switch for test reports was tried and taken back;
+  /// test reports follow withPhotos. The column stays so the deploy never has
+  /// to drop one (db push is never given --accept-data-loss).
   withTestReports  Boolean?
   /// Appointments and scans, with what came of them.
   withAppointments Boolean         @default(true)
@@ -2416,8 +2414,7 @@ model ClinicianInvite {
   note             String?
   tokenHash        String    @unique
   withPhotos       Boolean   @default(true)
-  /// As on ClinicianLink: null on an invitation sent before the switch
-  /// existed, and then it follows withPhotos.
+  /// Not used — see ClinicianLink.withTestReports.
   withTestReports  Boolean?
   withAppointments Boolean   @default(true)
   createdAt        DateTime  @default(now())

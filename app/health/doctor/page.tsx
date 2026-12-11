@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveMembership } from "@/lib/data";
 import { isHousehold } from "@/lib/roles";
-import { clinicianLine, liveLinksForJourney, normaliseCode, sharesTestReports } from "@/lib/clinician";
+import { clinicianLine, liveLinksForJourney, normaliseCode } from "@/lib/clinician";
 import { motherTimeZone } from "@/lib/medication-db";
 import { KIND_LABEL, PLAIN_KIND_LABEL } from "@/lib/feed";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -107,7 +107,6 @@ export default async function YourDoctor({ searchParams }: { searchParams: { cod
                   displayName={l.clinician.displayName}
                   since={day(l.createdAt)}
                   photos={l.withPhotos}
-                  reports={sharesTestReports(l)}
                   appointments={l.withAppointments}
                   views={viewsFor(l.id)}
                 />

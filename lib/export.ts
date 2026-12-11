@@ -298,7 +298,6 @@ async function gather({ userId, journeyId, role }: ExportScope) {
             endedAt: true,
             endedBy: true,
             withPhotos: true,
-            withTestReports: true,
             withAppointments: true,
             clinician: { select: { displayName: true, title: true, practice: true } },
             views: { orderBy: { at: "asc" }, select: { at: true } },
@@ -630,7 +629,7 @@ function chapters(g: Gathered): Chapter[] {
           (l) =>
             `<article><h3>${esc([l.clinician.displayName, l.clinician.title, l.clinician.practice].filter(Boolean).join(" · "))}</h3><p class="meta">from ${day(l.createdAt)}${
               l.endedAt ? ` to ${day(l.endedAt)} (ended by ${l.endedBy === "CLINICIAN" ? "them" : "you"})` : " · still shared"
-            } · health log${l.withPhotos ? " with photographs" : ""}, medicines, tests${(l.withTestReports ?? l.withPhotos) ? " with their reports" : ""}${l.withAppointments ? ", appointments" : ""}</p>${
+            } · health log, medicines, tests${l.withAppointments ? ", appointments" : ""}${l.withPhotos ? ", photographs" : ""}</p>${
               l.views.length
                 ? `<p class="days">Opened ${l.views.length} time${l.views.length === 1 ? "" : "s"}: ${l.views.map((v) => day(v.at)).join(", ")}</p>`
                 : `<p class="days">Never opened.</p>`
