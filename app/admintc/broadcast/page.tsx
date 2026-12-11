@@ -1,5 +1,5 @@
 import { listBroadcasts } from "@/lib/admin-db";
-import { audienceCount } from "@/lib/broadcast";
+import { AUDIENCES, audienceCount, audienceWords } from "@/lib/broadcast";
 import { BroadcastDesk } from "@/components/admin/BroadcastDesk";
 
 const when = (d: Date) =>
@@ -13,16 +13,14 @@ const when = (d: Date) =>
  * word.
  */
 export default async function AdminBroadcastPage() {
-  const [rows, optedIn, all] = await Promise.all([
+  const [rows, counts] = await Promise.all([
     listBroadcasts(),
-    audienceCount("OPTED_IN"),
-    audienceCount("ALL"),
+    Promise.all(AUDIENCES.map((a) => audienceCount(a))),
   ]);
 
   return (
     <BroadcastDesk
-      optedIn={optedIn}
-      all={all}
+      audiences={AUDIENCES.map((a, i) => ({ value: a, count: counts[i], ...audienceWords(a) }))}
       rows={rows.map((r) => ({
         id: r.id,
         subject: r.subject,

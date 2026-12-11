@@ -38,19 +38,19 @@ const go =
  * it is somebody finishing a draft at the end of a long day and pressing the
  * thing next to it, into three thousand inboxes that cannot be emptied.
  */
-export function BroadcastDesk({
-  rows,
-  optedIn,
-  all,
-}: {
-  rows: Row[];
-  optedIn: number;
-  all: number;
-}) {
+export interface AudienceChoice {
+  value: string;
+  label: string;
+  hint: string;
+  short: string;
+  count: number;
+}
+
+export function BroadcastDesk({ rows, audiences }: { rows: Row[]; audiences: AudienceChoice[] }) {
   const [said, setSaid] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
-  const [audience, setAudience] = useState<"OPTED_IN" | "ALL">("OPTED_IN");
+  const [audience, setAudience] = useState(audiences[0]?.value ?? "OPTED_IN");
   const [confirmFor, setConfirmFor] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
 
@@ -67,7 +67,8 @@ export function BroadcastDesk({
     });
   }
 
-  const reach = (a: string) => (a === "ALL" ? all : optedIn);
+  const of = (a: string) => audiences.find((x) => x.value === a) ?? audiences[0];
+  const reach = (a: string) => of(a)?.count ?? 0;
 
   return (
     <div className="space-y-8">
@@ -84,44 +85,24 @@ export function BroadcastDesk({
               Who it is for
             </span>
             <div className="space-y-2">
-              <label className="flex gap-3 rounded border border-white/10 p-3">
-                <input
-                  type="radio"
-                  name="audience"
-                  value="OPTED_IN"
-                  checked={audience === "OPTED_IN"}
-                  onChange={() => setAudience("OPTED_IN")}
-                  className="mt-1 h-4 w-4 shrink-0"
-                />
-                <span>
-                  <span className="block font-mono text-xs text-white">
-                    Everyone who accepts email — {optedIn.toLocaleString("en-GB")}
+              {audiences.map((a) => (
+                <label key={a.value} className="flex gap-3 rounded border border-white/10 p-3">
+                  <input
+                    type="radio"
+                    name="audience"
+                    value={a.value}
+                    checked={audience === a.value}
+                    onChange={() => setAudience(a.value)}
+                    className="mt-1 h-4 w-4 shrink-0"
+                  />
+                  <span>
+                    <span className="block font-mono text-xs text-white">
+                      {a.label} — {a.count.toLocaleString("en-GB")}
+                    </span>
+                    <span className="mt-0.5 block font-mono text-[0.58rem] text-white/40">{a.hint}</span>
                   </span>
-                  <span className="mt-0.5 block font-mono text-[0.58rem] text-white/40">
-                    News, a new thing in the app, a word before Christmas.
-                  </span>
-                </span>
-              </label>
-              <label className="flex gap-3 rounded border border-white/10 p-3">
-                <input
-                  type="radio"
-                  name="audience"
-                  value="ALL"
-                  checked={audience === "ALL"}
-                  onChange={() => setAudience("ALL")}
-                  className="mt-1 h-4 w-4 shrink-0"
-                />
-                <span>
-                  <span className="block font-mono text-xs text-white">
-                    Every account — {all.toLocaleString("en-GB")}
-                  </span>
-                  <span className="mt-0.5 block font-mono text-[0.58rem] text-white/40">
-                    Only for what a person is entitled to be told whether they
-                    want our emails or not: a change to the privacy policy, a
-                    security notice, the app closing.
-                  </span>
-                </span>
-              </label>
+                </label>
+              ))}
             </div>
           </div>
 
@@ -153,7 +134,7 @@ export function BroadcastDesk({
                 <li key={r.id} className="rounded border border-white/10 bg-[#141416] p-4">
                   <p className="font-mono text-xs text-white">{r.subject}</p>
                   <p className="mt-0.5 font-mono text-[0.58rem] text-white/35">
-                    {r.audience === "ALL" ? "every account" : "those who accept email"}
+                    {of(r.audience)?.short}
                     {" · "}written {r.created} by {r.createdBy}
                     {r.started && ` · started ${r.started}`}
                     {r.finished && ` · finished ${r.finished}`}
@@ -215,7 +196,7 @@ export function BroadcastDesk({
                               }}
                               className={go}
                             >
-                              Send it to everybody
+                              Send it to all {n.toLocaleString("en-GB")}
                             </button>
                             <button
                               type="button"

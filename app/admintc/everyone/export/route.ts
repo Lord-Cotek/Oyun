@@ -31,7 +31,7 @@ export async function GET(req: Request) {
         r.name ?? "",
         r.email ?? "",
         iso(r.joined),
-        iso(r.confirmed),
+        r.confirmed ? iso(r.confirmed) : r.confirmedAsOld ? "before confirmation began" : "",
         iso(r.lastSeen),
         iso(r.lastActive),
         iso(r.suspended),

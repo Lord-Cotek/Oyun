@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import type { Prisma } from "@prisma/client";
 import { sendBroadcastEmail } from "@/lib/email";
+import { FAMILY_MEMBERSHIP, FAMILY_WORDS, quietSince } from "@/lib/broadcast-reach";
 
 /**
  * Sending one email to everybody.
@@ -24,25 +26,70 @@ import { sendBroadcastEmail } from "@/lib/email";
  * be told whether they want our emails or not: a change to the privacy
  * policy, a security notice, the app closing. The distinction is real and
  * the centre makes the operator choose it rather than defaulting to reach.
+ * FAMILY and FAMILY_QUIET are narrower cuts of OPTED_IN, below.
  */
 
 /** How many go out in one pass. Kept small enough to finish inside a request. */
 export const BATCH = 50;
 
-export type Audience = "OPTED_IN" | "ALL";
+/**
+ * FAMILY narrows "those who accept email" to the people keeping a journey or
+ * a house, in this app's own sense — see lib/broadcast-reach.ts, which is the
+ * one part that is not shared between the two apps. FAMILY_QUIET narrows it
+ * again to those with no sign of having been here for QUIET_DAYS: no visit,
+ * nothing written or logged. The right audience for "here is what you have
+ * been missing", and the wrong one for anything else.
+ */
+export const AUDIENCES = ["OPTED_IN", "FAMILY", "FAMILY_QUIET", "ALL"] as const;
+export type Audience = (typeof AUDIENCES)[number];
 
 export function isAudience(v: string): v is Audience {
-  return v === "OPTED_IN" || v === "ALL";
+  return (AUDIENCES as readonly string[]).includes(v);
 }
 
-export function audienceWhere(audience: Audience) {
-  return {
+export const QUIET_DAYS = 30;
+
+export function audienceWhere(audience: Audience): Prisma.UserWhereInput {
+  const where: Prisma.UserWhereInput = {
     email: { not: null },
     // Nobody who is suspended: whatever the reason, they are not to be
     // written to as though nothing happened.
     suspendedAt: null,
     ...(audience === "ALL" ? {} : { notifyByEmail: true }),
   };
+  if (audience === "FAMILY" || audience === "FAMILY_QUIET") {
+    where.memberships = { some: FAMILY_MEMBERSHIP };
+  }
+  if (audience === "FAMILY_QUIET") {
+    where.AND = quietSince(new Date(Date.now() - QUIET_DAYS * 86_400_000));
+  }
+  return where;
+}
+
+/** How the centre names each audience: a heading, a line under it, and a few words for the list. */
+export function audienceWords(audience: Audience): { label: string; hint: string; short: string } {
+  switch (audience) {
+    case "ALL":
+      return {
+        label: "Every account",
+        hint: "Only for what a person is entitled to be told whether they want our emails or not: a change to the privacy policy, a security notice, the app closing.",
+        short: "every account",
+      };
+    case "FAMILY":
+      return FAMILY_WORDS;
+    case "FAMILY_QUIET":
+      return {
+        label: `${FAMILY_WORDS.label} who have gone quiet`,
+        hint: `The same people, but only those with no visit and nothing written or logged in ${QUIET_DAYS} days. Visits have only been counted since the admin centre began keeping them, so for its first month someone who only reads can look quiet.`,
+        short: `${FAMILY_WORDS.short} quiet for ${QUIET_DAYS} days`,
+      };
+    default:
+      return {
+        label: "Everyone who accepts email",
+        hint: "News, a new thing in the app, a word before Christmas.",
+        short: "those who accept email",
+      };
+  }
 }
 
 /** How many it would reach, for the count an operator has to type. */

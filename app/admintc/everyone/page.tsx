@@ -43,7 +43,7 @@ const ROLE: Record<string, string> = { MOTHER: "Mother", PARTNER: "Partner", ACC
 
 function state(r: DirectoryRow): { word: string; cls: string } {
   if (r.suspended) return { word: "Suspended", cls: "border-red-400/50 text-red-300" };
-  if (!r.confirmed) return { word: "Unconfirmed", cls: "border-amber-400/40 text-amber-300" };
+  if (!r.confirmed && !r.confirmedAsOld) return { word: "Unconfirmed", cls: "border-amber-400/40 text-amber-300" };
   // Nothing to go on yet, and they only just arrived: new, not dormant.
   if (!r.lastActive && Date.now() - r.joined.getTime() <= 30 * DAY) return { word: "New", cls: "border-sky-400/40 text-sky-300" };
   const since = r.lastActive ? Date.now() - r.lastActive.getTime() : Infinity;
@@ -78,9 +78,9 @@ export default async function EveryonePage({ searchParams }: { searchParams: Rec
 
   const chips: [string, number, DirectoryQuery["status"]][] = [
     ["Everyone", counts.all, null],
-    ["Seen 7 days", counts.active7, "active7"],
-    ["Seen 30 days", counts.active30, "active30"],
-    ["Not seen 30 days", counts.dormant, "dormant"],
+    ["Active 7 days", counts.active7, "active7"],
+    ["Active 30 days", counts.active30, "active30"],
+    ["Nothing for 30 days", counts.dormant, "dormant"],
     ["Unconfirmed", counts.unconfirmed, "unconfirmed"],
     ["Suspended", counts.suspended, "suspended"],
   ];
@@ -161,7 +161,7 @@ export default async function EveryonePage({ searchParams }: { searchParams: Rec
 
       <p className="font-mono text-[0.62rem] leading-relaxed text-white/40">
         {since ? `“Last seen” has been kept since ${day(since)}. ` : "“Last seen” starts with each person’s next visit. "}
-        Before that, “last active” falls back on the day of their last entry or reading. Opening this list, each search and
+        Before that, “last active” falls back on the day of their last entry, reply or reading. Accounts made before 15 Nov 2026 count as confirmed, as they always have. Opening this list, each search and
         each export are written down under “What was done”.
       </p>
 

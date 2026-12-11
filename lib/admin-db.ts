@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { superAdminEmails } from "@/lib/admin";
+import { CONFIRMED_BEFORE } from "@/lib/email-confirm";
+import { activeSince, quietSince } from "@/lib/broadcast-reach";
 
 /**
  * Everything the admin centre is allowed to know.
@@ -417,9 +419,9 @@ export const DIRECTORY_KINDS = {
   none: "No journey yet",
 } as const;
 export const DIRECTORY_STATUS = {
-  active7: "Seen in the last 7 days",
-  active30: "Seen in the last 30 days",
-  dormant: "Not seen for 30 days",
+  active7: "Active in the last 7 days",
+  active30: "Active in the last 30 days",
+  dormant: "Nothing for 30 days",
   unconfirmed: "Email not confirmed",
   suspended: "Suspended",
 } as const;
@@ -502,17 +504,22 @@ function directoryWhere(f: DirectoryQuery) {
       break;
   }
   switch (f.status) {
+    // Active means any sign of them: a visit, or something written or logged
+    // (see activeSince). A visit alone would undercount everyone whose last
+    // visit came before visits were kept.
     case "active7":
-      and.push({ lastSeenAt: { gte: daysAgo(7) } });
+      and.push({ OR: activeSince(daysAgo(7)) });
       break;
     case "active30":
-      and.push({ lastSeenAt: { gte: daysAgo(30) } });
+      and.push({ OR: activeSince(daysAgo(30)) });
       break;
     case "dormant":
-      and.push({ OR: [{ lastSeenAt: { lt: daysAgo(30) } }, { lastSeenAt: null, createdAt: { lt: daysAgo(30) } }] });
+      and.push({ createdAt: { lt: daysAgo(30) } }, ...quietSince(daysAgo(30)));
       break;
+    // Accounts made before confirmation began are trusted as they always
+    // were (lib/email-confirm.ts), so they are not "unconfirmed" here either.
     case "unconfirmed":
-      and.push({ emailVerified: null });
+      and.push({ emailVerified: null, createdAt: { gte: CONFIRMED_BEFORE } });
       break;
     case "suspended":
       and.push({ suspendedAt: { not: null } });
@@ -540,9 +547,11 @@ export interface DirectoryRow {
   email: string | null;
   joined: Date;
   confirmed: Date | null;
+  /** Never confirmed, but made before confirmation began, so trusted as before. */
+  confirmedAsOld: boolean;
   suspended: Date | null;
   lastSeen: Date | null;
-  /** The newest of: last seen, their last diary entry, their last reading. */
+  /** The newest of: last seen, their last diary entry, reply or reading. */
   lastActive: Date | null;
   roles: string[];
   journeys: number;
@@ -579,12 +588,14 @@ async function directoryRows(where: object, orderBy: object[], skip: number, tak
   const emails = users.map((u) => u.email?.toLowerCase()).filter((e): e is string => !!e);
   // When they last DID something, for the people last seen before the
   // seen-time existed: the day of their last entry or reading, not what it said.
-  const [posts, readings, admins] = await Promise.all([
+  const [posts, replies, readings, admins] = await Promise.all([
     prisma.post.groupBy({ by: ["authorId"], where: { authorId: { in: ids } }, _max: { createdAt: true } }),
+    prisma.postComment.groupBy({ by: ["authorId"], where: { authorId: { in: ids } }, _max: { createdAt: true } }),
     prisma.healthReading.groupBy({ by: ["recordedById"], where: { recordedById: { in: ids } }, _max: { createdAt: true } }),
     prisma.adminUser.findMany({ where: { email: { in: emails } }, select: { email: true } }),
   ]);
   const lastPost = new Map(posts.map((p) => [p.authorId, p._max.createdAt]));
+  const lastReply = new Map(replies.map((p) => [p.authorId, p._max.createdAt]));
   const lastReading = new Map(readings.map((r) => [r.recordedById, r._max.createdAt]));
   const supers = new Set(superAdminEmails());
   const adminEmails = new Set(admins.map((a) => a.email));
@@ -598,9 +609,10 @@ async function directoryRows(where: object, orderBy: object[], skip: number, tak
       email: u.email,
       joined: u.createdAt,
       confirmed: u.emailVerified,
+      confirmedAsOld: !u.emailVerified && u.createdAt < CONFIRMED_BEFORE,
       suspended: u.suspendedAt,
       lastSeen: u.lastSeenAt,
-      lastActive: newest(u.lastSeenAt, lastPost.get(u.id), lastReading.get(u.id)),
+      lastActive: newest(u.lastSeenAt, lastPost.get(u.id), lastReply.get(u.id), lastReading.get(u.id)),
       roles: [...new Set(u.memberships.map((m) => m.role as string))],
       journeys: u.memberships.length,
       doula: !!u.doula,
@@ -737,7 +749,7 @@ export interface FunnelStep {
  */
 export async function funnel(): Promise<FunnelStep[]> {
   const since30 = daysAgo(30);
-  const confirmed = { emailVerified: { not: null } };
+  const confirmed = { OR: [{ emailVerified: { not: null } }, { createdAt: { lt: CONFIRMED_BEFORE } }] };
   const onJourney = { memberships: { some: {} } };
   const withSomeone = {
     memberships: {
@@ -753,13 +765,7 @@ export async function funnel(): Promise<FunnelStep[]> {
       },
     },
   };
-  const active = {
-    OR: [
-      { lastSeenAt: { gte: since30 } },
-      { posts: { some: { createdAt: { gte: since30 } } } },
-      { healthReadings: { some: { createdAt: { gte: since30 } } } },
-    ],
-  };
+  const active = { OR: activeSince(since30) };
   const [all, c, j, w, a] = await Promise.all([
     prisma.user.count(),
     prisma.user.count({ where: confirmed }),
@@ -955,7 +961,7 @@ export async function needsAttention(): Promise<Attention> {
   const day = daysAgo(1);
   const [unconfirmedWeek, suspended, concerns, mailFailedDay, errorsDay, jobsFailedDay] =
     await Promise.all([
-      prisma.user.count({ where: { emailVerified: null, createdAt: { lt: daysAgo(7) } } }),
+      prisma.user.count({ where: { emailVerified: null, createdAt: { lt: daysAgo(7), gte: CONFIRMED_BEFORE } } }),
       prisma.user.count({ where: { suspendedAt: { not: null } } }),
       openConcernCount(),
       prisma.emailDelivery.count({ where: { ok: false, createdAt: { gte: day } } }),
