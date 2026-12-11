@@ -187,6 +187,25 @@ if (powers.length > 0) {
   console.log("");
 }
 
+// ── Everyone: the list of every account ────────────────────────────────
+// The one page here that is a browsing tool, so it is held tighter than the
+// rest: super admins only, and every opening and export written down.
+{
+  const page = path.join(root, "app/admintc/everyone/page.tsx");
+  const route = path.join(root, "app/admintc/everyone/export/route.ts");
+  if (existsSync(page)) {
+    const p = readFileSync(page, "utf8");
+    if (!/await requireSuperAdmin\(\)/.test(p)) problems.push("app/admintc/everyone/page.tsx is not limited to super admins");
+    if (!/await audit\(admin\.email, "opened the list of accounts"/.test(p)) problems.push("app/admintc/everyone/page.tsx does not write down each opening");
+  }
+  if (existsSync(route)) {
+    const r = readFileSync(route, "utf8");
+    if (!/!admin \|\| !admin\.isSuper \|\| !unlockedFor\(admin\.email\)/.test(r)) problems.push("the accounts CSV is not limited to an unlocked super admin");
+    if (!/await audit\(admin\.email, "exported the list of accounts"/.test(r)) problems.push("the accounts CSV does not write down each export");
+    if (/prisma\./.test(r)) problems.push("the accounts CSV queries the database itself — go through lib/admin-db.ts");
+  }
+}
+
 if (problems.length === 0) {
   console.log(`  ok — the admin centre reads accounts, never what a family wrote.`);
   console.log(`  (${CONTENT.length} content columns checked in ${FILE})`);

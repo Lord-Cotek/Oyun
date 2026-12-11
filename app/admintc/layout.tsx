@@ -35,6 +35,9 @@ export const dynamic = "force-dynamic";
  */
 const tabs = [
   { href: "/admintc", label: "Overview" },
+  // Every account, with filters and a CSV. Super admins only — a plain admin
+  // finds a person by their exact address. See lib/admin-db.ts.
+  { href: "/admintc/everyone", label: "Everyone", superOnly: true },
   { href: "/admintc/people", label: "Find a person" },
   { href: "/admintc/concerns", label: "Concerns" },
   { href: "/admintc/broadcast", label: "Broadcast" },
@@ -101,7 +104,7 @@ export default async function AdminLayout({
           </div>
         </div>
         <nav className="mx-auto flex max-w-5xl flex-wrap gap-1 px-5 pb-3">
-          {tabs.map((t) => {
+          {tabs.filter((t) => !("superOnly" in t) || admin.isSuper).map((t) => {
             const flag = t.href === "/admintc/concerns" && waiting > 0;
             return (
               <Link

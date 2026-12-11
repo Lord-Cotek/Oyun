@@ -65,6 +65,11 @@ model User {
   /// as refusing the password. Null is the ordinary state.
   suspendedAt     DateTime?
   suspendedReason String?
+  /// When they last opened Oyun, to the nearest quarter of an hour — for the
+  /// super admins' list of accounts (lib/admin-db.ts). Written by the session
+  /// check in lib/auth.ts at most every fifteen minutes. Null until their
+  /// first visit after it was added.
+  lastSeenAt      DateTime?
 
   accounts           Account[]
   sessions           Session[]

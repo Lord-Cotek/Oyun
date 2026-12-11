@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { superAdminEmails } from "@/lib/admin";
 
 /**
  * Everything the admin centre is allowed to know.
@@ -396,4 +397,263 @@ export async function resetPending(email: string): Promise<Date | null> {
     select: { expires: true },
   });
   return row?.expires ?? null;
+}
+
+/* ── Everyone: the super admins' list of accounts ─────────────────────────
+ *
+ * Who has an account and in what state — never what anybody wrote. The same
+ * wall as the rest of this file: every field is named, none of them holds a
+ * person's words. Super admins only, behind the password, and every opening,
+ * search and export is written down (see app/admintc/everyone). A plain admin
+ * still finds a person by their exact address and nothing more.
+ */
+
+export const DIRECTORY_KINDS = {
+  mother: "Mothers",
+  partner: "Partners",
+  circle: "Circle (family, friends)",
+  doula: "Doulas",
+  clinician: "Clinicians",
+  none: "No journey yet",
+} as const;
+export const DIRECTORY_STATUS = {
+  active7: "Seen in the last 7 days",
+  active30: "Seen in the last 30 days",
+  dormant: "Not seen for 30 days",
+  unconfirmed: "Email not confirmed",
+  suspended: "Suspended",
+} as const;
+export const DIRECTORY_SORT = {
+  joined: "Joined",
+  seen: "Last seen",
+  name: "Name",
+  email: "Email",
+} as const;
+export type DirectoryKind = keyof typeof DIRECTORY_KINDS;
+export type DirectoryStatus = keyof typeof DIRECTORY_STATUS;
+export type DirectorySort = keyof typeof DIRECTORY_SORT;
+
+export interface DirectoryQuery {
+  q: string;
+  kind: DirectoryKind | null;
+  status: DirectoryStatus | null;
+  sort: DirectorySort;
+  dir: "asc" | "desc";
+  page: number;
+}
+
+/** Read the list's filters from a URL, refusing anything it does not know. */
+export function readDirectoryQuery(p: Record<string, string | undefined>): DirectoryQuery {
+  const pick = <T extends string>(v: string | undefined, of: Record<T, string>): T | null =>
+    v && Object.prototype.hasOwnProperty.call(of, v) ? (v as T) : null;
+  const page = Math.max(1, Math.min(10_000, Number.parseInt(p.page ?? "1", 10) || 1));
+  return {
+    q: (p.q ?? "").trim().slice(0, 100),
+    kind: pick(p.kind, DIRECTORY_KINDS),
+    status: pick(p.status, DIRECTORY_STATUS),
+    sort: pick(p.sort, DIRECTORY_SORT) ?? "joined",
+    dir: p.dir === "asc" ? "asc" : "desc",
+    page,
+  };
+}
+
+/** The filters in words, for the audit line. */
+export function describeDirectoryQuery(f: DirectoryQuery): string {
+  return [
+    f.q ? `search "${f.q}"` : null,
+    f.kind ? DIRECTORY_KINDS[f.kind] : null,
+    f.status ? DIRECTORY_STATUS[f.status] : null,
+    `by ${DIRECTORY_SORT[f.sort].toLowerCase()} ${f.dir}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
+const CIRCLE_ROLES = ["ACCOUNTABILITY", "FAMILY", "FRIEND"] as const;
+
+function directoryWhere(f: DirectoryQuery) {
+  const and: object[] = [];
+  if (f.q) {
+    and.push({
+      OR: [
+        { name: { contains: f.q, mode: "insensitive" } },
+        { email: { contains: f.q, mode: "insensitive" } },
+      ],
+    });
+  }
+  switch (f.kind) {
+    case "mother":
+      and.push({ memberships: { some: { role: "MOTHER" } } });
+      break;
+    case "partner":
+      and.push({ memberships: { some: { role: "PARTNER" } } });
+      break;
+    case "circle":
+      and.push({ memberships: { some: { role: { in: [...CIRCLE_ROLES] } } } });
+      break;
+    case "doula":
+      and.push({ doula: { isNot: null } });
+      break;
+    case "clinician":
+      and.push({ clinician: { isNot: null } });
+      break;
+    case "none":
+      and.push({ memberships: { none: {} }, doula: { is: null }, clinician: { is: null } });
+      break;
+  }
+  switch (f.status) {
+    case "active7":
+      and.push({ lastSeenAt: { gte: daysAgo(7) } });
+      break;
+    case "active30":
+      and.push({ lastSeenAt: { gte: daysAgo(30) } });
+      break;
+    case "dormant":
+      and.push({ OR: [{ lastSeenAt: { lt: daysAgo(30) } }, { lastSeenAt: null, createdAt: { lt: daysAgo(30) } }] });
+      break;
+    case "unconfirmed":
+      and.push({ emailVerified: null });
+      break;
+    case "suspended":
+      and.push({ suspendedAt: { not: null } });
+      break;
+  }
+  return and.length ? { AND: and } : {};
+}
+
+function directoryOrder(f: DirectoryQuery) {
+  switch (f.sort) {
+    case "seen":
+      return [{ lastSeenAt: { sort: f.dir, nulls: "last" as const } }, { createdAt: "desc" as const }];
+    case "name":
+      return [{ name: { sort: f.dir, nulls: "last" as const } }, { createdAt: "desc" as const }];
+    case "email":
+      return [{ email: f.dir }];
+    default:
+      return [{ createdAt: f.dir }];
+  }
+}
+
+export interface DirectoryRow {
+  id: string;
+  name: string | null;
+  email: string | null;
+  joined: Date;
+  confirmed: Date | null;
+  suspended: Date | null;
+  lastSeen: Date | null;
+  /** The newest of: last seen, their last diary entry, their last reading. */
+  lastActive: Date | null;
+  roles: string[];
+  journeys: number;
+  doula: boolean;
+  clinician: boolean;
+  admin: boolean;
+  voice: string;
+  timeZone: string | null;
+}
+
+async function directoryRows(where: object, orderBy: object[], skip: number, take: number): Promise<DirectoryRow[]> {
+  const users = await prisma.user.findMany({
+    where,
+    orderBy: orderBy as never,
+    skip,
+    take,
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      createdAt: true,
+      emailVerified: true,
+      suspendedAt: true,
+      lastSeenAt: true,
+      voice: true,
+      timeZone: true,
+      memberships: { select: { role: true } },
+      doula: { select: { id: true } },
+      clinician: { select: { id: true } },
+    },
+  });
+  if (!users.length) return [];
+  const ids = users.map((u) => u.id);
+  const emails = users.map((u) => u.email?.toLowerCase()).filter((e): e is string => !!e);
+  // When they last DID something, for the people last seen before the
+  // seen-time existed: the day of their last entry or reading, not what it said.
+  const [posts, readings, admins] = await Promise.all([
+    prisma.post.groupBy({ by: ["authorId"], where: { authorId: { in: ids } }, _max: { createdAt: true } }),
+    prisma.healthReading.groupBy({ by: ["recordedById"], where: { recordedById: { in: ids } }, _max: { createdAt: true } }),
+    prisma.adminUser.findMany({ where: { email: { in: emails } }, select: { email: true } }),
+  ]);
+  const lastPost = new Map(posts.map((p) => [p.authorId, p._max.createdAt]));
+  const lastReading = new Map(readings.map((r) => [r.recordedById, r._max.createdAt]));
+  const supers = new Set(superAdminEmails());
+  const adminEmails = new Set(admins.map((a) => a.email));
+  const newest = (...ds: (Date | null | undefined)[]) =>
+    ds.reduce<Date | null>((m, d) => (d && (!m || d > m) ? d : m), null);
+  return users.map((u) => {
+    const email = u.email?.toLowerCase() ?? "";
+    return {
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      joined: u.createdAt,
+      confirmed: u.emailVerified,
+      suspended: u.suspendedAt,
+      lastSeen: u.lastSeenAt,
+      lastActive: newest(u.lastSeenAt, lastPost.get(u.id), lastReading.get(u.id)),
+      roles: [...new Set(u.memberships.map((m) => m.role as string))],
+      journeys: u.memberships.length,
+      doula: !!u.doula,
+      clinician: !!u.clinician,
+      admin: !!email && (adminEmails.has(email) || supers.has(email)),
+      voice: u.voice,
+      timeZone: u.timeZone,
+    };
+  });
+}
+
+export const DIRECTORY_PAGE = 50;
+
+/** One page of the list, with how many match in all. */
+export async function directory(f: DirectoryQuery): Promise<{ rows: DirectoryRow[]; total: number }> {
+  const where = directoryWhere(f);
+  const [total, rows] = await Promise.all([
+    prisma.user.count({ where }),
+    directoryRows(where, directoryOrder(f), (f.page - 1) * DIRECTORY_PAGE, DIRECTORY_PAGE),
+  ]);
+  return { rows, total };
+}
+
+/** Every match, for the CSV — capped, and the cap is said in the file name. */
+export const DIRECTORY_EXPORT_CAP = 50_000;
+export async function directoryAll(f: DirectoryQuery): Promise<DirectoryRow[]> {
+  const where = directoryWhere(f);
+  const out: DirectoryRow[] = [];
+  for (let skip = 0; skip < DIRECTORY_EXPORT_CAP; skip += 1000) {
+    const batch = await directoryRows(where, directoryOrder(f), skip, Math.min(1000, DIRECTORY_EXPORT_CAP - skip));
+    out.push(...batch);
+    if (batch.length < 1000) break;
+  }
+  return out;
+}
+
+/** The quick counts above the list. */
+export async function directoryCounts(): Promise<Record<"all" | DirectoryStatus, number>> {
+  const n = (status: DirectoryStatus | null) =>
+    prisma.user.count({ where: directoryWhere({ q: "", kind: null, status, sort: "joined", dir: "desc", page: 1 }) });
+  const [all, active7, active30, dormant, unconfirmed, suspended] = await Promise.all([
+    n(null),
+    n("active7"),
+    n("active30"),
+    n("dormant"),
+    n("unconfirmed"),
+    n("suspended"),
+  ]);
+  return { all, active7, active30, dormant, unconfirmed, suspended };
+}
+
+/** Since when "last seen" has been kept — the earliest one recorded. */
+export async function seenSince(): Promise<Date | null> {
+  const first = await prisma.user.findFirst({ where: { lastSeenAt: { not: null } }, orderBy: { lastSeenAt: "asc" }, select: { lastSeenAt: true } });
+  return first?.lastSeenAt ?? null;
 }

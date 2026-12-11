@@ -137,11 +137,11 @@ export const authOptions: NextAuthOptions = {
         // everybody losing their place. A row that comes back NULL is a
         // different thing — that account is genuinely gone — and still ends
         // the session.
-        let live: { suspendedAt: Date | null; voice: "FAITH" | "GENERAL" } | null = null;
+        let live: { suspendedAt: Date | null; voice: "FAITH" | "GENERAL"; lastSeenAt: Date | null } | null = null;
         try {
           live = await prisma.user.findUnique({
             where: { id: token.id as string },
-            select: { suspendedAt: true, voice: true },
+            select: { suspendedAt: true, voice: true, lastSeenAt: true },
           });
         } catch (err) {
           console.error("[auth] could not check the account; keeping the session", err);
@@ -159,11 +159,22 @@ export const authOptions: NextAuthOptions = {
         // How Oyun speaks to them — read fresh with the suspension check, so
         // a change in Settings shows on the very next page. See lib/voice.ts.
         session.user.voice = live.voice;
+        // When they were last here, for the super admins' list of accounts.
+        // At most once every fifteen minutes, so a busy page costs one write
+        // a quarter-hour rather than one a click; never allowed to fail the
+        // session it rides on.
+        if (!live.lastSeenAt || Date.now() - live.lastSeenAt.getTime() > SEEN_EVERY) {
+          await prisma.user
+            .update({ where: { id: token.id as string }, data: { lastSeenAt: new Date() } })
+            .catch(() => {});
+        }
       }
       return session;
     },
   },
 };
+
+const SEEN_EVERY = 15 * 60_000;
 
 /** Convenience wrapper — the canonical way to read the session server-side. */
 export function auth() {
