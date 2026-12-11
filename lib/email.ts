@@ -1082,7 +1082,9 @@ export async function sendBroadcastEmail({
   subject: string;
   body: string;
 }): Promise<boolean> {
-  const hello = name?.trim() ? `${escapeHtml(name.trim().split(/\s+/)[0])}, ` : "";
+  // Always greeted: "Hi Amara," — or "Hello," for an account with no name.
+  const first = name?.trim().split(/\s+/)[0] ?? "";
+  const greeting = first ? `Hi ${first},` : "Hello,";
   const paragraphs = body
     .replace(/\r\n?/g, "\n")
     .split(/\n{2,}/)
@@ -1095,15 +1097,14 @@ export async function sendBroadcastEmail({
     .join("");
 
   const html = shell(`
-    ${hello ? `<p style="font-size:16px;line-height:1.6;color:#ECE8DE;">${hello.trim().replace(/,$/, "")},</p>` : ""}
+    <p style="font-size:16px;line-height:1.6;color:#ECE8DE;">${escapeHtml(greeting)}</p>
     ${paragraphs}
     <p style="font-size:12px;line-height:1.6;color:#8A9099;">
       You are getting this because you have an Oyun account. You can turn
       emails off in Settings.
     </p>
   `);
-  const text = [hello ? `${hello.trim().replace(/,$/, "")},` : "", "", body, "", "You are getting this because you have an Oyun account. You can turn emails off in Settings."]
-    .filter((s, i) => !(i === 0 && !s))
+  const text = [greeting, "", body, "", "You are getting this because you have an Oyun account. You can turn emails off in Settings."]
     .join("\n");
 
   return sendEmail({ to, subject, html, text, kind: "broadcast", unsubscribe: userId ? { userId, kind: "email" } : undefined });

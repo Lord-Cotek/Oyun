@@ -48,9 +48,14 @@ export async function sendTest(id: string): Promise<Result> {
   const b = await prisma.broadcast.findUnique({ where: { id } });
   if (!b) return { ok: false, error: "That draft is gone." };
 
+  // Greeted by their own name, so the test reads exactly as the real ones will.
+  const me = await prisma.user.findFirst({
+    where: { email: { equals: admin.email, mode: "insensitive" } },
+    select: { name: true },
+  });
   const ok = await sendBroadcastEmail({
     to: admin.email,
-    name: null,
+    name: me?.name ?? null,
     subject: `[test] ${b.subject}`,
     body: b.body,
   }).catch(() => false);
