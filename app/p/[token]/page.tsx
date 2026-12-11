@@ -26,6 +26,7 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { announcementForToken } from "@/lib/announcement-db";
 import { STYLES, headingNames, longDate } from "@/lib/announcement";
 import { AnnouncementCard } from "@/components/announce/AnnouncementCard";
+import { Linked } from "@/components/ui/Linked";
 
 /**
  * One post, for somebody outside the app.
@@ -270,8 +271,8 @@ export default async function SharedPost({
           </span>
         </div>
 
-        <p className="whitespace-pre-wrap font-serif text-xl leading-relaxed text-ink">
-          {shared.body}
+        <p className="whitespace-pre-wrap break-words font-serif text-xl leading-relaxed text-ink">
+          <Linked text={shared.body} />
         </p>
 
         <SharedMedia

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useRef, useState, useTransition } from "react";
+import { Linked } from "@/components/ui/Linked";
 import Link from "next/link";
 import { ConfirmButton, ConfirmDialog } from "@/components/ui/Confirm";
 import {
@@ -1160,7 +1161,7 @@ function Said({
     <div>
       <div className="flex items-start justify-between gap-3">
         <p className="font-mono text-xs leading-relaxed text-ink/85">
-          <span className="text-muted">{c.author}</span> · {c.body}
+          <span className="text-muted">{c.author}</span> · <Linked text={c.body} />
         </p>
         {c.mine && (
           <ConfirmButton
@@ -1445,8 +1446,12 @@ function PostItem({
       ) : (
         <>
           {post.body && (
-            <p className="mt-3 whitespace-pre-line prose-serif-sm text-ink/90">
-              {post.body}
+            <p className="mt-3 whitespace-pre-line break-words prose-serif-sm text-ink/90">
+              {/* A link someone pastes — a video too large to upload, kept
+                  on Google Drive — opens in a new tab. Only http(s) ever
+                  becomes a link, and everything else stays text: see
+                  lib/linkify.ts. */}
+              <Linked text={post.body} />
             </p>
           )}
           {hasMedia && (
