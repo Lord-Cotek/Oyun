@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { getActiveMembership } from "@/lib/data";
 import { allowAll, HOUR, MINUTE } from "@/lib/rate-limit";
 import { notify } from "@/lib/notify";
-import { clinicianLine, normaliseCode, cleanField } from "@/lib/clinician";
+import { clinicianLine, normaliseCode, cleanField, sharesTestReports } from "@/lib/clinician";
 import { cleanEmail, confirmedAccountFor, inviteExpiry, inviteState, newInviteToken } from "@/lib/clinician-invite";
 import { sendClinicianInviteEmail } from "@/lib/email";
 
@@ -56,14 +56,14 @@ export async function lookUpClinician(raw: string): Promise<Found> {
  * again rather than duplicated, so her doctor keeps one place for her and
  * she keeps one history of who looked.
  */
-export async function shareWithClinician(input: { code: string; withPhotos: boolean; withAppointments: boolean; agreed: boolean }): Promise<Result> {
+export async function shareWithClinician(input: { code: string; withPhotos: boolean; withTestReports: boolean; withAppointments: boolean; agreed: boolean }): Promise<Result> {
   const me = await requireMother();
   if (!me) return { ok: false, error: "Only the mother can share her records with a doctor." };
   if (!input.agreed) return { ok: false, error: "Please tick the box to confirm what will be shared." };
   const code = normaliseCode(input.code);
   const c = code ? await prisma.clinician.findUnique({ where: { code }, select: { id: true, userId: true, displayName: true } }) : null;
   if (!c || c.userId === me.userId) return { ok: false, error: "That clinic code is not valid any more. Please check it." };
-  const flags = { withPhotos: !!input.withPhotos, withAppointments: !!input.withAppointments };
+  const flags = { withPhotos: !!input.withPhotos, withTestReports: !!input.withTestReports, withAppointments: !!input.withAppointments };
   await prisma.clinicianLink.upsert({
     where: { clinicianId_journeyId: { clinicianId: c.id, journeyId: me.journeyId } },
     create: { clinicianId: c.id, journeyId: me.journeyId, grantedById: me.userId, ...flags },
@@ -84,12 +84,12 @@ export async function shareWithClinician(input: { code: string; withPhotos: bool
 }
 
 /** What a link carries, changed by her alone. */
-export async function changeSharing(linkId: string, input: { withPhotos: boolean; withAppointments: boolean }): Promise<Result> {
+export async function changeSharing(linkId: string, input: { withPhotos: boolean; withTestReports: boolean; withAppointments: boolean }): Promise<Result> {
   const me = await requireMother();
   if (!me) return { ok: false, error: "Only the mother can change this." };
   const link = await prisma.clinicianLink.findFirst({ where: { id: String(linkId).slice(0, 64), journeyId: me.journeyId, endedAt: null } });
   if (!link) return { ok: false, error: "That doctor is no longer shared with." };
-  await prisma.clinicianLink.update({ where: { id: link.id }, data: { withPhotos: !!input.withPhotos, withAppointments: !!input.withAppointments } });
+  await prisma.clinicianLink.update({ where: { id: link.id }, data: { withPhotos: !!input.withPhotos, withTestReports: !!input.withTestReports, withAppointments: !!input.withAppointments } });
   revalidatePath("/health/doctor");
   return { ok: true };
 }
@@ -131,7 +131,7 @@ const SITE_DEFAULT = "https://oyun.cotek.app";
 /** Write to the doctor. Returns whether the email actually left. */
 async function sendInvite(
   me: { name: string | null; email: string | null },
-  invite: { email: string; doctorName: string | null; note: string | null; withPhotos: boolean; withAppointments: boolean; expiresAt: Date },
+  invite: { email: string; doctorName: string | null; note: string | null; withPhotos: boolean; withTestReports: boolean | null; withAppointments: boolean; expiresAt: Date },
   rawToken: string,
 ): Promise<boolean> {
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? SITE_DEFAULT;
@@ -159,6 +159,7 @@ async function sendInvite(
     expires: invite.expiresAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }),
     withAppointments: invite.withAppointments,
     withPhotos: invite.withPhotos,
+    withTestReports: sharesTestReports(invite),
   }).catch(() => false);
 }
 
@@ -179,6 +180,7 @@ export async function inviteClinicianByEmail(input: {
   doctorName: string;
   note: string;
   withPhotos: boolean;
+  withTestReports: boolean;
   withAppointments: boolean;
   agreed: boolean;
 }): Promise<Result & { sentTo?: string; warning?: string }> {
@@ -205,6 +207,7 @@ export async function inviteClinicianByEmail(input: {
     doctorName: cleanField(input.doctorName, 80),
     note: String(input.note ?? "").trim().slice(0, 600) || null,
     withPhotos: !!input.withPhotos,
+    withTestReports: !!input.withTestReports,
     withAppointments: !!input.withAppointments,
     tokenHash: hash,
     sentAt: now,

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { clinicianAccess } from "@/lib/clinician";
+import { clinicianAccess, sharesTestReports } from "@/lib/clinician";
 import { buildReport, presetPeriod } from "@/lib/health-report";
 import { localDay } from "@/lib/medication";
 import { motherTimeZone } from "@/lib/medication-db";
@@ -32,7 +32,9 @@ const PERIODS: { key: string; label: string }[] = [
   { key: "since", label: "Whole pregnancy" },
 ];
 const TABS = [
-  { key: "report", label: "Health report" },
+  // Her daily log — readings, symptoms, medicines. Tests are kept apart,
+  // in their own tab, with their own switch.
+  { key: "report", label: "Daily health log" },
   // Every test she has a date, a result or a report for — the whole
   // pregnancy, newest first, each report beside its test.
   { key: "tests", label: "Tests & reports" },
@@ -115,9 +117,10 @@ export default async function DoctorPatient({
           <EndLinkButton linkId={link.id} name={name} />
         </div>
         <p className="mt-3 rounded-lg border border-border bg-surface px-4 py-3 prose-serif-xs text-muted">
-          Shared with you since {fmt(link.createdAt, tz)} — health log, medicines, tests
-          {link.withAppointments ? ", appointments and scans" : ""}
-          {link.withPhotos ? ", with photographs" : ""}, and any post she chooses. She can see each time you open this
+          Shared with you since {fmt(link.createdAt, tz)} — her daily health log
+          {link.withPhotos ? " with its photographs" : ""}, medicines, tests
+          {sharesTestReports(link) ? " with their reports" : ""}
+          {link.withAppointments ? ", appointments and scans" : ""}, and any post she chooses. She can see each time you open this
           page, and can stop sharing at any time. Oyun does not monitor her or alert you.
         </p>
 
@@ -139,7 +142,7 @@ export default async function DoctorPatient({
 
       <div className="mt-6">
         {tab === "report" && <ReportTab linkId={link.id} journeyId={j.id} dueDate={j.dueDate} tz={tz} photos={link.withPhotos} p={searchParams.p} href={href} />}
-        {tab === "tests" && <TestsTab linkId={link.id} journeyId={j.id} tz={tz} photos={link.withPhotos} appointments={link.withAppointments} />}
+        {tab === "tests" && <TestsTab linkId={link.id} journeyId={j.id} tz={tz} reports={sharesTestReports(link)} appointments={link.withAppointments} />}
         {tab === "appointments" && <AppointmentsTab journeyId={j.id} tz={tz} shared={link.withAppointments} />}
         {tab === "posts" && <PostsTab journeyId={j.id} tz={tz} />}
         {tab === "birth" && <BirthTab journeyId={j.id} name={j.owner.name?.trim() || "Your patient"} />}
@@ -171,7 +174,7 @@ async function ReportTab({
   // "Whole pregnancy" runs from forty weeks before the due date.
   const since = new Date(dueDate.getTime() - 280 * 86_400_000).toISOString().slice(0, 10);
   const period = presetPeriod(preset, today, since);
-  const report = await buildReport(journeyId, period, { photos });
+  const report = await buildReport(journeyId, period, { photos, testFiles: false });
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -191,6 +194,13 @@ async function ReportTab({
         </div>
         <PrintButton />
       </div>
+      <p className="mb-4 prose-serif-xs text-muted print:hidden">
+        Her tests and their reports are kept apart from the daily log —{" "}
+        <Link href={href({ tab: "tests" })} className="text-accent underline underline-offset-2">
+          see Tests &amp; reports
+        </Link>
+        .
+      </p>
       <div className="overflow-x-auto rounded-xl border border-border print:overflow-visible print:rounded-none print:border-0">
         <ReportDocument r={report} fileBase={`/api/doctor/file/${linkId}/`} />
       </div>
@@ -329,8 +339,9 @@ async function MoodTab({ journeyId }: { journeyId: string }) {
  * they belong to rather than in an appendix.
  *
  * ── What it does not widen ───────────────────────────────────────────────
- * Reports are shown only while she shares photographs and PDFs (the same
- * switch, and the same checked route, as the report's appendix). A test she
+ * Reports are shown only while she shares her test reports — a switch of
+ * their own, apart from the daily log's photographs (sharesTestReports in
+ * lib/clinician.ts) — and through the same checked route. A test she
  * has not touched — only the typical schedule's guess — is not her record
  * and is not listed.
  */
@@ -338,13 +349,13 @@ async function TestsTab({
   linkId,
   journeyId,
   tz,
-  photos,
+  reports: shared,
   appointments,
 }: {
   linkId: string;
   journeyId: string;
   tz: string;
-  photos: boolean;
+  reports: boolean;
   appointments: boolean;
 }) {
   const rows = await prisma.prenatalCheck.findMany({
@@ -357,7 +368,7 @@ async function TestsTab({
     ? await prisma.appointment.findMany({ where: { id: { in: apptIds }, journeyId, cancelledAt: null }, select: { id: true, at: true, title: true, kind: true } })
     : [];
   const apptLabel = new Map(appts.map((x) => [x.id, `${x.at.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: tz })} · ${appointmentTitle(x.kind, x.title)}`]));
-  const files = photos && rows.length
+  const files = shared && rows.length
     ? await prisma.healthFile.findMany({
         where: { journeyId, entryType: "check", entryId: { in: rows.map((r) => r.id) } },
         orderBy: { createdAt: "desc" },
@@ -388,9 +399,9 @@ async function TestsTab({
   }
   return (
     <div className="space-y-4">
-      {!photos && (
+      {!shared && (
         <p className="rounded-lg border border-border bg-surface px-4 py-3 prose-serif-xs text-muted">
-          She has chosen not to share photographs and PDFs, so test reports are not shown.
+          She has chosen not to share her test reports, so only the results she wrote are shown.
         </p>
       )}
       <ul className="space-y-3">

@@ -1,4 +1,4 @@
-import { clinicianOf } from "@/lib/clinician";
+import { clinicianOf, sharesTestReports } from "@/lib/clinician";
 import { invitesWaitingFor } from "@/lib/clinician-invite";
 import { prisma } from "@/lib/prisma";
 import { InAppInvite } from "@/components/doctor/ClinicianForms";
@@ -32,7 +32,7 @@ export async function InvitationsWaiting({ userId, heading = true }: { userId: s
           note={i.note}
           sent={day(i.sentAt)}
           until={day(i.expiresAt)}
-          sees={`her home readings, symptoms and notes, medicines and doses, tests${i.withAppointments ? ", appointments and scans" : ""}${i.withPhotos ? ", and the photographs attached to them" : ""}`}
+          sees={`her daily health log${i.withPhotos ? " with its photographs" : ""}, medicines and doses, tests${sharesTestReports(i) ? " with their reports" : ""}${i.withAppointments ? ", appointments and scans" : ""}`}
           needsProfile={!clinician}
           name={me?.name ?? ""}
         />

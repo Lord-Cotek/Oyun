@@ -123,7 +123,9 @@ export async function acceptInvite(
         data: { userId, displayName: profile.displayName, title: profile.title, practice: profile.practice, code: spareCode },
       });
     }
-    const flags = { withPhotos: invite.withPhotos, withAppointments: invite.withAppointments };
+    // An invitation from before the test-reports switch carries what she
+    // agreed to then: test reports with the photographs.
+    const flags = { withPhotos: invite.withPhotos, withTestReports: invite.withTestReports ?? invite.withPhotos, withAppointments: invite.withAppointments };
     const link = await tx.clinicianLink.upsert({
       where: { clinicianId_journeyId: { clinicianId: clinician.id, journeyId: invite.journeyId } },
       create: { clinicianId: clinician.id, journeyId: invite.journeyId, grantedById: invite.invitedById, ...flags },
@@ -171,6 +173,7 @@ export async function invitesWaitingFor(userId: string) {
       sentAt: true,
       expiresAt: true,
       withPhotos: true,
+      withTestReports: true,
       withAppointments: true,
       journey: { select: { owner: { select: { name: true } } } },
     },

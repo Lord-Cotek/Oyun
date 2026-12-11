@@ -65,6 +65,9 @@ const access = readFileSync(path.join(root, "lib/clinician.ts"), "utf8");
 check(/link\.endedAt/.test(access) && /clinician\.userId !== userId/.test(access), "an ended link, or another clinician's, grants nothing");
 const fileRoute = readFileSync(path.join(root, "app/api/doctor/file/[link]/[id]/route.ts"), "utf8");
 check(/withPhotos/.test(fileRoute) && /file\.journeyId !== link\.journeyId/.test(fileRoute), "photographs only when she allowed them, and only her own");
+check(/file\.entryType === "check" \? sharesTestReports\(link\) : link\.withPhotos/.test(fileRoute), "a test report only while she shares test reports; a daily-log photo only while she shares photographs");
+check(/withTestReports \?\? x\.withPhotos/.test(access), "a link from before the test-reports switch keeps exactly what she agreed to");
+check(/reports=\{sharesTestReports\(link\)\}/.test(page) && /testFiles: false/.test(page), "the doctor's Tests tab follows the test-reports switch, and the daily log leaves test reports out");
 
 console.log("Only the mother shares");
 const actions = readFileSync(path.join(root, "app/health/doctor/actions.ts"), "utf8");

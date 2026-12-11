@@ -2363,9 +2363,15 @@ model ClinicianLink {
   journey          Journey         @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   grantedById      String
   grantedBy        User            @relation("ClinicianLinkGrantedBy", fields: [grantedById], references: [id], onDelete: Cascade)
-  /// Photographs attached to readings and tests (a home test strip, a
-  /// result letter). On unless she turns it off.
+  /// Photographs and PDFs attached to her daily log — readings and doses (a
+  /// home test strip). On unless she turns it off.
   withPhotos       Boolean         @default(true)
+  /// The reports on her tests — the PDFs, blood results and scan reports
+  /// attached to them — kept apart from the daily log, her choice alone.
+  /// Null on a link made before this switch existed: it then follows
+  /// withPhotos, which is what covered test reports when she agreed. Read it
+  /// through sharesTestReports() in lib/clinician.ts, never directly.
+  withTestReports  Boolean?
   /// Appointments and scans, with what came of them.
   withAppointments Boolean         @default(true)
   createdAt        DateTime        @default(now())
@@ -2410,6 +2416,9 @@ model ClinicianInvite {
   note             String?
   tokenHash        String    @unique
   withPhotos       Boolean   @default(true)
+  /// As on ClinicianLink: null on an invitation sent before the switch
+  /// existed, and then it follows withPhotos.
+  withTestReports  Boolean?
   withAppointments Boolean   @default(true)
   createdAt        DateTime  @default(now())
   /// When the email last went out — "Send again" moves it and the expiry.

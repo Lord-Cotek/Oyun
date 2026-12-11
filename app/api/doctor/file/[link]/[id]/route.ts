@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { clinicianAccess } from "@/lib/clinician";
+import { clinicianAccess, sharesTestReports } from "@/lib/clinician";
 import { streamHealthFile } from "@/lib/health-file-stream";
 
 export const runtime = "nodejs";
@@ -11,9 +11,12 @@ export const dynamic = "force-dynamic";
  * shares with.
  *
  * Served only to the clinician signed in on the account the link was made
- * with, only while the link is live, only if she left attachments on, and
- * only for a file attached to a reading, a dose or a test in her own
- * journey — never a photograph from her diary or anything else she keeps.
+ * with, only while the link is live, and only for a file attached to a
+ * reading, a dose or a test in her own journey — never a photograph from
+ * her diary or anything else she keeps. Each kind follows its own switch:
+ * a reading's or a dose's file only while she shares the daily log's
+ * photographs, a test's report only while she shares her test reports. It
+ * does not matter who in her family attached it.
  *
  * ── Why a PDF as well as a picture ───────────────────────────────────────
  * She can attach either to a test: a photograph of a result, or the PDF the
@@ -28,7 +31,7 @@ export async function GET(_req: Request, { params }: { params: { link: string; i
   const session = await auth();
   if (!session?.user?.id) return new Response("Not found", { status: 404 });
   const link = await clinicianAccess(session.user.id, params.link);
-  if (!link || !link.withPhotos) return new Response("Not found", { status: 404 });
+  if (!link) return new Response("Not found", { status: 404 });
   const file = await prisma.healthFile.findUnique({
     where: { id: String(params.id).slice(0, 64) },
     select: { journeyId: true, entryType: true, entryId: true, url: true, access: true, contentType: true },
@@ -42,5 +45,7 @@ export async function GET(_req: Request, { params }: { params: { link: string; i
   ) {
     return new Response("Not found", { status: 404 });
   }
+  const allowed = file.entryType === "check" ? sharesTestReports(link) : link.withPhotos;
+  if (!allowed) return new Response("Not found", { status: 404 });
   return streamHealthFile(file);
 }

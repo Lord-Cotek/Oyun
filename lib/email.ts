@@ -922,6 +922,7 @@ export async function sendClinicianInviteEmail({
   expires,
   withAppointments,
   withPhotos,
+  withTestReports,
 }: {
   to: string;
   doctorName: string | null;
@@ -932,6 +933,7 @@ export async function sendClinicianInviteEmail({
   expires: string;
   withAppointments: boolean;
   withPhotos: boolean;
+  withTestReports: boolean;
 }): Promise<boolean> {
   const who = escapeHtml(patientName);
   const hello = doctorName?.trim() ? `Hello ${escapeHtml(doctorName.trim())},` : "Hello,";
@@ -940,7 +942,8 @@ export async function sendClinicianInviteEmail({
     "her home readings — blood pressure, glucose, weight and more — with anything out of range marked",
     "symptoms and notes, medicines and the doses taken, tests and vaccines",
     ...(withAppointments ? ["appointments and scans, with what came of them"] : []),
-    ...(withPhotos ? ["photographs she attached to readings and tests"] : []),
+    ...(withTestReports ? ["her test reports — the PDFs, blood results and scan reports attached to her tests"] : []),
+    ...(withPhotos ? ["photographs she attached to her daily readings"] : []),
   ];
   const html = shell(`
     <p style="font-size:16px;line-height:1.6;color:#ECE8DE;">${hello}</p>

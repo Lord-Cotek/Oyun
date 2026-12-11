@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { clinicianOf } from "@/lib/clinician";
+import { clinicianOf, sharesTestReports } from "@/lib/clinician";
 import { inviteByToken, inviteState } from "@/lib/clinician-invite";
 import { InviteNewAccountForm, InviteAcceptForm, SignOutToInvite } from "@/components/doctor/ClinicianForms";
 
@@ -87,9 +87,10 @@ export default async function ClinicianInvitePage({ params }: { params: { token:
     <>
       <p className="mt-3 prose-serif-sm text-muted">
         She keeps her pregnancy health records in Oyun and would like you, as her doctor or midwife, to be able to see
-        them: her home readings, symptoms and notes, medicines and doses, tests
-        {invite.withAppointments ? ", appointments and scans" : ""}
-        {invite.withPhotos ? ", and the photographs attached to them" : ""}. Nothing else of hers is shared.
+        them: her daily health log — home readings, symptoms and notes
+        {invite.withPhotos ? ", with its photographs" : ""} — medicines and doses, tests
+        {sharesTestReports(invite) ? " with their reports" : ""}
+        {invite.withAppointments ? ", appointments and scans" : ""}. Nothing else of hers is shared.
       </p>
       {invite.note?.trim() && (
         <blockquote className="mt-4 border-l-2 border-accent pl-3 prose-serif-sm text-ink">

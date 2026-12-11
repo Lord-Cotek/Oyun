@@ -21,8 +21,10 @@ import { prisma } from "@/lib/prisma";
  *   always    the health log (readings, symptoms, notes), medicines and the
  *             doses taken, tests and vaccines, her stage and due date —
  *             the same things the doctor's report already holds
- *   unless    photographs attached to readings and tests (withPhotos), and
- *   she says  appointments and scans with what came of them (withAppointments)
+ *   unless    photographs and PDFs on her daily log (withPhotos),
+ *   she says  the reports on her tests — PDFs, blood results, scan reports —
+ *             kept apart from the daily log (withTestReports), and
+ *             appointments and scans with what came of them (withAppointments)
  *   only if   a Life post she has chosen, one by one (Post.forDoctorAt)
  *   she picks
  *   never     letters, the journal, her moods, the circle, requests for prayer
@@ -82,6 +84,16 @@ export function clinicianLine(c: { displayName: string; title: string | null; pr
  * action and file route asks first. Null unless this person keeps the
  * clinician account the link was made with, and the link has not ended.
  */
+/**
+ * Whether her test reports are shared. A link or invitation from before the
+ * switch existed has none of its own, and follows the photographs switch,
+ * which is what covered test reports when she agreed — so nothing she
+ * shared stops, and nothing she held back starts.
+ */
+export function sharesTestReports(x: { withTestReports: boolean | null; withPhotos: boolean }): boolean {
+  return x.withTestReports ?? x.withPhotos;
+}
+
 export async function clinicianAccess(userId: string, linkId: string) {
   const link = await prisma.clinicianLink.findUnique({
     where: { id: String(linkId).slice(0, 64) },

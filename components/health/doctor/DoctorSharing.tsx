@@ -18,18 +18,19 @@ const btn = "inline-flex min-h-11 items-center rounded-lg px-4 font-mono text-xs
 const box = "mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]";
 
 /** What is shared and what is not — the same list she agrees to, and keeps seeing. */
-export function WhatIsShared({ photos, appointments }: { photos: boolean; appointments: boolean }) {
+export function WhatIsShared({ photos, reports, appointments }: { photos: boolean; reports: boolean; appointments: boolean }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <div>
         <p className="eyebrow mb-2 text-positive">Your doctor sees</p>
         <ul className="space-y-1.5 prose-serif-xs text-ink">
-          <li>Your health log — readings, symptoms and notes</li>
+          <li>Your daily health log — readings, symptoms and notes</li>
+          {photos && <li>Photographs you attached to your daily log</li>}
           <li>Medicines, and the doses you marked taken</li>
           <li>Tests and vaccines, newest first, with their results</li>
+          {reports && <li>Your test reports — the PDFs, blood results and scan reports on your tests, whoever added them</li>}
           <li>Your stage and due date</li>
           {appointments && <li>Appointments and scans, with what came of them</li>}
-          {photos && <li>Photographs and PDFs you attached to readings and tests — your test reports included</li>}
           <li>Only the Life posts you choose, one by one, with their photos and videos</li>
         </ul>
       </div>
@@ -41,7 +42,8 @@ export function WhatIsShared({ photos, appointments }: { photos: boolean; appoin
           <li>Your circle and anything they write</li>
           <li>Requests for prayer or support</li>
           {!appointments && <li>Appointments and scans</li>}
-          {!photos && <li>Photographs and PDFs on readings and tests</li>}
+          {!photos && <li>Photographs on your daily log</li>}
+          {!reports && <li>Your test reports (the results you wrote are still shown)</li>}
         </ul>
       </div>
     </div>
@@ -54,6 +56,7 @@ export function ShareWithDoctor({ initialCode = "" }: { initialCode?: string }) 
   const [code, setCode] = useState(initialCode);
   const [found, setFound] = useState<{ code: string; line: string; displayName: string } | null>(null);
   const [photos, setPhotos] = useState(true);
+  const [reports, setReports] = useState(true);
   const [appointments, setAppointments] = useState(true);
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -115,11 +118,15 @@ export function ShareWithDoctor({ initialCode = "" }: { initialCode?: string }) 
               <span className="prose-serif-xs text-ink">Include appointments and scans</span>
             </label>
             <label className="flex items-start gap-2">
+              <input type="checkbox" checked={reports} onChange={(e) => setReports(e.target.checked)} className={box} />
+              <span className="prose-serif-xs text-ink">Include my test reports — the PDFs, blood results and scan reports on my tests</span>
+            </label>
+            <label className="flex items-start gap-2">
               <input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} className={box} />
-              <span className="prose-serif-xs text-ink">Include photographs and PDFs on readings and tests (a home test, a result letter)</span>
+              <span className="prose-serif-xs text-ink">Include photographs on my daily log (a home test strip, a reading)</span>
             </label>
           </div>
-          <WhatIsShared photos={photos} appointments={appointments} />
+          <WhatIsShared photos={photos} reports={reports} appointments={appointments} />
           <label className="flex items-start gap-2 rounded-lg border border-border p-3">
             <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className={box} />
             <span className="prose-serif-xs text-ink">
@@ -134,7 +141,7 @@ export function ShareWithDoctor({ initialCode = "" }: { initialCode?: string }) 
             onClick={() =>
               start(async () => {
                 setError(null);
-                const r = await shareWithClinician({ code: found.code, withPhotos: photos, withAppointments: appointments, agreed });
+                const r = await shareWithClinician({ code: found.code, withPhotos: photos, withTestReports: reports, withAppointments: appointments, agreed });
                 if (!r.ok) setError(r.error ?? "That didn’t work.");
                 else {
                   setDone(found.displayName);
@@ -160,6 +167,7 @@ export function SharedDoctor({
   displayName,
   since,
   photos: initialPhotos,
+  reports: initialReports,
   appointments: initialAppointments,
   views,
 }: {
@@ -168,21 +176,23 @@ export function SharedDoctor({
   displayName: string;
   since: string;
   photos: boolean;
+  reports: boolean;
   appointments: boolean;
   views: string[];
 }) {
   const router = useRouter();
   const [photos, setPhotos] = useState(initialPhotos);
+  const [reports, setReports] = useState(initialReports);
   const [appointments, setAppointments] = useState(initialAppointments);
   const [saved, setSaved] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  const dirty = photos !== initialPhotos || appointments !== initialAppointments;
+  const dirty = photos !== initialPhotos || reports !== initialReports || appointments !== initialAppointments;
   return (
     <div className="rounded-2xl border border-border bg-surface p-6">
       <p className="font-serif text-xl text-ink">{line}</p>
       <p className="mt-0.5 font-mono text-xs text-muted">Sharing since {since}</p>
       <div className="mt-4">
-        <WhatIsShared photos={photos} appointments={appointments} />
+        <WhatIsShared photos={photos} reports={reports} appointments={appointments} />
       </div>
       <div className="mt-4 space-y-2 border-t border-border pt-4">
         <label className="flex items-start gap-2">
@@ -190,8 +200,12 @@ export function SharedDoctor({
           <span className="prose-serif-xs text-ink">Appointments and scans</span>
         </label>
         <label className="flex items-start gap-2">
-          <input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} className={box} />
-          <span className="prose-serif-xs text-ink">Photographs and PDFs on readings and tests</span>
+          <input type="checkbox" checked={reports} onChange={(e) => setReports(e.target.checked)} className={box} data-testid="share-test-reports" />
+          <span className="prose-serif-xs text-ink">Test reports — the PDFs, blood results and scan reports on your tests</span>
+        </label>
+        <label className="flex items-start gap-2">
+          <input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} className={box} data-testid="share-log-photos" />
+          <span className="prose-serif-xs text-ink">Photographs on your daily log</span>
         </label>
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
@@ -199,7 +213,7 @@ export function SharedDoctor({
             disabled={!dirty || pending}
             onClick={() =>
               start(async () => {
-                const r = await changeSharing(linkId, { withPhotos: photos, withAppointments: appointments });
+                const r = await changeSharing(linkId, { withPhotos: photos, withTestReports: reports, withAppointments: appointments });
                 setSaved(r.ok ? "Saved." : (r.error ?? "That didn’t save."));
                 router.refresh();
               })
@@ -282,6 +296,7 @@ export function InviteDoctorByEmail() {
   const [name, setName] = useState("");
   const [note, setNote] = useState("");
   const [photos, setPhotos] = useState(true);
+  const [reports, setReports] = useState(true);
   const [appointments, setAppointments] = useState(true);
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -318,7 +333,7 @@ export function InviteDoctorByEmail() {
         e.preventDefault();
         setError(null);
         start(async () => {
-          const r = await inviteClinicianByEmail({ email, doctorName: name, note, withPhotos: photos, withAppointments: appointments, agreed });
+          const r = await inviteClinicianByEmail({ email, doctorName: name, note, withPhotos: photos, withTestReports: reports, withAppointments: appointments, agreed });
           if (!r.ok) setError(r.error ?? "That didn’t work.");
           else {
             setDone({ to: r.sentTo ?? email, warning: r.warning });
@@ -345,11 +360,15 @@ export function InviteDoctorByEmail() {
           <span className="prose-serif-xs text-ink">Include appointments and scans</span>
         </label>
         <label className="flex items-start gap-2">
+          <input type="checkbox" checked={reports} onChange={(e) => setReports(e.target.checked)} className={box} />
+          <span className="prose-serif-xs text-ink">Include my test reports — the PDFs, blood results and scan reports on my tests</span>
+        </label>
+        <label className="flex items-start gap-2">
           <input type="checkbox" checked={photos} onChange={(e) => setPhotos(e.target.checked)} className={box} />
-          <span className="prose-serif-xs text-ink">Include photographs and PDFs on readings and tests (a home test, a result letter)</span>
+          <span className="prose-serif-xs text-ink">Include photographs on my daily log (a home test strip, a reading)</span>
         </label>
       </div>
-      <WhatIsShared photos={photos} appointments={appointments} />
+      <WhatIsShared photos={photos} reports={reports} appointments={appointments} />
       <label className="flex items-start gap-2 rounded-lg border border-border p-3">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className={box} />
         <span className="prose-serif-xs text-ink">
