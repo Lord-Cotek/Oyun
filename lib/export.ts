@@ -305,8 +305,20 @@ async function gather({ userId, journeyId, role }: ExportScope) {
         })
       : [];
 
+  // Notes between her doctors and her — kept after sharing ends, and hers to
+  // take with her. See lib/clinician-notes.ts.
+  const clinicianNotes =
+    role === "MOTHER"
+      ? await prisma.clinicianNote.findMany({
+          where: { ...j, removedAt: null },
+          orderBy: { createdAt: "asc" },
+          select: { id: true, rootId: true, createdAt: true, authorName: true, byClinician: true, checkTitle: true, body: true },
+        })
+      : [];
+
   return {
     clinicianLinks,
+    clinicianNotes,
     prayingFor,
     health,
     you,
@@ -634,6 +646,20 @@ function chapters(g: Gathered): Chapter[] {
                 ? `<p class="days">Opened ${l.views.length} time${l.views.length === 1 ? "" : "s"}: ${l.views.map((v) => day(v.at)).join(", ")}</p>`
                 : `<p class="days">Never opened.</p>`
             }</article>`,
+        ),
+      ),
+    },
+    {
+      slug: "doctor-notes",
+      title: "Notes with your doctor",
+      blurb: "What your doctors wrote to you, and your replies, in the order they were written.",
+      rows: g.clinicianNotes,
+      html: list(
+        g.clinicianNotes.map(
+          (n) =>
+            `<article><p class="meta">${day(n.createdAt)} · ${esc(n.authorName)}${n.byClinician ? "" : " (you)"}${
+              n.checkTitle ? ` · about ${esc(n.checkTitle)}` : ""
+            }${n.rootId ? " · reply" : ""}</p><p>${esc(n.body)}</p></article>`,
         ),
       ),
     },

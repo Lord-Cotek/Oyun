@@ -5,6 +5,7 @@ import { getActiveMembership } from "@/lib/data";
 import { isHousehold } from "@/lib/roles";
 import { keptToMother, logAccess } from "@/lib/health-log-db";
 import { loadChecklist } from "@/lib/prenatal-db";
+import { loadThreads, type NoteThread } from "@/lib/clinician-notes";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PageHero } from "@/components/ui/PageHero";
 import { HealthTabs } from "@/components/health/HealthTabs";
@@ -40,6 +41,11 @@ export default async function TestsPage() {
     );
   }
   const c = await loadChecklist(a);
+  // Her doctors' notes on each test. The page already checked she shares her
+  // log with whoever is reading (logAccess above), which is the same rule.
+  const threads = await loadThreads({ journeyId: a.journeyId, viewerId: session.user.id, tz: a.timeZone });
+  const notes: Record<string, NoteThread[]> = {};
+  for (const t of threads) if (t.checkId) (notes[t.checkId] ??= []).push(t);
   const stageLabel = c.stage.born ? `${c.stage.weeksAfter} weeks after the birth.` : `You are ${c.stage.week} weeks.`;
   return (
     <>
@@ -61,6 +67,8 @@ export default async function TestsPage() {
           items={c.items}
           hidden={c.hidden}
           appointments={c.appointments}
+          notes={notes}
+          canReply={a.isMother}
         />
         <p className="mt-10 border-t border-border pt-4 prose-serif-xs text-muted">
           A typical schedule, not medical advice. Your doctor or midwife decides what you need and when.

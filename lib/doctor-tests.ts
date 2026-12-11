@@ -26,6 +26,11 @@ export type DoctorTest = {
   updatedAt: Date;
 };
 
+/** A test's name as she sees it: her own title, else the schedule's. */
+export function testTitle(r: { title: string | null; key: string | null }): string {
+  return r.title?.trim() || SCHEDULE.find((t) => t.key === r.key)?.title || "Test";
+}
+
 export async function loadDoctorTests(journeyId: string, opts: { reports: boolean; appointments: boolean; tz: string }): Promise<DoctorTest[]> {
   const rows = await prisma.prenatalCheck.findMany({
     where: { journeyId },
@@ -46,7 +51,7 @@ export async function loadDoctorTests(journeyId: string, opts: { reports: boolea
       : [];
   const byCheck = new Map<string, typeof files>();
   for (const f of files) byCheck.set(f.entryId!, [...(byCheck.get(f.entryId!) ?? []), f]);
-  const titleOf = (r: (typeof rows)[number]) => r.title?.trim() || SCHEDULE.find((t) => t.key === r.key)?.title || "Test";
+  const titleOf = testTitle;
   return rows
     .map((r) => {
       const reports = byCheck.get(r.id) ?? [];

@@ -10,6 +10,7 @@ import { notify } from "@/lib/notify";
 import { clinicianLine, normaliseCode, cleanField } from "@/lib/clinician";
 import { cleanEmail, confirmedAccountFor, inviteExpiry, inviteState, newInviteToken } from "@/lib/clinician-invite";
 import { sendClinicianInviteEmail } from "@/lib/email";
+import { cleanNote } from "@/lib/clinician-notes";
 
 type Found = { ok: true; code: string; line: string; displayName: string } | { ok: false; error: string };
 type Result = { ok: boolean; error?: string };
@@ -253,5 +254,63 @@ export async function cancelClinicianInvite(inviteId: string): Promise<Result> {
     await prisma.clinicianInvite.update({ where: { id: invite.id }, data: { cancelledAt: new Date() } });
   }
   revalidatePath("/health/doctor");
+  return { ok: true };
+}
+
+/**
+ * She answers her doctor, in a thread they started — see
+ * lib/clinician-notes.ts. Only she replies (her partner reads), and only
+ * while she still shares with that doctor: after that they could not read it.
+ */
+export async function replyToDoctor(input: { rootId: string; body: string }): Promise<Result> {
+  const me = await requireMother();
+  if (!me) return { ok: false, error: "Only the mother can reply to her doctor." };
+  const body = cleanNote(input.body);
+  if (!body) return { ok: false, error: "Write your reply first." };
+  const root = await prisma.clinicianNote.findFirst({
+    where: { id: String(input.rootId ?? "").slice(0, 64), journeyId: me.journeyId, rootId: null },
+    select: { id: true, linkId: true, link: { select: { id: true, endedAt: true, clinician: { select: { userId: true } } } } },
+  });
+  if (!root) return { ok: false, error: "That note is no longer there." };
+  if (!root.link || root.link.endedAt) return { ok: false, error: "You no longer share with this doctor, so they could not read a reply." };
+  if (!(await allowAll([[`cnote:${me.userId}`, 40, HOUR], [`cnote-day:${me.userId}`, 300, 24 * HOUR]]))) {
+    return { ok: false, error: "That is a lot of replies in a short while. Please try again later." };
+  }
+  await prisma.clinicianNote.create({
+    data: {
+      journeyId: me.journeyId,
+      linkId: root.link.id,
+      rootId: root.id,
+      authorId: me.userId,
+      byClinician: false,
+      authorName: me.name?.trim() || "Your patient",
+      body,
+    },
+  });
+  await notify({
+    userId: root.link.clinician.userId,
+    type: "health_shared",
+    // Who, never what — the doctor reads it in Oyun.
+    title: `${me.name?.trim() || "Your patient"} replied to your note.`,
+    body: "Open her records to read it.",
+    href: `/doctor/p/${root.link.id}?tab=notes`,
+    email: true,
+  });
+  revalidatePath("/health/doctor");
+  revalidatePath("/health/tests");
+  return { ok: true };
+}
+
+/** She takes back a reply of her own. */
+export async function removeMyNote(noteId: string): Promise<Result> {
+  const me = await requireMother();
+  if (!me) return { ok: false, error: "Only the mother can change this." };
+  const r = await prisma.clinicianNote.updateMany({
+    where: { id: String(noteId).slice(0, 64), journeyId: me.journeyId, authorId: me.userId, byClinician: false, removedAt: null },
+    data: { removedAt: new Date(), body: "" },
+  });
+  if (!r.count) return { ok: false, error: "That reply is no longer there." };
+  revalidatePath("/health/doctor");
+  revalidatePath("/health/tests");
   return { ok: true };
 }

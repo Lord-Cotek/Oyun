@@ -110,6 +110,7 @@ model User {
   /// A doula account kept beside their own — see lib/doula.ts.
   doula               Doula?
   clinicianLinks      ClinicianLink[]      @relation("ClinicianLinkGrantedBy")
+  clinicianNotes      ClinicianNote[]      @relation("ClinicianNoteBy")
   clinicianInvites    ClinicianInvite[]    @relation("ClinicianInviteBy")
 }
 
@@ -377,6 +378,7 @@ model Journey {
   healthReportLinks HealthReportLink[]
   clinicianLinks    ClinicianLink[]
   clinicianInvites  ClinicianInvite[]
+  clinicianNotes    ClinicianNote[]
 }
 
 /// The family feed — an update, a praise, a prayer, or a milestone that the
@@ -2377,6 +2379,7 @@ model ClinicianLink {
   /// "PATIENT" or "CLINICIAN" — who ended it.
   endedBy          String?
   views            ClinicianView[]
+  notes            ClinicianNote[]
 
   @@unique([clinicianId, journeyId])
   @@index([journeyId])
@@ -2740,4 +2743,41 @@ model DoulaVisit {
   updatedAt DateTime  @updatedAt
 
   @@index([linkId, day])
+}
+
+/// A note between a doctor she shares with and her — see lib/clinician-notes.ts.
+///
+/// The doctor starts a thread: about one test (checkId) or in general. She
+/// replies, and so can the doctor; her partner reads them only while she
+/// shares her health log with the household. Each doctor's threads are
+/// between that doctor and her household, never shown to another doctor.
+///
+/// Hers to keep: a note outlives the sharing (the doctor loses sight of it
+/// when the link ends) and even the doctor's account (link and author are
+/// then emptied; the names written at the time stay). Removed by its author,
+/// never edited — what was said stays what was said, or goes.
+model ClinicianNote {
+  id          String         @id @default(cuid())
+  journeyId   String
+  journey     Journey        @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  linkId      String?
+  link        ClinicianLink? @relation(fields: [linkId], references: [id], onDelete: SetNull)
+  /// Null on the note that starts a thread; the first note's id on a reply.
+  rootId      String?
+  /// The test a thread is about (PrenatalCheck.id), and its name when the
+  /// note was written. Both null on a general note.
+  checkId     String?
+  checkTitle  String?
+  authorId    String?
+  author      User?          @relation("ClinicianNoteBy", fields: [authorId], references: [id], onDelete: SetNull)
+  byClinician Boolean
+  /// The name shown with it, as it was when written ("Dr Sarah Lee", "Amara").
+  authorName  String
+  body        String
+  createdAt   DateTime       @default(now())
+  removedAt   DateTime?
+
+  @@index([journeyId, createdAt])
+  @@index([linkId, createdAt])
+  @@index([rootId])
 }

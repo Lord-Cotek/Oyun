@@ -15,6 +15,9 @@ import { HealthTabs } from "@/components/health/HealthTabs";
 import { ShareChooser, SharedDoctor, PostForDoctor, PendingInvite } from "@/components/health/doctor/DoctorSharing";
 import { inviteState } from "@/lib/clinician-invite";
 import { mediaOfPost, mediaSummary } from "@/lib/post-media";
+import { loadThreads } from "@/lib/clinician-notes";
+import { logAccess } from "@/lib/health-log-db";
+import { NoteThreadView } from "@/components/doctor/NoteThread";
 
 export const metadata: Metadata = { title: "Your doctor", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -65,6 +68,11 @@ export default async function YourDoctor({ searchParams }: { searchParams: { cod
     : [];
   const initialCode = normaliseCode(searchParams.code ?? "") ?? "";
 
+  // Notes from her doctors — hers, and her partner's to read while she
+  // shares her health log with the household. See lib/clinician-notes.ts.
+  const mayRead = isMother || !!(await logAccess(session.user.id, journeyId));
+  const threads = mayRead ? await loadThreads({ journeyId, viewerId: session.user.id, tz }) : [];
+
   // Invitations she sent by email that nobody has accepted yet — the open
   // ones, and ones that lapsed in the last month so she knows to send again.
   const monthAgo = new Date(Date.now() - 30 * 86_400_000);
@@ -93,6 +101,20 @@ export default async function YourDoctor({ searchParams }: { searchParams: { cod
             Only {active.journey.owner.name?.trim() || "she"} can share her records with her doctor. You can see who she
             shares with here.
           </p>
+        )}
+
+        {threads.length > 0 && (
+          <section id="notes" className="mt-8 scroll-mt-20 space-y-3" aria-labelledby="notes-h">
+            <h2 id="notes-h" className="font-serif text-2xl text-ink">Notes from your doctor</h2>
+            <p className="prose-serif-xs text-muted">
+              {isMother
+                ? "Only you can reply. Notes are not watched around the clock — for anything urgent, call your maternity unit or emergency services."
+                : `Notes ${active.journey.owner.name?.split(" ")[0] || "she"} and her doctor write to each other. Only she can reply. For anything urgent, call the maternity unit or emergency services.`}
+            </p>
+            {threads.map((t) => (
+              <NoteThreadView key={t.id} t={t} side="family" canReply={isMother} showTest showDoctor />
+            ))}
+          </section>
         )}
 
         {links.length > 0 && (

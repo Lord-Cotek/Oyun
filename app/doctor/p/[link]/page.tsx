@@ -16,6 +16,8 @@ import { ReportDocument } from "@/components/health/report/ReportDocument";
 import { PrintButton } from "@/components/health/report/PrintButton";
 import { EndLinkButton } from "@/components/doctor/EndLinkButton";
 import { DoctorOverview } from "@/components/doctor/DoctorOverview";
+import { NewNoteForm, NoteThreadView } from "@/components/doctor/NoteThread";
+import { loadThreads } from "@/lib/clinician-notes";
 import { hasPreferences, preferenceSheet, readPreferences } from "@/lib/birth-prep";
 import { PreferenceSheet } from "@/components/health/birth/PreferenceSheet";
 import { MOOD_OPTIONS } from "@/lib/mood-check";
@@ -40,6 +42,9 @@ const TABS = [
   // Every test she has a date, a result or a report for — the whole
   // pregnancy, newest first, each report beside its test.
   { key: "tests", label: "Tests & reports" },
+  // Notes between this doctor and her: general ones, and every thread on a
+  // test. Hers and her household's to read; see lib/clinician-notes.ts.
+  { key: "notes", label: "Notes" },
   { key: "appointments", label: "Appointments & scans" },
   { key: "posts", label: "Shared posts" },
   // Her birth preferences, only once she has switched on showing them.
@@ -154,7 +159,8 @@ export default async function DoctorPatient({
           />
         )}
         {tab === "report" && <ReportTab linkId={link.id} journeyId={j.id} dueDate={j.dueDate} tz={tz} photos={link.withPhotos} p={searchParams.p} href={href} />}
-        {tab === "tests" && <TestsTab linkId={link.id} journeyId={j.id} tz={tz} photos={link.withPhotos} appointments={link.withAppointments} />}
+        {tab === "tests" && <TestsTab linkId={link.id} journeyId={j.id} tz={tz} photos={link.withPhotos} appointments={link.withAppointments} viewerId={session.user.id} />}
+        {tab === "notes" && <NotesTab linkId={link.id} journeyId={j.id} tz={tz} viewerId={session.user.id} name={name} />}
         {tab === "appointments" && <AppointmentsTab journeyId={j.id} tz={tz} shared={link.withAppointments} />}
         {tab === "posts" && <PostsTab journeyId={j.id} tz={tz} />}
         {tab === "birth" && <BirthTab journeyId={j.id} name={j.owner.name?.trim() || "Your patient"} />}
@@ -362,14 +368,19 @@ async function TestsTab({
   tz,
   photos,
   appointments,
+  viewerId,
 }: {
   linkId: string;
   journeyId: string;
   tz: string;
   photos: boolean;
   appointments: boolean;
+  viewerId: string;
 }) {
-  const tests = await loadDoctorTests(journeyId, { reports: photos, appointments, tz });
+  const [tests, threads] = await Promise.all([
+    loadDoctorTests(journeyId, { reports: photos, appointments, tz }),
+    loadThreads({ journeyId, linkId, viewerId, tz }),
+  ]);
   const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   if (tests.length === 0) {
@@ -422,9 +433,44 @@ async function TestsTab({
                 )}
               </div>
             )}
+            <div className="mt-4 space-y-3 border-t border-border pt-3">
+              {threads
+                .filter((n) => n.checkId === t.id)
+                .map((n) => (
+                  <NoteThreadView key={n.id} t={n} side="doctor" canReply />
+                ))}
+              <NewNoteForm linkId={linkId} checkId={t.id} folded />
+            </div>
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/**
+ * Notes between this doctor and her — see lib/clinician-notes.ts. A general
+ * note is written here; a note about a test is written on that test, and
+ * every thread is listed here too, newest activity first.
+ */
+async function NotesTab({ linkId, journeyId, tz, viewerId, name }: { linkId: string; journeyId: string; tz: string; viewerId: string; name: string }) {
+  const threads = await loadThreads({ journeyId, linkId, viewerId, tz });
+  return (
+    <div className="space-y-6">
+      <section className="rounded-xl border border-border bg-surface p-5">
+        <h2 className="eyebrow mb-3 text-muted">A note to {name.split(" ")[0]}</h2>
+        <NewNoteForm linkId={linkId} />
+        <p className="mt-3 prose-serif-xs text-muted">To write about one result, use the note on that test under Tests &amp; reports.</p>
+      </section>
+      {threads.length === 0 ? (
+        <p className="prose-serif-sm text-muted">No notes yet.</p>
+      ) : (
+        <div className="space-y-3">
+          {threads.map((n) => (
+            <NoteThreadView key={n.id} t={n} side="doctor" canReply showTest />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

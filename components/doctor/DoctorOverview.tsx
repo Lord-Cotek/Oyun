@@ -99,11 +99,13 @@ export async function DoctorOverview({
     }
     const newReports = tests.reduce((n, t) => n + t.reports.filter((f) => f.createdAt > last).length, 0);
     if (newReports) changes.push({ text: `${newReports} new test report${newReports === 1 ? "" : "s"}`, href: tab("tests") });
-    const [posts, appts, plans] = await Promise.all([
+    const [replies, posts, appts, plans] = await Promise.all([
+      prisma.clinicianNote.count({ where: { linkId, byClinician: false, removedAt: null, createdAt: { gt: last } } }),
       prisma.post.count({ where: { journeyId, forDoctorAt: { gt: last } } }),
       appointments ? prisma.appointment.count({ where: { journeyId, cancelledAt: null, createdAt: { gt: last } } }) : Promise.resolve(0),
       prisma.medicationPlan.count({ where: { journeyId, createdAt: { gt: last } } }),
     ]);
+    if (replies) changes.push({ text: `${replies} repl${replies === 1 ? "y" : "ies"} to your notes`, href: tab("notes"), strong: true });
     if (plans) changes.push({ text: `${plans} medicine${plans === 1 ? "" : "s"} added`, href: tab("report") });
     if (appts) changes.push({ text: `${appts} appointment${appts === 1 ? "" : "s"} added`, href: tab("appointments") });
     if (posts) changes.push({ text: `${posts} post${posts === 1 ? "" : "s"} shared with you`, href: tab("posts") });

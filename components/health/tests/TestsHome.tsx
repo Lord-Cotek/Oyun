@@ -6,6 +6,8 @@ import { HealthPhotoPicker } from "@/components/health/HealthPhotoPicker";
 import { addCheck, deleteCheck, hideCheck, saveCheck, setCondition, setOnList } from "@/app/health/tests/actions";
 import type { CheckView } from "@/lib/prenatal-db";
 import type { Status } from "@/lib/prenatal";
+import type { NoteThread } from "@/lib/clinician-notes";
+import { NoteThreadView } from "@/components/doctor/NoteThread";
 
 const inputCls = "w-full rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-sm text-ink";
 const lab = "mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted";
@@ -35,6 +37,8 @@ export function TestsHome({
   items,
   hidden,
   appointments,
+  notes = {},
+  canReply = false,
 }: {
   journeyId: string;
   touched: boolean;
@@ -45,6 +49,10 @@ export function TestsHome({
   items: CheckView[];
   hidden: CheckView[];
   appointments: { id: string; label: string }[];
+  /** Her doctors' notes on each test, by test id — see lib/clinician-notes.ts. */
+  notes?: Record<string, NoteThread[]>;
+  /** She replies; her partner only reads. */
+  canReply?: boolean;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -77,7 +85,7 @@ export function TestsHome({
         const rows = (
           <ul className="space-y-2">
             {list.map((i) => (
-              <Item key={i.key ?? i.id} i={i} onEdit={() => setEditing(i)} onHide={() => run(() => hideCheck(i.key, i.id, true))} onRemove={() => run(() => deleteCheck(i.id!))} onDone={() => run(() => saveCheck({ key: i.key, id: i.id, done: true }))} />
+              <Item key={i.key ?? i.id} i={i} threads={i.id ? notes[i.id] : undefined} canReply={canReply} onEdit={() => setEditing(i)} onHide={() => run(() => hideCheck(i.key, i.id, true))} onRemove={() => run(() => deleteCheck(i.id!))} onDone={() => run(() => saveCheck({ key: i.key, id: i.id, done: true }))} />
             ))}
           </ul>
         );
@@ -313,7 +321,7 @@ function ConditionToggle({ c }: { c: { key: string; label: string; note: string;
   );
 }
 
-function Item({ i, onEdit, onHide, onRemove, onDone }: { i: CheckView; onEdit: () => void; onHide: () => void; onRemove: () => void; onDone: () => void }) {
+function Item({ i, threads, canReply, onEdit, onHide, onRemove, onDone }: { i: CheckView; threads?: NoteThread[]; canReply: boolean; onEdit: () => void; onHide: () => void; onRemove: () => void; onDone: () => void }) {
   const done = i.status === "done";
   return (
     <li className={`rounded-xl border p-3.5 ${i.status === "due" ? "border-accent/50 bg-accent/[0.04]" : "border-border bg-surface"}`}>
@@ -373,6 +381,14 @@ function Item({ i, onEdit, onHide, onRemove, onDone }: { i: CheckView; onEdit: (
           <button type="button" onClick={onHide} className="min-h-9 hover:text-accent">Not doing this</button>
         )}
       </div>
+      {threads && threads.length > 0 && (
+        <div className="mt-2 space-y-2 border-t border-border pt-3">
+          <p className="eyebrow text-muted">From your doctor</p>
+          {threads.map((t) => (
+            <NoteThreadView key={t.id} t={t} side="family" canReply={canReply} showDoctor />
+          ))}
+        </div>
+      )}
     </li>
   );
 }

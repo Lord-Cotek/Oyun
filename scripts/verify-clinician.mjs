@@ -66,6 +66,19 @@ check(/link\.endedAt/.test(access) && /clinician\.userId !== userId/.test(access
 const fileRoute = readFileSync(path.join(root, "app/api/doctor/file/[link]/[id]/route.ts"), "utf8");
 check(/withPhotos/.test(fileRoute) && /file\.journeyId !== link\.journeyId/.test(fileRoute), "photographs only when she allowed them, and only her own");
 
+console.log("Notes between a doctor and her");
+{
+  const docNotes = readFileSync(path.join(root, "app/doctor/notes-actions.ts"), "utf8");
+  const notesLib = readFileSync(path.join(root, "lib/clinician-notes.ts"), "utf8");
+  const momActions = readFileSync(path.join(root, "app/health/doctor/actions.ts"), "utf8");
+  check((docNotes.match(/clinicianAccess\(/g) ?? []).length >= 2, "a doctor writes or removes a note only while she shares with them");
+  check(/linkId: link\.id, journeyId: link\.journeyId, rootId: null/.test(docNotes), "a doctor replies only in a thread of their own with her");
+  check(/export async function replyToDoctor[\s\S]*?requireMother\(\)[\s\S]*?link\.endedAt/.test(momActions), "only she replies, and only while she still shares with that doctor");
+  check(/logAccess\(m\.userId, journeyId\)/.test(notesLib), "her partner hears of a note only while she shares her health log with the household");
+  check(/body: "Open Oyun to read it\."/.test(notesLib) && /body: "Open her records to read it\."/.test(momActions), "a notification says a note arrived, never what it says");
+  check(/loadThreads\(\{ journeyId, linkId, viewerId, tz \}\)/.test(page), "a doctor sees only their own threads with her");
+}
+
 console.log("Only the mother shares");
 const actions = readFileSync(path.join(root, "app/health/doctor/actions.ts"), "utf8");
 check(/active\.role !== "MOTHER"/.test(actions), "sharing, changing and stopping are hers alone");
