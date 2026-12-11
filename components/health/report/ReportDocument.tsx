@@ -148,30 +148,9 @@ export function ReportDocument({ r, fileBase }: { r: Report; fileBase: string })
         </Section>
       )}
 
-      {(r.trends.fasting.length > 1 || r.trends.postMeal.length > 1 || r.trends.bp.length > 1) && (
+      {hasTrends(r) && (
         <Section title="Trends">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {r.trends.fasting.length > 1 && (
-              <Chart title="Fasting glucose" from={h.period.from} to={h.period.to} tz={h.tz} series={[{ pts: r.trends.fasting.map((p) => ({ t: p.t, v: conv(p.v, h.units.glucose), out: p.out })) }]} target={conv(r.trends.targets.glucoseFastingMax, h.units.glucose)} />
-            )}
-            {r.trends.postMeal.length > 1 && (
-              <Chart title="Glucose after meals" from={h.period.from} to={h.period.to} tz={h.tz} series={[{ pts: r.trends.postMeal.map((p) => ({ t: p.t, v: conv(p.v, h.units.glucose), out: p.out })) }]} target={conv(r.trends.targets.glucose1hMax, h.units.glucose)} />
-            )}
-            {r.trends.bp.length > 1 && (
-              <Chart
-                title="Blood pressure (top and bottom)"
-                from={h.period.from}
-                to={h.period.to}
-                tz={h.tz}
-                series={[
-                  { pts: r.trends.bp.map((p) => ({ t: p.t, v: p.sys, out: p.sys >= r.trends.targets.bpSysMax })) },
-                  { pts: r.trends.bp.map((p) => ({ t: p.t, v: p.dia, out: p.dia >= r.trends.targets.bpDiaMax })), dashed: true },
-                ]}
-                target={r.trends.targets.bpSysMax}
-                target2={r.trends.targets.bpDiaMax}
-              />
-            )}
-          </div>
+          <TrendCharts r={r} />
         </Section>
       )}
 
@@ -322,6 +301,37 @@ export function ReportDocument({ r, fileBase }: { r: Report; fileBase: string })
 }
 
 const conv = (mgdl: number, unit: string) => (unit === "MMOL" ? Math.round(toMmol(mgdl) * 10) / 10 : Math.round(mgdl));
+
+export const hasTrends = (r: Report) => r.trends.fasting.length > 1 || r.trends.postMeal.length > 1 || r.trends.bp.length > 1;
+
+/** The report's trend charts on their own — the report draws them, and so does a doctor's overview. */
+export function TrendCharts({ r }: { r: Report }) {
+  const h = r.header;
+  return (
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {r.trends.fasting.length > 1 && (
+        <Chart title="Fasting glucose" from={h.period.from} to={h.period.to} tz={h.tz} series={[{ pts: r.trends.fasting.map((p) => ({ t: p.t, v: conv(p.v, h.units.glucose), out: p.out })) }]} target={conv(r.trends.targets.glucoseFastingMax, h.units.glucose)} />
+      )}
+      {r.trends.postMeal.length > 1 && (
+        <Chart title="Glucose after meals" from={h.period.from} to={h.period.to} tz={h.tz} series={[{ pts: r.trends.postMeal.map((p) => ({ t: p.t, v: conv(p.v, h.units.glucose), out: p.out })) }]} target={conv(r.trends.targets.glucose1hMax, h.units.glucose)} />
+      )}
+      {r.trends.bp.length > 1 && (
+        <Chart
+          title="Blood pressure (top and bottom)"
+          from={h.period.from}
+          to={h.period.to}
+          tz={h.tz}
+          series={[
+            { pts: r.trends.bp.map((p) => ({ t: p.t, v: p.sys, out: p.sys >= r.trends.targets.bpSysMax })) },
+            { pts: r.trends.bp.map((p) => ({ t: p.t, v: p.dia, out: p.dia >= r.trends.targets.bpDiaMax })), dashed: true },
+          ]}
+          target={r.trends.targets.bpSysMax}
+          target2={r.trends.targets.bpDiaMax}
+        />
+      )}
+    </div>
+  );
+}
 
 function Fact({ k, v }: { k: string; v: string }) {
   return (

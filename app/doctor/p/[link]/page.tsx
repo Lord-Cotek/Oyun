@@ -15,10 +15,11 @@ import { SharedMedia } from "@/components/share/SharedMedia";
 import { ReportDocument } from "@/components/health/report/ReportDocument";
 import { PrintButton } from "@/components/health/report/PrintButton";
 import { EndLinkButton } from "@/components/doctor/EndLinkButton";
+import { DoctorOverview } from "@/components/doctor/DoctorOverview";
 import { hasPreferences, preferenceSheet, readPreferences } from "@/lib/birth-prep";
 import { PreferenceSheet } from "@/components/health/birth/PreferenceSheet";
 import { MOOD_OPTIONS } from "@/lib/mood-check";
-import { SCHEDULE } from "@/data/prenatal-schedule";
+import { loadDoctorTests } from "@/lib/doctor-tests";
 
 export const dynamic = "force-dynamic";
 // No title from the patient's name: a browser tab or a history list is not
@@ -32,6 +33,9 @@ const PERIODS: { key: string; label: string }[] = [
   { key: "since", label: "Whole pregnancy" },
 ];
 const TABS = [
+  // One screen before an appointment: what changed, what is out of range, the
+  // newest tests, trends, medicines, the next visit. Opens first.
+  { key: "overview", label: "Overview" },
   { key: "report", label: "Health report" },
   // Every test she has a date, a result or a report for — the whole
   // pregnancy, newest first, each report beside its test.
@@ -88,7 +92,7 @@ export default async function DoctorPatient({
   // that failed partway.
   await prisma.clinicianView.create({ data: { linkId: link.id } });
 
-  const tab = TABS.some((t) => t.key === searchParams.tab) ? searchParams.tab! : "report";
+  const tab = TABS.some((t) => t.key === searchParams.tab) ? searchParams.tab! : "overview";
   const j = link.journey;
   const name = j.owner.name?.trim() || j.owner.email || "Patient";
   const tz = await motherTimeZone(j.id);
@@ -138,6 +142,17 @@ export default async function DoctorPatient({
       </div>
 
       <div className="mt-6">
+        {tab === "overview" && (
+          <DoctorOverview
+            linkId={link.id}
+            journeyId={j.id}
+            tz={tz}
+            photos={link.withPhotos}
+            appointments={link.withAppointments}
+            stage={j.status === "LOSS" ? "Pregnancy loss recorded" : stage}
+            due={fmt(j.dueDate, tz)}
+          />
+        )}
         {tab === "report" && <ReportTab linkId={link.id} journeyId={j.id} dueDate={j.dueDate} tz={tz} photos={link.withPhotos} p={searchParams.p} href={href} />}
         {tab === "tests" && <TestsTab linkId={link.id} journeyId={j.id} tz={tz} photos={link.withPhotos} appointments={link.withAppointments} />}
         {tab === "appointments" && <AppointmentsTab journeyId={j.id} tz={tz} shared={link.withAppointments} />}
@@ -171,7 +186,7 @@ async function ReportTab({
   // "Whole pregnancy" runs from forty weeks before the due date.
   const since = new Date(dueDate.getTime() - 280 * 86_400_000).toISOString().slice(0, 10);
   const period = presetPeriod(preset, today, since);
-  const report = await buildReport(journeyId, period, { photos });
+  const report = await buildReport(journeyId, period, { photos, testFiles: false });
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
@@ -191,6 +206,13 @@ async function ReportTab({
         </div>
         <PrintButton />
       </div>
+      <p className="mb-4 prose-serif-xs text-muted print:hidden">
+        Test reports are under{" "}
+        <Link href={href({ tab: "tests" })} className="text-accent underline underline-offset-2">
+          Tests &amp; reports
+        </Link>
+        , beside the test they belong to.
+      </p>
       <div className="overflow-x-auto rounded-xl border border-border print:overflow-visible print:rounded-none print:border-0">
         <ReportDocument r={report} fileBase={`/api/doctor/file/${linkId}/`} />
       </div>
@@ -347,40 +369,7 @@ async function TestsTab({
   photos: boolean;
   appointments: boolean;
 }) {
-  const rows = await prisma.prenatalCheck.findMany({
-    where: { journeyId },
-    select: { id: true, key: true, title: true, doneOn: true, result: true, resultValue: true, notes: true, appointmentId: true },
-  });
-  // The visit a test was done at, only while she shares her appointments.
-  const apptIds = appointments ? [...new Set(rows.map((r) => r.appointmentId).filter((x): x is string => !!x))] : [];
-  const appts = apptIds.length
-    ? await prisma.appointment.findMany({ where: { id: { in: apptIds }, journeyId, cancelledAt: null }, select: { id: true, at: true, title: true, kind: true } })
-    : [];
-  const apptLabel = new Map(appts.map((x) => [x.id, `${x.at.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: tz })} · ${appointmentTitle(x.kind, x.title)}`]));
-  const files = photos && rows.length
-    ? await prisma.healthFile.findMany({
-        where: { journeyId, entryType: "check", entryId: { in: rows.map((r) => r.id) } },
-        orderBy: { createdAt: "desc" },
-        select: { id: true, entryId: true, contentType: true, createdAt: true },
-      })
-    : [];
-  const byCheck = new Map<string, typeof files>();
-  for (const f of files) byCheck.set(f.entryId!, [...(byCheck.get(f.entryId!) ?? []), f]);
-  const titleOf = (r: (typeof rows)[number]) => r.title?.trim() || SCHEDULE.find((t) => t.key === r.key)?.title || "Test";
-  const tests = rows
-    .map((r) => {
-      const reports = byCheck.get(r.id) ?? [];
-      const value = r.resultValue?.trim() || null;
-      const result = r.result?.trim() || null;
-      const notes = r.notes?.trim() || null;
-      const visit = r.appointmentId ? apptLabel.get(r.appointmentId) ?? null : null;
-      // Newest first: by the day it was done, or — for a report added to a
-      // test with no date yet — by when that report arrived.
-      const when = r.doneOn ?? reports[0]?.createdAt ?? null;
-      return { id: r.id, title: titleOf(r), doneOn: r.doneOn, value, result, notes, visit, reports, when };
-    })
-    .filter((t) => t.doneOn || t.value || t.result || t.reports.length > 0)
-    .sort((a, b) => (b.when?.getTime() ?? 0) - (a.when?.getTime() ?? 0));
+  const tests = await loadDoctorTests(journeyId, { reports: photos, appointments, tz });
   const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
   if (tests.length === 0) {

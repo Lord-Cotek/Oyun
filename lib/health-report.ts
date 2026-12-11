@@ -44,7 +44,7 @@ export async function asMother(journeyId: string): Promise<LogAccess> {
   return { ...a!, timeZone: await motherTimeZone(journeyId) };
 }
 
-export async function buildReport(journeyId: string, period: Period, opts: { photos: boolean; dob?: string | null; clinic?: string | null }) {
+export async function buildReport(journeyId: string, period: Period, opts: { photos: boolean; testFiles?: boolean; dob?: string | null; clinic?: string | null }) {
   const a = await asMother(journeyId);
   const tz = a.timeZone;
   const start = zonedInstant(period.from, "00:00", tz);
@@ -186,7 +186,10 @@ export async function buildReport(journeyId: string, period: Period, opts: { pho
     const rf = await filesFor("reading", readings.map((r) => r.id));
     const doseIds = plans.flatMap((p) => p.doses.map((d) => d.id));
     const df = await filesFor("dose", doseIds);
-    const checks = await prisma.prenatalCheck.findMany({ where: { journeyId, doneOn: { gte: new Date(`${period.from}T00:00:00Z`), lte: new Date(`${period.to}T00:00:00Z`) } }, select: { id: true } });
+    // A doctor she shares with has her tests and their reports in a tab of
+    // their own, so their copy of the log leaves them out (testFiles: false)
+    // rather than showing each report twice. Her own report keeps them.
+    const checks = opts.testFiles === false ? [] : await prisma.prenatalCheck.findMany({ where: { journeyId, doneOn: { gte: new Date(`${period.from}T00:00:00Z`), lte: new Date(`${period.to}T00:00:00Z`) } }, select: { id: true } });
     const cf = await filesFor("check", checks.map((c) => c.id));
     for (const r of readings) for (const f of rf.get(r.id) ?? []) photos.push({ ...f, label: `${r.day} ${r.time} · ${r.kindLabel} ${r.main}` });
     for (const p of plans) for (const d of p.doses) for (const f of df.get(d.id) ?? []) photos.push({ ...f, label: `${fmtT.format(d.takenAt ?? d.dueAt)} · ${p.name}` });
