@@ -26,10 +26,10 @@ export function WhatIsShared({ photos, appointments }: { photos: boolean; appoin
         <ul className="space-y-1.5 prose-serif-xs text-ink">
           <li>Your health log — readings, symptoms and notes</li>
           <li>Medicines, and the doses you marked taken</li>
-          <li>Tests and vaccines</li>
+          <li>Tests and vaccines, newest first, with their results</li>
           <li>Your stage and due date</li>
           {appointments && <li>Appointments and scans, with what came of them</li>}
-          {photos && <li>Photographs and PDFs you attached to readings and tests</li>}
+          {photos && <li>Photographs and PDFs you attached to readings and tests — your test reports included</li>}
           <li>Only the Life posts you choose, one by one, with their photos and videos</li>
         </ul>
       </div>

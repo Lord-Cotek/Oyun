@@ -18,6 +18,7 @@ import { EndLinkButton } from "@/components/doctor/EndLinkButton";
 import { hasPreferences, preferenceSheet, readPreferences } from "@/lib/birth-prep";
 import { PreferenceSheet } from "@/components/health/birth/PreferenceSheet";
 import { MOOD_OPTIONS } from "@/lib/mood-check";
+import { SCHEDULE } from "@/data/prenatal-schedule";
 
 export const dynamic = "force-dynamic";
 // No title from the patient's name: a browser tab or a history list is not
@@ -32,6 +33,9 @@ const PERIODS: { key: string; label: string }[] = [
 ];
 const TABS = [
   { key: "report", label: "Health report" },
+  // Every test she has a date, a result or a report for — the whole
+  // pregnancy, newest first, each report beside its test.
+  { key: "tests", label: "Tests & reports" },
   { key: "appointments", label: "Appointments & scans" },
   { key: "posts", label: "Shared posts" },
   // Her birth preferences, only once she has switched on showing them.
@@ -135,6 +139,7 @@ export default async function DoctorPatient({
 
       <div className="mt-6">
         {tab === "report" && <ReportTab linkId={link.id} journeyId={j.id} dueDate={j.dueDate} tz={tz} photos={link.withPhotos} p={searchParams.p} href={href} />}
+        {tab === "tests" && <TestsTab linkId={link.id} journeyId={j.id} tz={tz} photos={link.withPhotos} appointments={link.withAppointments} />}
         {tab === "appointments" && <AppointmentsTab journeyId={j.id} tz={tz} shared={link.withAppointments} />}
         {tab === "posts" && <PostsTab journeyId={j.id} tz={tz} />}
         {tab === "birth" && <BirthTab journeyId={j.id} name={j.owner.name?.trim() || "Your patient"} />}
@@ -308,6 +313,129 @@ async function MoodTab({ journeyId }: { journeyId: string }) {
         ))}
       </ul>
       <p className="mt-3 prose-serif-xs text-muted">Self-reported at home on the dates shown. A screening questionnaire, not a diagnosis.</p>
+    </div>
+  );
+}
+
+/**
+ * Her tests, newest first, each with its result and the reports she attached.
+ *
+ * ── Why a tab of its own ─────────────────────────────────────────────────
+ * The health report is a period: two weeks unless the doctor widens it. A
+ * test from last month, and its laboratory PDF, were simply not in it — and
+ * a report attached to a test she had not yet marked done was in no period
+ * at all. Here every test that has a date, a result or a report is listed,
+ * whoever in the household recorded it, with the reports beside the test
+ * they belong to rather than in an appendix.
+ *
+ * ── What it does not widen ───────────────────────────────────────────────
+ * Reports are shown only while she shares photographs and PDFs (the same
+ * switch, and the same checked route, as the report's appendix). A test she
+ * has not touched — only the typical schedule's guess — is not her record
+ * and is not listed.
+ */
+async function TestsTab({
+  linkId,
+  journeyId,
+  tz,
+  photos,
+  appointments,
+}: {
+  linkId: string;
+  journeyId: string;
+  tz: string;
+  photos: boolean;
+  appointments: boolean;
+}) {
+  const rows = await prisma.prenatalCheck.findMany({
+    where: { journeyId },
+    select: { id: true, key: true, title: true, doneOn: true, result: true, resultValue: true, notes: true, appointmentId: true },
+  });
+  // The visit a test was done at, only while she shares her appointments.
+  const apptIds = appointments ? [...new Set(rows.map((r) => r.appointmentId).filter((x): x is string => !!x))] : [];
+  const appts = apptIds.length
+    ? await prisma.appointment.findMany({ where: { id: { in: apptIds }, journeyId, cancelledAt: null }, select: { id: true, at: true, title: true, kind: true } })
+    : [];
+  const apptLabel = new Map(appts.map((x) => [x.id, `${x.at.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: tz })} · ${appointmentTitle(x.kind, x.title)}`]));
+  const files = photos && rows.length
+    ? await prisma.healthFile.findMany({
+        where: { journeyId, entryType: "check", entryId: { in: rows.map((r) => r.id) } },
+        orderBy: { createdAt: "desc" },
+        select: { id: true, entryId: true, contentType: true, createdAt: true },
+      })
+    : [];
+  const byCheck = new Map<string, typeof files>();
+  for (const f of files) byCheck.set(f.entryId!, [...(byCheck.get(f.entryId!) ?? []), f]);
+  const titleOf = (r: (typeof rows)[number]) => r.title?.trim() || SCHEDULE.find((t) => t.key === r.key)?.title || "Test";
+  const tests = rows
+    .map((r) => {
+      const reports = byCheck.get(r.id) ?? [];
+      const value = r.resultValue?.trim() || null;
+      const result = r.result?.trim() || null;
+      const notes = r.notes?.trim() || null;
+      const visit = r.appointmentId ? apptLabel.get(r.appointmentId) ?? null : null;
+      // Newest first: by the day it was done, or — for a report added to a
+      // test with no date yet — by when that report arrived.
+      const when = r.doneOn ?? reports[0]?.createdAt ?? null;
+      return { id: r.id, title: titleOf(r), doneOn: r.doneOn, value, result, notes, visit, reports, when };
+    })
+    .filter((t) => t.doneOn || t.value || t.result || t.reports.length > 0)
+    .sort((a, b) => (b.when?.getTime() ?? 0) - (a.when?.getTime() ?? 0));
+  const day = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+
+  if (tests.length === 0) {
+    return <p className="prose-serif-sm text-muted">No tests recorded yet.</p>;
+  }
+  return (
+    <div className="space-y-4">
+      {!photos && (
+        <p className="rounded-lg border border-border bg-surface px-4 py-3 prose-serif-xs text-muted">
+          She has chosen not to share photographs and PDFs, so test reports are not shown.
+        </p>
+      )}
+      <ul className="space-y-3">
+        {tests.map((t) => (
+          <li key={t.id} className="rounded-xl border border-border bg-surface p-5" data-testid="doctor-test">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 className="font-serif text-lg text-ink">{t.title}</h3>
+              <span className="font-mono text-xs text-muted">
+                {t.doneOn ? `Done ${day(t.doneOn)}` : t.reports[0] ? `No date given · report added ${fmt(t.reports[0].createdAt, tz)}` : "No date given"}
+              </span>
+            </div>
+            {t.visit && <p className="mt-1 font-mono text-xs text-muted">At {t.visit}</p>}
+            {t.value && <p className="mt-2 break-words font-mono text-sm text-ink">{t.value}</p>}
+            {t.result && <p className="mt-1 whitespace-pre-wrap break-words prose-serif-sm text-ink">{t.result}</p>}
+            {!t.value && !t.result && <p className="mt-1 prose-serif-sm text-muted">No result written</p>}
+            {t.notes && <p className="mt-1 whitespace-pre-wrap break-words prose-serif-xs text-muted">{t.notes}</p>}
+            {t.reports.length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-3">
+                {t.reports.map((f) =>
+                  f.contentType === "application/pdf" ? (
+                    <a
+                      key={f.id}
+                      href={`/api/doctor/file/${linkId}/${f.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-11 items-center rounded-lg border border-border px-3 font-mono text-xs text-ink hover:border-accent"
+                    >
+                      PDF report · {fmt(f.createdAt, tz)}
+                    </a>
+                  ) : (
+                    <a key={f.id} href={`/api/doctor/file/${linkId}/${f.id}`} target="_blank" rel="noopener noreferrer" className="block">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={`/api/doctor/file/${linkId}/${f.id}`}
+                        alt={`${t.title} report`}
+                        className="h-28 w-28 rounded-lg border border-border object-cover"
+                      />
+                    </a>
+                  ),
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
