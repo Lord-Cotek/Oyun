@@ -343,7 +343,7 @@ export default async function JourneyPage() {
               first week should not be the emptiest version of the app. */}
           <section
             className={`band-1 relative -mx-6 animate-fade-up overflow-hidden md:mx-0 md:rounded-3xl ${
-              heroPhoto ? "h-[21rem]" : "h-[16rem]"
+              heroPhoto ? "h-[23rem] sm:h-[21rem]" : "h-[16rem]"
             }`}
           >
             {heroPhoto && (
@@ -355,7 +355,7 @@ export default async function JourneyPage() {
                     background that fails paints nothing, and the band
                     underneath simply shows through. */}
                 <div
-                  className="absolute inset-0 bg-cover bg-center"
+                  className="absolute inset-0 bg-cover bg-[center_25%]"
                   style={{ backgroundImage: `url("${encodeURI(heroPhoto)}")` }}
                 />
                 <div className="absolute inset-0 bg-[#2e1f08]/22" />
@@ -506,13 +506,13 @@ export default async function JourneyPage() {
           </div>
 
           <div className="mt-6 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
-            <Card className="overflow-hidden p-8">
+            <Card className="overflow-hidden p-6 sm:p-8">
               {/* The stage's scripture (or, without religious content, its
                   word of encouragement), on a band that bleeds to the card's
                   own edges. It was set on the same surface as the reflection
                   underneath it, which made the one set-apart thing on the
                   page look like the introduction to a paragraph. */}
-              <div className="band-1 relative -mx-8 -mt-8 mb-8 overflow-hidden px-8 py-9 text-center">
+              <div className="band-1 relative -mx-6 -mt-6 mb-6 overflow-hidden px-6 py-9 text-center sm:-mx-8 sm:-mt-8 sm:mb-8 sm:px-8">
                 <Rays className="on-band" />
                 <Verse
                   onBand
@@ -698,7 +698,7 @@ export default async function JourneyPage() {
             household getting the new home screen and half not. */}
         <section
           className={`band-1 relative -mx-6 animate-fade-up overflow-hidden md:mx-0 md:rounded-3xl ${
-            heroPhoto ? "h-[21rem]" : "h-[16rem]"
+            heroPhoto ? "h-[23rem] sm:h-[21rem]" : "h-[16rem]"
           }`}
         >
           {heroPhoto && (
@@ -710,7 +710,7 @@ export default async function JourneyPage() {
                   background that fails paints nothing, and the band
                   underneath simply shows through. */}
               <div
-                className="absolute inset-0 bg-cover bg-center"
+                className="absolute inset-0 bg-cover bg-[center_25%]"
                 style={{ backgroundImage: `url("${encodeURI(heroPhoto)}")` }}
               />
               <div className="absolute inset-0 bg-[#2e1f08]/22" />
@@ -744,9 +744,9 @@ export default async function JourneyPage() {
           </div>
         </section>
 
-        <section className="overflow-hidden rounded-2xl border border-border bg-surface p-6 md:p-8">
+        <section className="mt-4 overflow-hidden sm:mt-0 sm:rounded-2xl sm:border sm:border-border sm:bg-surface sm:p-6 md:p-8">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-border bg-bg/50 p-6">
+            <div className="rounded-xl border border-border bg-surface p-5 sm:bg-bg/50 sm:p-6">
               <Eyebrow className="mb-3">How she is</Eyebrow>
               {mood ? (
                 <>
@@ -779,7 +779,7 @@ export default async function JourneyPage() {
               )}
             </div>
 
-            <div className="rounded-xl border border-accent/30 bg-accent/[0.08] p-6">
+            <div className="rounded-xl border border-accent/30 bg-accent/[0.08] p-5 sm:p-6">
               <p className="eyebrow mb-2 text-accent">Today — one small thing</p>
               <p className="font-serif text-xl leading-snug text-ink">{care.act}</p>
               {care.ref && (
@@ -845,14 +845,14 @@ export default async function JourneyPage() {
 
         <div className="mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
           <div className="space-y-4">
-            <Card className="border-accent/30 bg-accent/[0.06] p-8">
+            <Card className="border-accent/30 bg-accent/[0.06] p-6 sm:p-8">
               <Eyebrow className="mb-3">How to carry her this stage</Eyebrow>
               <p className="font-serif text-xl leading-snug text-ink">
                 {stage.partnerFocus}
               </p>
             </Card>
 
-            <Card className="p-8">
+            <Card className="p-6 sm:p-8">
               <Eyebrow className="mb-3">Send her a word</Eyebrow>
               <p className="mb-4 prose-serif-xs text-muted">
                 {general
@@ -887,7 +887,7 @@ export default async function JourneyPage() {
               }
             />
 
-            <Card className="p-8">
+            <Card className="p-6 sm:p-8">
               <Eyebrow className="mb-3">{general ? "Hold her in mind" : "Pray for her"}</Eyebrow>
               <p className="prose-serif-sm text-muted">
                 {stage.prayerPoint}
@@ -899,7 +899,7 @@ export default async function JourneyPage() {
           </div>
 
           <div className="space-y-4">
-            <Card className="p-8">
+            <Card className="p-6 sm:p-8">
               <SupportActions
                 prayedToday={support.prayedToday}
                 reachedOutToday={support.reachedOutToday}
