@@ -620,3 +620,26 @@
 .reg-count-left { display: none; }
 [data-taken="hide"] .reg-count-all { display: none; }
 [data-taken="hide"] .reg-count-left { display: inline; }
+
+/* The week, drawn (components/journey/WeekMark.tsx): the same scene composed
+   at several widths; the box shows the one that suits its own width, so a
+   wide box never stretches a narrow drawing and cuts it off top and bottom. */
+.wm { container-type: inline-size; }
+.wm > .wm-v { display: none; }
+.wm > .wm-v[data-w="366"] { display: block; }
+@container (min-width: 470px) {
+  .wm > .wm-v[data-w="366"] { display: none; }
+  .wm > .wm-v[data-w="470"] { display: block; }
+}
+@container (min-width: 600px) {
+  .wm > .wm-v[data-w="470"] { display: none; }
+  .wm > .wm-v[data-w="600"] { display: block; }
+}
+@container (min-width: 770px) {
+  .wm > .wm-v[data-w="600"] { display: none; }
+  .wm > .wm-v[data-w="770"] { display: block; }
+}
+@container (min-width: 990px) {
+  .wm > .wm-v[data-w="770"] { display: none; }
+  .wm > .wm-v[data-w="990"] { display: block; }
+}

@@ -15,6 +15,16 @@ export type MarkStage = GrowthStage & { count?: number; tone?: string | null };
  * `aria-hidden` on purpose: the week, the count and the size are all said in
  * words next to it.
  */
+/**
+ * The widths the full picture is drawn at, all 176 high. The box is always
+ * 176px tall but anything from a narrow phone to a wide laptop across, and a
+ * 366-wide drawing stretched to fill a laptop-wide box is cut off top and
+ * bottom. So the scene is composed at each of these widths and the box shows
+ * the one that fits it (`.wm` in globals.css, by container query; a browser
+ * without container queries shows the first, as before).
+ */
+const WIDTHS = [366, 470, 600, 770, 990] as const;
+
 export function WeekMark({
   stage,
   /** Unique per instance, because the gradients are referenced by id. */
@@ -27,15 +37,39 @@ export function WeekMark({
   className?: string;
   detail?: SceneDetail;
 }) {
-  const [w, h] = detail === "thumb" ? [120, 120] : [366, 176];
-  const s = growthScene(stage, w, h, detail, 7, false, 0, { tone: stage.tone });
-  const g = (name: string) => `gm-${name}-${id}`;
-  const box = detail === "thumb" ? "" : "h-44 w-full";
-  const bg = s.kind === "womb" ? "#7a4518" : "#e3994f";
+  const thumb = detail === "thumb";
+  // Before the birth the scene is the womb, after it the dawn hill (growthScene).
+  const bg = stage.born ? "#e3994f" : "#7a4518";
+
+  if (thumb) {
+    return (
+      <div className={`relative overflow-hidden ${className}`} style={{ background: bg }}>
+        <SceneSvg stage={stage} w={120} h={120} detail={detail} id={id} />
+      </div>
+    );
+  }
 
   return (
-    <div className={`relative overflow-hidden ${box} ${className}`} style={{ background: bg }}>
-      <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden focusable="false">
+    <div className={`wm relative h-44 w-full overflow-hidden ${className}`} style={{ background: bg }}>
+      {WIDTHS.map((w) => (
+        <SceneSvg key={w} stage={stage} w={w} h={176} detail={detail} id={`${id}-${w}`} variant={w} />
+      ))}
+    </div>
+  );
+}
+
+function SceneSvg({ stage, w, h, detail, id, variant }: { stage: MarkStage; w: number; h: number; detail: SceneDetail; id: string; variant?: number }) {
+  const s = growthScene(stage, w, h, detail, 7, false, 0, { tone: stage.tone });
+  const g = (name: string) => `gm-${name}-${id}`;
+  return (
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        preserveAspectRatio="xMidYMid slice"
+        className={`absolute inset-0 h-full w-full${variant ? " wm-v" : ""}`}
+        data-w={variant}
+        aria-hidden
+        focusable="false"
+      >
         <defs>
           {s.kind === "womb" ? (
             <radialGradient id={g("bg")} cx="50%" cy="50%" r="75%">
@@ -117,7 +151,6 @@ export function WeekMark({
           <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={PALETTE.light} opacity={p.opacity} />
         ))}
       </svg>
-    </div>
   );
 }
 
