@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroPhoto } from "@/components/journey/HeroPhoto";
 import { firstName } from "@/lib/names";
 import { letterOpenScope } from "@/lib/letters-seal";
 import { BirthAnnouncement } from "@/components/journey/BirthAnnouncement";
@@ -354,10 +355,7 @@ export default async function JourneyPage() {
                     paints a broken-image icon in the corner of the hero. A
                     background that fails paints nothing, and the band
                     underneath simply shows through. */}
-                <div
-                  className="absolute inset-0 bg-cover bg-[center_25%]"
-                  style={{ backgroundImage: `url("${encodeURI(heroPhoto)}")` }}
-                />
+                <HeroPhoto url={heroPhoto} />
                 <div className="absolute inset-0 bg-[#2e1f08]/22" />
                 <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#241806] via-[#2e1f08]/65 to-transparent" />
               </>
@@ -709,10 +707,7 @@ export default async function JourneyPage() {
                   paints a broken-image icon in the corner of the hero. A
                   background that fails paints nothing, and the band
                   underneath simply shows through. */}
-              <div
-                className="absolute inset-0 bg-cover bg-[center_25%]"
-                style={{ backgroundImage: `url("${encodeURI(heroPhoto)}")` }}
-              />
+              <HeroPhoto url={heroPhoto} />
               <div className="absolute inset-0 bg-[#2e1f08]/22" />
               <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-[#241806] via-[#2e1f08]/65 to-transparent" />
             </>
