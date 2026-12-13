@@ -33,9 +33,18 @@ export type IconName =
   | "lock"
   | "paper"
   | "compass"
-  | "houses";
+  | "houses"
+  | "person"
+  | "bell"
+  | "door"
+  | "bin";
 
 const PATHS: Record<IconName, string> = {
+  // Settings' own four: one person, a bell, a door with the way out, a bin.
+  person: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4.5 21a7.5 7.5 0 0 1 15 0",
+  bell: "M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z M10 21h4",
+  door: "M13 4H6v16h7 M10 12h10 M17 9l3 3-3 3",
+  bin: "M4 7h16 M9 7V4.5h6V7 M6 7l1 13h10l1-13 M10 11v5.5 M14 11v5.5",
   // A box with a ribbon over it: the lid, the body, the ribbon down the
   // middle, and the bow. Drawn rather than borrowed so it sits at the same
   // weight as the rest of the set.
