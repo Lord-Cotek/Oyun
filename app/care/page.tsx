@@ -144,10 +144,10 @@ export default async function CarePage() {
                         href={`/care/checkin/${c.id}`}
                         className="flex items-baseline justify-between gap-3 py-2.5 transition-colors hover:text-accent"
                       >
-                        <span className="min-w-0">
-                          <span className="font-mono text-sm text-ink">{MOOD_META[c.mood].label}</span>
+                        <span className="flex min-w-0 items-baseline">
+                          <span className="shrink-0 font-mono text-sm text-ink">{MOOD_META[c.mood].label}</span>
                           {c.note && (
-                            <span className="ml-2 truncate prose-serif-xs text-muted">
+                            <span className="ml-2 min-w-0 truncate prose-serif-xs text-muted">
                               {c.note.length > 70 ? `${c.note.slice(0, 70)}…` : c.note}
                             </span>
                           )}

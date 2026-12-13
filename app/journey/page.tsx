@@ -987,7 +987,7 @@ function PlayChip() {
   return (
     <Link
       href="/journey/weeks?play=1"
-      className="absolute bottom-3 right-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/30 px-3 font-mono text-xs uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-black/45"
+      className="absolute bottom-3 right-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/60 px-3 font-mono text-xs uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-black/70"
     >
       <span aria-hidden>▶</span> Play
     </Link>

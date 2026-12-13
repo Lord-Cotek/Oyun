@@ -33,7 +33,7 @@ export function EditInPlace({
   action,
   word = "Edit",
   describe,
-  className = "font-mono text-xs text-muted underline-offset-2 hover:text-accent hover:underline",
+  className = "tap font-mono text-xs text-muted underline-offset-2 hover:text-accent hover:underline",
 }: {
   fields: EditField[];
   hidden?: Record<string, string>;

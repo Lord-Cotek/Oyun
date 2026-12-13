@@ -137,7 +137,7 @@ export function NudgeList({
                       describe={`this reminder: ${n.text}`}
                       action={editNudge}
                       hidden={{ id: n.id }}
-                      className="font-mono text-[0.6875rem] text-muted underline-offset-2 hover:text-accent hover:underline"
+                      className="tap font-mono text-[0.6875rem] text-muted underline-offset-2 hover:text-accent hover:underline"
                       fields={[
                         { name: "text", label: "Remind me to", kind: "text", value: n.text, max: NUDGE_TEXT_MAX, required: true },
                         { name: "when", label: "On", kind: "date", value: dateInputValue(n.dueAt), required: true },

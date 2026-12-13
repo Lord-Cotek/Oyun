@@ -25,7 +25,7 @@ export function ConfirmEmailNote({
   if (confirmed && !pending) return null;
 
   return (
-    <div className="mt-4 rounded-lg border border-accent/40 bg-accent/[0.05] px-4 py-3">
+    <div className="mt-4 rounded-lg bg-accent/[0.08] px-4 py-3">
       <p className="prose-serif-xs text-ink">
         {pending
           ? `Waiting for ${pending} to be confirmed. Until you open the link we sent there, you still sign in with ${email}.`
