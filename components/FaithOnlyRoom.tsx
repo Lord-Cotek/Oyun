@@ -32,7 +32,7 @@ export function FaithOnlyRoom({ room }: { room: string }) {
               Back to your journey
             </Link>
             <Link
-              href="/settings#voice"
+              href="/settings?s=voice"
               className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 font-mono text-xs text-ink hover:border-accent"
             >
               Change in Settings

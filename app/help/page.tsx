@@ -389,7 +389,7 @@ export default async function HelpPage() {
           )}
           <Q q="How does Oyun speak to me — with faith, or without?">
             You chose when you signed up, and you can change it any time in{" "}
-            <Link href="/settings#voice" className="text-accent underline underline-offset-4">Settings</Link>.
+            <Link href="/settings?s=voice" className="text-accent underline underline-offset-4">Settings</Link>.
             With Christian faith, each day brings a Bible verse, there is prayer with your circle, family
             worship and a Scripture reading plan. Without religious content, every feature is the same but
             the verses, prayers and worship are replaced by words of encouragement written for the same
@@ -560,7 +560,7 @@ export default async function HelpPage() {
 
           <Q q="I&rsquo;m a doctor or midwife, and I use Oyun myself. How do the two fit together?">
             One sign-in, two rooms that never mix. In{" "}
-            <Link href="/settings#clinician" className="text-accent underline underline-offset-4">Settings</Link>, under{" "}
+            <Link href="/settings?s=clinician" className="text-accent underline underline-offset-4">Settings</Link>, under{" "}
             <span className="text-ink">For doctors and midwives</span>, set up a clinician account beside your own. You
             get a clinic code for your patients, and <span className="text-ink">My patients</span> appears in your menu
             (under More, and in the journey switcher at the top). From your patient list,{" "}
