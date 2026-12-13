@@ -156,8 +156,9 @@ export function CalendarMonth({
                   ? "border-accent bg-accent/[0.14] text-ink"
                   : c.isToday
                     ? "border-accent/60 bg-bg text-ink"
-                    : "border-transparent bg-bg/40 hover:border-border",
-                c.inMonth ? "" : "border-transparent",
+                    : c.inMonth
+                      ? "border-transparent bg-bg/40 hover:border-border"
+                      : "border-transparent hover:border-border",
               ].join(" ")}
             >
               <span

@@ -199,7 +199,7 @@ export function ShareInvite({
                 </p>
               )}
               {sentCount > 0 && !result && (
-                <p className="mt-2 font-mono text-[0.6875rem] text-muted">
+                <p className="mt-2 font-mono text-xs text-muted">
                   {sentSentence(sentCount)} Sending again writes to them twice.
                 </p>
               )}
@@ -208,7 +208,7 @@ export function ShareInvite({
         </div>
       )}
 
-      <p className="mt-2 break-all font-mono text-[0.6875rem] text-muted">{url}</p>
+      <p className="mt-2 break-all font-mono text-xs text-muted">{url}</p>
 
       {said && (
         <p role="status" className="mt-1 font-mono text-xs text-accent">

@@ -106,7 +106,7 @@ export function AskToJoin({
                 {me.name || me.email}
               </p>
               {me.name && (
-                <p className="mt-0.5 font-mono text-[0.6875rem] text-muted">
+                <p className="mt-0.5 font-mono text-xs text-muted">
                   {me.email}
                 </p>
               )}

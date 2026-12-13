@@ -116,7 +116,7 @@ export function DownloadYear({ year, items, title }: { year: number; items: Down
       >
         {state.running ? `Gathering ${state.done} of ${items.length}…` : `Download ${year}'s ${what} (${items.length})`}
       </button>
-      <p className="font-mono text-[0.6875rem] text-muted" aria-live="polite">
+      <p className="font-mono text-xs text-muted" aria-live="polite">
         {state.finished
           ? state.failed > 0
             ? `Saved. ${state.failed} could not be fetched just now — try again later for those.`

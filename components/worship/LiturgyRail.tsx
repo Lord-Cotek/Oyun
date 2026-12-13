@@ -153,6 +153,10 @@ export function LiturgyRail({
                 className={`grid transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isOpen ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                 }`}
+                // Closed, the panel is folded to nothing but still in the page:
+                // take it out of the tab order and the accessibility tree too.
+                aria-hidden={!isOpen}
+                {...(!isOpen ? ({ inert: "" } as object) : {})}
               >
                 <div className="overflow-hidden">
                   <div className="rounded-2xl border border-border bg-surface p-5 sm:p-6">
@@ -288,6 +292,10 @@ export function LiturgyRail({
             className={`grid transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               open === AMEN ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
             }`}
+            // Closed, the panel is folded to nothing but still in the page:
+            // take it out of the tab order and the accessibility tree too.
+            aria-hidden={!(open === AMEN)}
+            {...(!(open === AMEN) ? ({ inert: "" } as object) : {})}
           >
             <div className="overflow-hidden">
               {onSeal ? (
@@ -510,6 +518,10 @@ function SongSheet({
           className={`grid transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             open ? "mt-4 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
           }`}
+          // Closed, the panel is folded to nothing but still in the page:
+          // take it out of the tab order and the accessibility tree too.
+          aria-hidden={!open}
+          {...(!open ? ({ inert: "" } as object) : {})}
         >
           <div className="overflow-hidden">
             <div className="space-y-4">

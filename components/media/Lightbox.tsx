@@ -524,7 +524,7 @@ export function Lightbox({
 
       {/* How it works, once, quietly — and out of the way when zoomed in. */}
       {item.type === "image" && !zoomed && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-0 pb-3 text-center font-mono text-[0.6875rem] text-white/35 safe-bottom">
+        <p className="pointer-events-none absolute inset-x-0 bottom-0 pb-3 text-center font-mono text-xs text-white/35 safe-bottom">
           {inShell && !canShare
             ? "Pinch to zoom · tap ↗ to open the photo and save it there"
             : `Pinch or double-tap to zoom${

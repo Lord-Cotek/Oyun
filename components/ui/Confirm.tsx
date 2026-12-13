@@ -100,7 +100,7 @@ export function ConfirmButton({
       press={press}
       disabled={disabled || going}
       aria-label={armed ? `Yes, remove ${describe}` : `Remove ${describe}`}
-      className={className}
+      className={`tap ${className}`}
       onClick={async () => {
         if (!armed) {
           setArmed(true);

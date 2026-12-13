@@ -97,9 +97,9 @@ export function ScriptureJourney({
     return (
       <div className="rounded-2xl shadow-[var(--shadow-2)] border border-border bg-surface p-6 md:p-8">
         <Eyebrow className="mb-3">Scripture Journey</Eyebrow>
-        <h3 className="font-serif text-2xl leading-snug text-ink">
+        <h2 className="font-serif text-2xl leading-snug text-ink">
           {state ? "Choose a new journey." : "Read through the Scriptures."}
-        </h3>
+        </h2>
         <p className="mt-2 max-w-xl prose-serif-sm text-muted">
           Pick a path through God&rsquo;s Word. It moves forward only when you
           read — miss a day and it simply waits. However long it takes, you
@@ -201,9 +201,9 @@ export function ScriptureJourney({
     return (
       <div className="rounded-2xl shadow-[var(--shadow-2)] border border-accent/30 bg-surface p-6 text-center md:p-10">
         <Eyebrow className="mb-3">Scripture Journey · Complete</Eyebrow>
-        <h3 className="font-serif text-3xl leading-snug text-ink">
+        <h2 className="font-serif text-3xl leading-snug text-ink">
           You finished {state.title}.
-        </h3>
+        </h2>
         <p className="mx-auto mt-3 max-w-md prose-serif-sm text-muted">
           All {state.total} readings, {state.scope} — every chapter, to the end.
           &ldquo;Your word is a lamp to my feet and a light to my path.&rdquo;
@@ -225,7 +225,7 @@ export function ScriptureJourney({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <Eyebrow className="mb-2">Scripture Journey · {trackName}</Eyebrow>
-          <h3 className="font-serif text-xl leading-snug text-ink">{state.title}</h3>
+          <h2 className="font-serif text-xl leading-snug text-ink">{state.title}</h2>
         </div>
         <button
           type="button"
