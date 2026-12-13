@@ -69,7 +69,7 @@ export function WorshipTracker({
             is a streak whatever it is called: it can be broken, and whoever
             broke it is met with an accusation on a morning they may already
             be on the floor. There is nothing here to fail. */}
-        <p className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+        <p className="font-mono text-xs uppercase tracking-widest text-muted">
           {last7 > 0 ? "days kept" : "begin again today"}
         </p>
       </div>
@@ -81,7 +81,7 @@ export function WorshipTracker({
       {button}
       <div className="flex items-center gap-3">
         <span className="font-serif text-2xl leading-none text-accent">{last7}</span>
-        <span className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+        <span className="font-mono text-xs uppercase tracking-widest text-muted">
           of the last 7
         </span>
       </div>

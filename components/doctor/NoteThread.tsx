@@ -36,7 +36,7 @@ export function NoteThreadView({
   return (
     <div className="rounded-lg border border-border bg-bg/60 p-4" data-testid="note-thread">
       {(showDoctor || showTest) && (
-        <p className="mb-2 font-mono text-[0.7rem] text-muted">
+        <p className="mb-2 font-mono text-xs text-muted">
           {showDoctor && <span className="text-ink">{t.doctorName}</span>}
           {showDoctor && showTest && " · "}
           {showTest && (t.checkTitle ? `about ${t.checkTitle}` : "a general note")}
@@ -45,7 +45,7 @@ export function NoteThreadView({
       <ol className="space-y-3">
         {t.messages.map((m) => (
           <li key={m.id} className={m.byClinician ? "" : "border-l-2 border-accent/50 pl-3"} data-testid="note-message">
-            <p className="flex flex-wrap items-baseline gap-x-2 font-mono text-[0.7rem] text-muted">
+            <p className="flex flex-wrap items-baseline gap-x-2 font-mono text-xs text-muted">
               <span className="text-ink">{m.authorName}</span>
               {m.mine && <span>(you)</span>}
               <span>{m.when}</span>
@@ -60,7 +60,7 @@ export function NoteThreadView({
                     router.refresh();
                     return r;
                   }}
-                  className="ml-auto font-mono text-[0.7rem] text-muted underline-offset-2 hover:text-negative hover:underline"
+                  className="tap ml-auto font-mono text-xs text-muted underline-offset-2 hover:text-negative hover:underline"
                 />
               )}
             </p>
@@ -146,7 +146,7 @@ export function NewNoteForm({ linkId, checkId, folded = false }: { linkId: strin
           setOpen(true);
           setSent(false);
         }}
-        className="font-mono text-xs text-accent underline underline-offset-2"
+        className="tap font-mono text-xs text-accent underline underline-offset-2"
         data-testid="add-note"
       >
         {sent ? "Note sent · write another" : checkId ? "Write her a note about this test" : "Write her a note"}
@@ -190,7 +190,7 @@ export function NewNoteForm({ linkId, checkId, folded = false }: { linkId: strin
           {pending ? "Sending…" : "Send note"}
         </button>
         {folded && (
-          <button type="button" onClick={() => setOpen(false)} className="font-mono text-xs text-muted underline-offset-2 hover:underline">
+          <button type="button" onClick={() => setOpen(false)} className="tap font-mono text-xs text-muted underline-offset-2 hover:underline">
             Cancel
           </button>
         )}

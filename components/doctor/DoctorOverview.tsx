@@ -203,12 +203,12 @@ export async function DoctorOverview({
                 <li key={t.id} className="py-2.5 first:pt-0 last:pb-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <p className="font-serif text-base text-ink">{t.title}</p>
-                    <p className="font-mono text-[0.7rem] text-muted">{t.doneOn ? utcDay(t.doneOn) : "No date given"}</p>
+                    <p className="font-mono text-xs text-muted">{t.doneOn ? utcDay(t.doneOn) : "No date given"}</p>
                   </div>
                   {t.value && <p className="mt-0.5 break-words font-mono text-xs text-ink">{t.value}</p>}
                   {t.result && <p className="mt-0.5 line-clamp-2 break-words prose-serif-xs text-ink">{t.result}</p>}
                   {t.reports.length > 0 && (
-                    <p className="mt-0.5 font-mono text-[0.7rem] text-muted">
+                    <p className="mt-0.5 font-mono text-xs text-muted">
                       {t.reports.length} report{t.reports.length === 1 ? "" : "s"} attached
                     </p>
                   )}
@@ -248,7 +248,7 @@ export async function DoctorOverview({
                       {m.name}
                       {m.dose ? <span className="text-muted"> · {m.dose}</span> : null}
                     </p>
-                    <p className="font-mono text-[0.7rem] text-muted">
+                    <p className="font-mono text-xs text-muted">
                       {m.asNeeded
                         ? `As needed · taken ${m.tally.taken} time${m.tally.taken === 1 ? "" : "s"}`
                         : `${m.schedule} · taken ${m.tally.taken} of ${m.tally.due}${m.tally.missing ? ` · ${m.tally.missing} not recorded` : ""}${m.tally.skipped ? ` · ${m.tally.skipped} skipped` : ""}`}

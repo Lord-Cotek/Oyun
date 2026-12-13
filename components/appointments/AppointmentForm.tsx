@@ -44,14 +44,14 @@ export function AppointmentForm({
   return (
     <form action={onSubmit} className="space-y-3">
       <fieldset>
-        <legend className="mb-2 font-mono text-[0.66rem] uppercase tracking-widest text-muted">
+        <legend className="mb-2 font-mono text-xs uppercase tracking-widest text-muted">
           What kind
         </legend>
         <div className="flex flex-wrap gap-2">
           {APPOINTMENT_KINDS.map((k) => (
             <label
               key={k}
-              className={`cursor-pointer rounded-lg border px-3 py-1.5 font-mono text-[0.68rem] transition-colors ${
+              className={`cursor-pointer rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors ${
                 kind === k
                   ? "border-accent bg-accent/10 text-accent"
                   : "border-border text-muted hover:text-ink"
@@ -69,7 +69,7 @@ export function AppointmentForm({
             </label>
           ))}
         </div>
-        <p className="mt-2 font-mono text-[0.62rem] leading-relaxed text-muted">
+        <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
           {kindVoice(kind).hint}
           {kindVoice(kind).weekAhead
             ? " · you'll also be reminded a week ahead"
@@ -79,7 +79,7 @@ export function AppointmentForm({
 
       <div className="flex flex-wrap gap-3">
         <label className="flex-1">
-          <span className="mb-1 block font-mono text-[0.66rem] uppercase tracking-widest text-muted">
+          <span className="mb-1 block font-mono text-xs uppercase tracking-widest text-muted">
             Date
           </span>
           <input
@@ -91,7 +91,7 @@ export function AppointmentForm({
           />
         </label>
         <label className="flex-1">
-          <span className="mb-1 block font-mono text-[0.66rem] uppercase tracking-widest text-muted">
+          <span className="mb-1 block font-mono text-xs uppercase tracking-widest text-muted">
             Time (if the letter says)
           </span>
           <input
@@ -149,7 +149,7 @@ export function AppointmentForm({
           placeholder="What you mean to ask — one per line"
           className="prose-serif-sm w-full rounded-lg border border-accent/30 bg-surface px-4 py-2.5 text-ink placeholder:text-muted focus:border-accent focus:outline-none"
         />
-        <p className="mt-1 text-[0.62rem] leading-relaxed text-muted">
+        <p className="mt-1 text-[0.6875rem] leading-relaxed text-muted">
           Write them down now. Everybody forgets once they are in the room, and
           this is shown to you on the appointment the moment you open it.
         </p>

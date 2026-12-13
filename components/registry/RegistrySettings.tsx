@@ -13,7 +13,7 @@ import { HOST_MAX, MESSAGE_MAX, TITLE_MAX } from "@/lib/registry";
 const field =
   "w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 prose-serif-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none";
 const label =
-  "mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted";
+  "mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted";
 
 /**
  * What the page says, whether she is surprised, and when it is finished.
@@ -55,7 +55,7 @@ export function RegistrySettings({
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 py-1 text-left"
       >
-        <span className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           How it reads, and when it ends
         </span>
         <span aria-hidden className="font-mono text-xs text-muted">
@@ -134,10 +134,10 @@ export function RegistrySettings({
                 onChange={(e) =>
                   start(() => setShowClaims(!e.target.checked).then(() => {}))
                 }
-                className="mt-0.5 h-4 w-4 accent-[var(--accent)]"
+                className="mt-0.5 h-5 w-5 accent-[var(--accent)]"
               />
               <span>
-                <span className="block font-mono text-[0.68rem] text-ink">
+                <span className="block font-mono text-xs text-ink">
                   Keep it a surprise
                 </span>
                 <span className="mt-1 block prose-serif-xs text-muted">

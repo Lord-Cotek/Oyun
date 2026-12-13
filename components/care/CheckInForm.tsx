@@ -45,6 +45,7 @@ export function CheckInForm({ shareable = true }: { shareable?: boolean }) {
       <DraftTextarea
         draftKey="care:checkin"
         name="note"
+        aria-label="A word about today (optional)"
         rows={2}
         placeholder={
           shareable

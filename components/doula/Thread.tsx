@@ -19,7 +19,7 @@ export function Thread({ messages, me, names, tz }: { messages: ThreadMessage[];
         return (
           <li key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
             <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 ${mine ? "bg-accent/[0.12]" : "border border-border bg-surface"}`}>
-              <p className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+              <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 {mine ? "You" : names[m.fromId] ?? (m.fromDoula ? "Your doula" : "Family")} · {when(m.createdAt)}
               </p>
               <p className="mt-1 whitespace-pre-wrap break-words prose-serif-sm text-ink">

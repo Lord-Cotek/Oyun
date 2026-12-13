@@ -37,7 +37,7 @@ export function FoodFinder() {
 
   return (
     <div>
-      <label htmlFor="food-q" className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+      <label htmlFor="food-q" className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         Type a food or a drink
       </label>
       <input
@@ -57,7 +57,7 @@ export function FoodFinder() {
             type="button"
             aria-pressed={verdict === f.key}
             onClick={() => setVerdict(f.key)}
-            className={`inline-flex min-h-9 items-center rounded-full border px-3 font-mono text-[0.62rem] uppercase tracking-widest transition-colors ${
+            className={`inline-flex min-h-9 items-center rounded-full border px-3 font-mono text-[0.6875rem] uppercase tracking-widest transition-colors ${
               verdict === f.key ? "border-accent bg-accent/[0.1] text-accent" : "border-border text-muted hover:border-accent hover:text-accent"
             }`}
           >
@@ -66,7 +66,7 @@ export function FoodFinder() {
         ))}
       </div>
 
-      <p className="mt-3 font-mono text-[0.6rem] uppercase tracking-widest text-muted" aria-live="polite">
+      <p className="mt-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted" aria-live="polite">
         {filtering ? `${found.length} of ${FOODS.length}` : `${FOODS.length} foods and drinks`}
       </p>
 
@@ -82,7 +82,7 @@ export function FoodFinder() {
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                 <p className="prose-serif-sm font-medium text-ink">{f.name}</p>
                 <span
-                  className={`rounded-full border px-2 py-0.5 font-mono text-[0.56rem] uppercase tracking-widest ${TONE[f.verdict].chip}`}
+                  className={`rounded-full border px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest ${TONE[f.verdict].chip}`}
                 >
                   <span aria-hidden>{TONE[f.verdict].mark} </span>
                   {VERDICT_LABEL[f.verdict]}
@@ -98,7 +98,7 @@ export function FoodFinder() {
         <button
           type="button"
           onClick={() => setAll(true)}
-          className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
+          className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
         >
           Show all {found.length}
         </button>

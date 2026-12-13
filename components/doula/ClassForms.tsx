@@ -51,7 +51,7 @@ export function ClassForm({ id, initial, tz }: { id?: string; initial?: Partial<
         <label className="block">
           <span className={label}>Date and time</span>
           <input id="class-when" type="datetime-local" value={d.startsLocal} onChange={(e) => set("startsLocal", e.target.value)} className={input} />
-          {zone && <span className="mt-1 block font-mono text-[0.62rem] text-muted">Your time ({zone.replace(/_/g, " ")}). Each family sees it in theirs.</span>}
+          {zone && <span className="mt-1 block font-mono text-[0.6875rem] text-muted">Your time ({zone.replace(/_/g, " ")}). Each family sees it in theirs.</span>}
         </label>
         <label className="block">
           <span className={label}>Minutes</span>
@@ -147,7 +147,7 @@ export function InviteToClass({ classId, families }: { classId: string; families
                     type="checkbox"
                     checked={picked.includes(f.linkId)}
                     onChange={(e) => setPicked((p) => (e.target.checked ? [...p, f.linkId] : p.filter((x) => x !== f.linkId)))}
-                    className="h-4 w-4 accent-[var(--accent)]"
+                    className="h-5 w-5 accent-[var(--accent)]"
                   />
                   <span className="prose-serif-sm text-ink">{f.name}</span>
                 </label>
@@ -172,7 +172,7 @@ export function InviteToClass({ classId, families }: { classId: string; families
             >
               {picked.length ? `Invite ${picked.length}` : "Choose families"}
             </button>
-            <button type="button" onClick={() => setPicked(families.map((f) => f.linkId))} className="font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4">
+            <button type="button" onClick={() => setPicked(families.map((f) => f.linkId))} className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4">
               All of them
             </button>
           </div>
@@ -190,7 +190,7 @@ export function CancelClass({ classId }: { classId: string }) {
   const [pending, start] = useTransition();
   if (!sure)
     return (
-      <button type="button" onClick={() => setSure(true)} className="py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative">
+      <button type="button" onClick={() => setSure(true)} className="py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative">
         Cancel the class
       </button>
     );
@@ -205,7 +205,7 @@ export function CancelClass({ classId }: { classId: string }) {
       >
         Yes, cancel it
       </button>
-      <button type="button" onClick={() => setSure(false)} className="font-mono text-xs text-muted underline underline-offset-4">
+      <button type="button" onClick={() => setSure(false)} className="tap font-mono text-xs text-muted underline underline-offset-4">
         Keep it
       </button>
     </span>

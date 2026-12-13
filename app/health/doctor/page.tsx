@@ -187,7 +187,7 @@ export default async function YourDoctor({ searchParams }: { searchParams: { cod
                   return (
                     <li key={p.id} className="flex items-start justify-between gap-3 rounded-xl border border-border bg-surface p-4">
                       <div className="min-w-0">
-                        <p className="font-mono text-[0.66rem] uppercase tracking-widest text-muted">
+                        <p className="font-mono text-xs uppercase tracking-widest text-muted">
                           {(general ? PLAIN_KIND_LABEL : KIND_LABEL)[p.kind] ?? "Update"} · {p.author.name ?? "You"} · {day(p.createdAt)}
                           {has ? ` · ${has}` : ""}
                         </p>

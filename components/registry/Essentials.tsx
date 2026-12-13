@@ -70,7 +70,7 @@ export function Essentials({
   }
 
   const pill = (on: boolean) =>
-    `inline-flex min-h-9 items-center rounded-full border px-3 font-mono text-[0.62rem] uppercase tracking-widest transition-colors ${
+    `inline-flex min-h-9 items-center rounded-full border px-3 font-mono text-[0.6875rem] uppercase tracking-widest transition-colors ${
       on ? "border-accent bg-accent/[0.12] text-accent" : "border-border text-muted hover:border-accent hover:text-accent"
     }`;
 
@@ -106,7 +106,7 @@ export function Essentials({
 
           {forgotten.length > 0 && (
             <div className="mt-4 rounded-xl border border-accent/30 bg-accent/[0.05] p-3">
-              <p className="font-mono text-[0.62rem] uppercase tracking-widest text-accent">Often forgotten</p>
+              <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">Often forgotten</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 {forgotten.map((i) => (
                   <button
@@ -132,7 +132,7 @@ export function Essentials({
                 <details key={s.key} className="rounded-xl border border-border bg-bg/40 px-3.5 py-2.5">
                   <summary className="flex cursor-pointer items-baseline justify-between gap-3">
                     <span className="prose-serif-sm font-medium text-ink">{s.title}</span>
-                    <span className="shrink-0 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+                    <span className="shrink-0 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                       {chosen > 0 ? `${chosen} chosen` : there > 0 ? `${there} on your list` : `${s.items.length}`}
                     </span>
                   </summary>
@@ -155,7 +155,7 @@ export function Essentials({
                             {i.note && <p className="mt-0.5 prose-serif-xs text-muted">{i.note}</p>}
                           </div>
                           {state ? (
-                            <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+                            <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                               {state === "have" ? "✓ You have it" : "✓ On your list"}
                             </span>
                           ) : (

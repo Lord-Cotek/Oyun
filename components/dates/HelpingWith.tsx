@@ -47,12 +47,12 @@ export function HelpingWith({
       <ul className="mt-4 space-y-4">
         {days.map((d) => (
           <li key={d.id} className="rounded-lg border border-border bg-bg/40 p-4">
-            <p className="font-mono text-[0.66rem] text-accent">{d.when}</p>
+            <p className="font-mono text-xs text-accent">{d.when}</p>
             <p className="mt-1 font-serif text-lg leading-snug text-ink">
               {d.title}
             </p>
             {d.where && (
-              <p className="mt-0.5 font-mono text-[0.7rem] text-muted">{d.where}</p>
+              <p className="mt-0.5 font-mono text-xs text-muted">{d.where}</p>
             )}
             {d.note && (
               <p className="mt-2 whitespace-pre-wrap prose-serif-xs text-muted">

@@ -112,11 +112,11 @@ export default async function LifePage({
         <section className="band-1 relative -mx-6 animate-fade-up overflow-hidden px-6 py-7 md:mx-0 md:rounded-3xl">
           <Arches className="on-band" />
           <div className="relative">
-            <p className="font-serif text-lg italic opacity-75 on-band">Life</p>
+            <p className="font-serif text-lg italic on-band">Life</p>
             <h1 className="mt-1 max-w-[15ch] font-serif text-[1.9rem] leading-[1.12] on-band md:max-w-xl md:text-4xl">
               Shared, as it happens.
             </h1>
-            <p className="mt-2.5 max-w-prose prose-serif-sm opacity-80 on-band">
+            <p className="mt-2.5 max-w-prose prose-serif-sm on-band">
               {session.user.voice === "GENERAL"
                 ? "A quiet place for the ones walking with you — how you are, some good news, something to be carried, a small moment worth keeping."
                 : "A quiet place for the ones walking with you — how you are, a praise, a prayer to be carried, a small moment worth keeping."}
@@ -166,7 +166,7 @@ export default async function LifePage({
             </p>
           )}
           {photos && !year && years.length > 0 && posts.some((p) => p.media.length > 0) && (
-            <p className="mb-4 font-mono text-[0.68rem] text-muted">Choose a year above to download its photos.</p>
+            <p className="mb-4 font-mono text-xs text-muted">Choose a year above to download its photos.</p>
           )}
           {year && isHousehold(active.role) && posts.length > 0 && (
             <Link

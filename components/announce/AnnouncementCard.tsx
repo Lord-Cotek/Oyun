@@ -44,7 +44,7 @@ export function AnnouncementCard({ data, preview = false }: { data: Announcement
       )}
 
       <div className={`text-center ${cover ? "px-6 pb-9 pt-2 sm:px-12" : "px-6 py-11 sm:px-12"}`}>
-        <p className="font-mono text-[0.62rem] uppercase tracking-[0.32em]" style={{ color: s.accent }}>
+        <p className="font-mono text-[0.6875rem] uppercase tracking-[0.32em]" style={{ color: s.accent }}>
           With joy and thanksgiving
         </p>
         <p className="mt-3 font-serif text-lg italic" style={{ color: s.soft }}>
@@ -74,7 +74,7 @@ export function AnnouncementCard({ data, preview = false }: { data: Announcement
               b.names.some((n) => n.meaning) ? (
                 <div key={i}>
                   {many && (
-                    <p className="mb-2 text-center font-mono text-[0.6rem] uppercase tracking-[0.24em]" style={{ color: s.soft }}>
+                    <p className="mb-2 text-center font-mono text-[0.6875rem] uppercase tracking-[0.24em]" style={{ color: s.soft }}>
                       {b.fullName}
                     </p>
                   )}
@@ -109,7 +109,7 @@ export function AnnouncementCard({ data, preview = false }: { data: Announcement
               className={`px-3 py-3 ${details.length === 3 && i === 0 ? "col-span-2" : ""}`}
               style={{ background: s.paper }}
             >
-              <dt className="font-mono text-[0.58rem] uppercase tracking-[0.24em]" style={{ color: s.accent }}>
+              <dt className="font-mono text-[0.6875rem] uppercase tracking-[0.24em]" style={{ color: s.accent }}>
                 {d.label}
               </dt>
               <dd className="mt-1 font-serif text-[1.05rem]">{d.value}</dd>
@@ -129,7 +129,7 @@ export function AnnouncementCard({ data, preview = false }: { data: Announcement
         {verse && (
           <blockquote className="mx-auto mt-8 max-w-sm">
             <p className="font-serif text-[1.15rem] italic leading-relaxed">&ldquo;{verse.text}&rdquo;</p>
-            <footer className="mt-2 font-mono text-[0.6rem] uppercase tracking-[0.24em]" style={{ color: s.soft }}>
+            <footer className="mt-2 font-mono text-[0.6875rem] uppercase tracking-[0.24em]" style={{ color: s.soft }}>
               {verse.ref}
             </footer>
           </blockquote>
@@ -150,7 +150,7 @@ export function AnnouncementCard({ data, preview = false }: { data: Announcement
           </div>
         )}
 
-        <p className="mt-9 font-mono text-[0.56rem] uppercase tracking-[0.3em]" style={{ color: s.soft, opacity: 0.8 }}>
+        <p className="mt-9 font-mono text-[0.6875rem] uppercase tracking-[0.3em]" style={{ color: s.soft, opacity: 0.8 }}>
           Shared with love through Oyun
         </p>
       </div>

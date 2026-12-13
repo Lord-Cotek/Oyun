@@ -95,7 +95,7 @@ export function BagChecklist({
           <p className="font-serif text-lg text-ink" data-testid="bag-progress">
             {packed} of {total} packed
           </p>
-          {packed === total && total > 0 && <p className="font-mono text-[0.62rem] uppercase tracking-widest text-accent">Ready</p>}
+          {packed === total && total > 0 && <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">Ready</p>}
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border/60" aria-hidden>
           <div className="h-full rounded-full bg-accent transition-[width]" style={{ width: `${total ? Math.round((packed / total) * 100) : 0}%` }} />

@@ -184,7 +184,7 @@ export default async function PublicRegistryPage({
       {insider && (
         <Link
           href="/journey"
-          className="-ml-2 mb-6 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted transition-colors hover:text-ink"
+          className="-ml-2 mb-6 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted transition-colors hover:text-ink"
         >
           <span aria-hidden="true">&larr;</span> Back to Oyun
         </Link>
@@ -192,7 +192,7 @@ export default async function PublicRegistryPage({
 
       <div className="flex items-center gap-2.5">
         <OyunMark size={24} className="text-ink" />
-        <span className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           A registry
         </span>
       </div>
@@ -200,7 +200,7 @@ export default async function PublicRegistryPage({
       <h1 className="mt-6 font-serif text-4xl leading-tight text-ink md:text-5xl">
         {r.title}
       </h1>
-      <p className="mt-2 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+      <p className="mt-2 font-mono text-xs uppercase tracking-widest text-muted">
         From {r.hostName}
       </p>
 
@@ -379,7 +379,7 @@ export default async function PublicRegistryPage({
         {insider && (
           <Link
             href="/journey"
-            className="-ml-2 mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted transition-colors hover:text-ink"
+            className="-ml-2 mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted transition-colors hover:text-ink"
           >
             <span aria-hidden="true">&larr;</span> Back to Oyun
           </Link>

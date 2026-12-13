@@ -76,7 +76,7 @@ export async function DoulaHeader() {
             <Link href={doula ? "/doula" : "/doulas"} className="flex min-w-0 items-center gap-2.5">
               <OyunMark size={28} className="shrink-0 text-ink" />
               <span className={`font-serif text-lg text-ink ${canSwitch ? "hidden sm:inline" : ""}`}>Oyun</span>
-              <span className={`rounded-full border border-border px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest text-muted ${canSwitch ? "hidden sm:inline" : ""}`}>
+              <span className={`rounded-full border border-border px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted ${canSwitch ? "hidden sm:inline" : ""}`}>
                 For doulas
               </span>
             </Link>

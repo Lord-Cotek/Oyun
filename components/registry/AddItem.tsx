@@ -19,7 +19,7 @@ import { CATEGORIES } from "@/lib/registry-essentials";
 const field =
   "w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 prose-serif-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none";
 const label =
-  "mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted";
+  "mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted";
 
 /**
  * Putting something on the list.
@@ -153,7 +153,7 @@ export function AddItem({ takesMoney }: { takesMoney: boolean }) {
             key={k}
             type="button"
             onClick={() => setKind(k)}
-            className={`rounded-full px-3 py-1.5 font-mono text-[0.68rem] transition-colors ${
+            className={`rounded-full px-3 py-1.5 font-mono text-xs transition-colors ${
               kind === k
                 ? "bg-accent text-on-accent"
                 : "border border-border text-muted hover:text-ink"
@@ -226,7 +226,7 @@ export function AddItem({ takesMoney }: { takesMoney: boolean }) {
           <button
             type="button"
             onClick={() => setImageUrl(null)}
-            className="font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-2 hover:text-accent"
+            className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-2 hover:text-accent"
           >
             No picture
           </button>
@@ -331,12 +331,12 @@ export function AddItem({ takesMoney }: { takesMoney: boolean }) {
             the first week: guests pick a day, one person each. */}
         {kind === "HELP" && (
           <div className="rounded-xl border border-border/80 bg-bg/40 p-3">
-            <label className="flex items-start gap-2.5 font-mono text-[0.68rem] text-ink">
+            <label className="flex items-start gap-2.5 font-mono text-xs text-ink">
               <input
                 type="checkbox"
                 checked={rotaOn}
                 onChange={(e) => setRotaOn(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[color:var(--accent)]"
+                className="mt-0.5 h-5 w-5 accent-[color:var(--accent)]"
               />
               <span>
                 Make it a rota — one person a day
@@ -380,12 +380,12 @@ export function AddItem({ takesMoney }: { takesMoney: boolean }) {
           </div>
         )}
 
-        <label className="flex items-center gap-2.5 font-mono text-[0.68rem] text-muted">
+        <label className="flex items-center gap-2.5 font-mono text-xs text-muted">
           <input
             type="checkbox"
             checked={mostNeeded}
             onChange={(e) => setMostNeeded(e.target.checked)}
-            className="h-4 w-4 accent-[var(--accent)]"
+            className="h-5 w-5 accent-[var(--accent)]"
           />
           One of the things we most need
         </label>
@@ -406,7 +406,7 @@ export function AddItem({ takesMoney }: { takesMoney: boolean }) {
           <Pressable
             type="button"
             onClick={clear}
-            className="rounded-lg px-2 py-2 font-mono text-[0.68rem] uppercase tracking-widest text-muted hover:text-ink"
+            className="rounded-lg px-2 py-2 font-mono text-xs uppercase tracking-widest text-muted hover:text-ink"
           >
             Clear
           </Pressable>

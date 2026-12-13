@@ -67,12 +67,12 @@ export function PageHero({
         <Arches className="on-band" />
         <div className="relative">
           {greeting && (
-            <p className="mb-1 font-serif text-lg italic opacity-75 on-band">
+            <p className="mb-1 font-serif text-lg italic on-band">
               {greeting}
             </p>
           )}
           {eyebrow && (
-            <p className="mb-2.5 font-mono text-[0.66rem] uppercase tracking-[0.16em] opacity-70 on-band">
+            <p className="mb-2.5 font-mono text-xs uppercase tracking-[0.16em] on-band">
               {eyebrow}
             </p>
           )}
@@ -84,7 +84,7 @@ export function PageHero({
             {title}
           </h1>
           {lede && (
-            <div className="mt-3 max-w-prose prose-serif-sm opacity-80 on-band">
+            <div className="mt-3 max-w-prose prose-serif-sm on-band">
               {lede}
             </div>
           )}

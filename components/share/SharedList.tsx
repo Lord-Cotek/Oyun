@@ -70,9 +70,9 @@ export function SharedList({
               if (!r.ok) return { ok: false };
               setAllDone(true);
             }}
-            className="rounded-lg border border-border px-4 py-2 font-mono text-[0.68rem] text-muted transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
+            className="rounded-lg border border-border px-4 py-2 font-mono text-xs text-muted transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
           />
-          <p className="font-mono text-[0.62rem] text-muted">
+          <p className="font-mono text-[0.6875rem] text-muted">
             {openCount} {openCount === 1 ? "link is" : "links are"} open
           </p>
         </div>
@@ -108,7 +108,7 @@ export function SharedList({
                 )}
               </p>
 
-              <p className="mt-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+              <p className="mt-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 {shut
                   ? SHARE_STATE_LABEL[state as "closed" | "expired"]
                   : shareWindowLabel(r)}
@@ -132,13 +132,13 @@ export function SharedList({
                       if (!res.ok) return { ok: false };
                       setClosed((c) => [...c, r.id]);
                     }}
-                    className="rounded-lg border border-border px-3 py-2 font-mono text-[0.68rem] text-muted transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
+                    className="rounded-lg border border-border px-3 py-2 font-mono text-xs text-muted transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
                   />
                   <a
                     href={r.path}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-mono text-[0.62rem] uppercase tracking-widest text-accent underline underline-offset-4"
+                    className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-accent underline underline-offset-4"
                   >
                     See what they see →
                   </a>

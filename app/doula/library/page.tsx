@@ -43,7 +43,7 @@ export default async function DoulaLibrary() {
       <Link href={`/doula/library/${l.id}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-border bg-surface px-4 py-3 transition-colors hover:border-accent">
         <span className="min-w-0">
           <span className="block font-serif text-lg leading-snug text-ink">{l.title}</span>
-          <span className="block font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+          <span className="block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             {kindLabel(l.kind)}
             {l.audience !== "BOTH" ? ` · for ${AUDIENCES.find((a) => a.key === l.audience)?.label.toLowerCase()}` : ""}
             {l.faith ? " · faith" : ""}

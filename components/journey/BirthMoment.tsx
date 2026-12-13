@@ -79,7 +79,7 @@ export function BirthMoment({
             type="checkbox"
             name="share"
             defaultChecked
-            className="h-4 w-4 accent-[color:var(--accent)]"
+            className="h-5 w-5 accent-[color:var(--accent)]"
           />
           <span className="font-mono text-xs text-muted">
             Share the joy with my circle
@@ -92,7 +92,7 @@ export function BirthMoment({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="font-mono text-xs text-muted hover:text-ink"
+              className="tap font-mono text-xs text-muted hover:text-ink"
             >
               Not yet
             </button>

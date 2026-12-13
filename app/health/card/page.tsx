@@ -46,7 +46,7 @@ export default async function HealthCardPrint({ searchParams }: { searchParams: 
     <main className="mx-auto max-w-3xl px-6 pb-12 pt-8 print:max-w-none print:px-0 print:pt-0">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 print:hidden">
         <div>
-          <Link href="/health" className="font-mono text-xs text-muted underline underline-offset-4 hover:text-ink">
+          <Link href="/health" className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-ink">
             ← Health
           </Link>
           <h1 className="mt-2 font-serif text-3xl text-ink">
@@ -80,7 +80,7 @@ export default async function HealthCardPrint({ searchParams }: { searchParams: 
                 key={p.target}
                 className="break-inside-avoid rounded-2xl border-2 border-ink/80 bg-surface p-5 print:mb-5 print:rounded-lg print:border-black print:bg-white print:text-black"
               >
-                <p className="font-mono text-[0.6rem] uppercase tracking-[0.18em] text-muted print:text-black/70">
+                <p className="font-mono text-[0.6875rem] uppercase tracking-[0.18em] text-muted print:text-black/70">
                   {bag ? "Hospital bag card" : p.kind === "child" ? "Emergency card" : "Health card"}
                 </p>
                 <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2 print:border-black/30">
@@ -91,21 +91,21 @@ export default async function HealthCardPrint({ searchParams }: { searchParams: 
                 {bag && data.pregnancy && (
                   <div className="mt-3 grid grid-cols-2 gap-3 rounded-lg bg-bg/60 px-3 py-2 print:bg-white print:px-0">
                     <div>
-                      <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted print:text-black/70">Pregnant</p>
+                      <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted print:text-black/70">Pregnant</p>
                       <p className="font-serif text-lg text-ink print:text-black">
                         {data.pregnancy.week}+{data.pregnancy.dayInWeek}
                         <span className="text-sm text-muted print:text-black/70"> on {long(today)}</span>
                       </p>
                     </div>
                     <div>
-                      <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted print:text-black/70">Due</p>
+                      <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted print:text-black/70">Due</p>
                       <p className="font-serif text-lg text-ink print:text-black">{long(data.pregnancy.dueDate)}</p>
                     </div>
                   </div>
                 )}
 
                 <div className="mt-3 rounded-lg border-2 border-negative/60 bg-negative/[0.06] px-3 py-2 print:border-black print:bg-white">
-                  <p className="font-mono text-[0.62rem] font-semibold uppercase tracking-widest text-negative print:text-black">Allergies</p>
+                  <p className="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-negative print:text-black">Allergies</p>
                   <p className="mt-0.5 font-serif text-lg text-ink print:text-black">
                     {f.allergies?.trim() ||
                       (p.kind === "child"
@@ -118,7 +118,7 @@ export default async function HealthCardPrint({ searchParams }: { searchParams: 
                   <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
                     {facts.map(([k, v]) => (
                       <div key={k} className={k === "Conditions" ? "col-span-2 sm:col-span-1" : ""}>
-                        <dt className="font-mono text-[0.58rem] uppercase tracking-widest text-muted print:text-black/70">{k}</dt>
+                        <dt className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted print:text-black/70">{k}</dt>
                         <dd className="font-serif text-base text-ink print:text-black">{v}</dd>
                       </div>
                     ))}
@@ -133,26 +133,26 @@ export default async function HealthCardPrint({ searchParams }: { searchParams: 
                   .filter(([, v]) => v && String(v).trim())
                   .map(([k, v]) => (
                     <div key={k as string} className="mt-3">
-                      <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted print:text-black/70">{k}</p>
+                      <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted print:text-black/70">{k}</p>
                       <p className="whitespace-pre-wrap font-serif text-base text-ink print:text-black">{v}</p>
                     </div>
                   ))}
 
                 {isMother && partnerName && (
                   <div className="mt-3">
-                    <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted print:text-black/70">Partner</p>
+                    <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted print:text-black/70">Partner</p>
                     <p className="font-serif text-base text-ink print:text-black">{partnerName}</p>
                   </div>
                 )}
                 {p.kind === "child" && (motherName || partnerName) && (
                   <div className="mt-3">
-                    <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted print:text-black/70">Parents</p>
+                    <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted print:text-black/70">Parents</p>
                     <p className="font-serif text-base text-ink print:text-black">{[motherName, partnerName].filter(Boolean).join(" & ")}</p>
                   </div>
                 )}
 
                 <div className="mt-3 border-t border-border pt-2 print:border-black/30">
-                  <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted print:text-black/70">In an emergency, call</p>
+                  <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted print:text-black/70">In an emergency, call</p>
                   <p className="whitespace-pre-wrap font-serif text-base text-ink print:text-black">
                     {f.emergencyContact?.trim() || (
                       <>
@@ -162,7 +162,7 @@ export default async function HealthCardPrint({ searchParams }: { searchParams: 
                     )}
                   </p>
                 </div>
-                <p className="mt-3 font-mono text-[0.55rem] text-muted print:text-black/60">
+                <p className="mt-3 font-mono text-[0.6875rem] text-muted print:text-black/60">
                   Printed {long(today)}{p.updatedAt ? ` · last changed ${long(p.updatedAt)}${p.updatedBy ? ` by ${p.updatedBy}` : ""}` : ""}
                 </p>
               </section>

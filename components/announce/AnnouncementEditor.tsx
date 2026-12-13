@@ -18,7 +18,7 @@ import { saveAnnouncement } from "@/app/journey/announce/actions";
 const input =
   "w-full rounded-lg border border-border bg-bg px-3 py-2.5 font-body text-[0.95rem] text-ink placeholder:text-muted focus:border-accent focus:outline-none";
 const label = "eyebrow mb-1.5 block text-muted";
-const quiet = "font-mono text-[0.68rem] text-muted underline-offset-4 hover:text-accent hover:underline disabled:opacity-50";
+const quiet = "font-mono text-xs text-muted underline-offset-4 hover:text-accent hover:underline disabled:opacity-50";
 
 /**
  * Making the announcement. Every change shows at once in the card beside it
@@ -118,7 +118,7 @@ export function AnnouncementEditor({
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={u} alt={`Photograph ${i + 1}`} className="aspect-square w-full rounded-lg object-cover" />
                   {i === 0 && (
-                    <span className="absolute left-1 top-1 rounded-full bg-accent px-1.5 py-0.5 font-mono text-[0.55rem] text-on-accent">
+                    <span className="absolute left-1 top-1 rounded-full bg-accent px-1.5 py-0.5 font-mono text-[0.6875rem] text-on-accent">
                       Cover
                     </span>
                   )}
@@ -293,7 +293,7 @@ export function AnnouncementEditor({
                 <button
                   type="button"
                   onClick={() => set("verseRef", null)}
-                  className="font-mono text-xs text-accent underline underline-offset-4"
+                  className="tap font-mono text-xs text-accent underline underline-offset-4"
                 >
                   Take it off the card
                 </button>
@@ -363,7 +363,7 @@ export function AnnouncementEditor({
                     </span>
                     <span className="ml-2 h-2.5 w-2.5 rounded-full" style={{ background: s.accent }} />
                   </span>
-                  <span className="mt-1.5 block text-center font-mono text-[0.65rem] text-muted">{s.label}</span>
+                  <span className="mt-1.5 block text-center font-mono text-[0.6875rem] text-muted">{s.label}</span>
                 </button>
               );
             })}

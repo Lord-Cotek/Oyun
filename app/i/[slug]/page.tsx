@@ -276,11 +276,11 @@ export default async function InvitationPage({
                   : `${i.hostName} will be glad to see you if the day works out.`}
             </p>
             {i.thankYou?.trim() && (
-              <p className="mt-1 font-mono text-[0.66rem] text-muted">— {i.hostName}</p>
+              <p className="mt-1 font-mono text-xs text-muted">— {i.hostName}</p>
             )}
             {i.links.length > 0 && (
               <>
-                <p className="mt-5 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+                <p className="mt-5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                   Everything you’ll need
                 </p>
                 <GuestLinks links={i.links} className="mt-2" />
@@ -313,7 +313,7 @@ export default async function InvitationPage({
                 {i.afterNote?.trim() && (
                   <>
                     <p className="mt-2 whitespace-pre-wrap prose-serif-sm text-ink/90">{i.afterNote.trim()}</p>
-                    <p className="mt-1 font-mono text-[0.66rem] text-muted">— {i.hostName}</p>
+                    <p className="mt-1 font-mono text-xs text-muted">— {i.hostName}</p>
                   </>
                 )}
                 {i.afterPhotos.length > 0 && (
@@ -364,12 +364,12 @@ export default async function InvitationPage({
                 />
               )}
               {open && i.repliesBy && (
-                <p className="mt-4 font-mono text-[0.68rem] text-muted">
+                <p className="mt-4 font-mono text-xs text-muted">
                   They would like to know by {longDay(i.repliesBy)}.
                 </p>
               )}
               {open && !i.poll && i.capacity != null && (
-                <p className="mt-1 font-mono text-[0.68rem] text-muted">
+                <p className="mt-1 font-mono text-xs text-muted">
                   Room for {i.capacity} · {Math.max(0, i.capacity - count.coming)}{" "}
                   still free
                 </p>
@@ -389,7 +389,7 @@ export default async function InvitationPage({
                 <li key={r.id} className="font-serif text-base text-ink">
                   {r.name}
                   {r.partySize > 1 && (
-                    <span className="ml-1 font-mono text-[0.66rem] text-muted">
+                    <span className="ml-1 font-mono text-xs text-muted">
                       +{r.partySize - 1}
                     </span>
                   )}

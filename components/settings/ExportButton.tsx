@@ -49,7 +49,7 @@ export function ExportButton() {
       </a>
       <p
         aria-live="polite"
-        className="mt-3 min-h-4 font-mono text-[0.7rem] leading-relaxed text-muted"
+        className="mt-3 min-h-4 font-mono text-xs leading-relaxed text-muted"
       >
         {working
           ? "Gathering everything — a large house takes a few seconds."

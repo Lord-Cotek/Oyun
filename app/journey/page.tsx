@@ -374,11 +374,11 @@ export default async function JourneyPage() {
 
             <div className="absolute inset-x-0 bottom-0 p-6 pb-14">
               {motherName && (
-                <p className="font-serif text-lg italic opacity-75 on-band">
+                <p className="font-serif text-lg italic on-band">
                   Hello, {motherName}.
                 </p>
               )}
-              <p className="mt-1 font-mono text-[0.66rem] uppercase tracking-[0.16em] opacity-70 on-band">
+              <p className="mt-1 font-mono text-xs uppercase tracking-[0.16em] on-band">
                 {position.born ? "Infancy" : "Pregnancy"} · {stageLabel}
               </p>
               <h1 className="mt-2.5 max-w-[16ch] font-serif text-[1.95rem] leading-[1.12] on-band md:max-w-2xl md:text-4xl">
@@ -523,7 +523,7 @@ export default async function JourneyPage() {
                 <Block eyebrow="This stage">{stage.body}</Block>
                 <Block eyebrow="A reflection">{stage.reflection}</Block>
               </div>
-              <div className="mt-7 rounded-xl border border-accent/30 bg-accent/[0.07] p-5">
+              <div className="mt-7 rounded-xl bg-accent/[0.09] p-5">
                 <Eyebrow className="mb-2">One thing to do</Eyebrow>
                 <p className="font-serif text-xl leading-snug text-ink">
                   {stage.action}
@@ -726,11 +726,11 @@ export default async function JourneyPage() {
 
           <div className="absolute inset-x-0 bottom-0 p-6 pb-8">
             {partnerFirst && (
-              <p className="font-serif text-lg italic opacity-75 on-band">
+              <p className="font-serif text-lg italic on-band">
                 Hello, {partnerFirst}.
               </p>
             )}
-            <p className="mt-1 font-mono text-[0.66rem] uppercase tracking-[0.16em] opacity-70 on-band">
+            <p className="mt-1 font-mono text-xs uppercase tracking-[0.16em] on-band">
               Supporting {motherName} · {stageLabel}
             </p>
             <h1 className="mt-2.5 max-w-[16ch] font-serif text-[1.95rem] leading-[1.12] on-band md:max-w-3xl md:text-4xl">
@@ -754,7 +754,7 @@ export default async function JourneyPage() {
                   </p>
                   {latest && latestReactions && (
                     <div className="mt-4 border-t border-border pt-4">
-                      <p className="mb-2 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+                      <p className="mb-2 font-mono text-xs uppercase tracking-widest text-muted">
                         Let her know you saw
                       </p>
                       <Reactions
@@ -778,7 +778,7 @@ export default async function JourneyPage() {
               <p className="eyebrow mb-2 text-accent">Today — one small thing</p>
               <p className="font-serif text-xl leading-snug text-ink">{care.act}</p>
               {care.ref && (
-                <p className="mt-3 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+                <p className="mt-3 font-mono text-xs uppercase tracking-widest text-muted">
                   {care.ref}
                 </p>
               )}
@@ -987,7 +987,7 @@ function PlayChip() {
   return (
     <Link
       href="/journey/weeks?play=1"
-      className="absolute bottom-3 right-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/30 px-3 font-mono text-[0.66rem] uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-black/45"
+      className="absolute bottom-3 right-3 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-black/60 px-3 font-mono text-xs uppercase tracking-widest text-white backdrop-blur-sm transition-colors hover:bg-black/70"
     >
       <span aria-hidden>▶</span> Play
     </Link>

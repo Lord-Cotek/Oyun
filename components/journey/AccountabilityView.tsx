@@ -120,7 +120,7 @@ export async function AccountabilityView({
                 </p>
                 {latest && latestReactions && (
                   <div className="mt-4 border-t border-border pt-4">
-                    <p className="mb-2 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+                    <p className="mb-2 font-mono text-xs uppercase tracking-widest text-muted">
                       Let them know you saw
                     </p>
                     <Reactions
@@ -149,7 +149,7 @@ export async function AccountabilityView({
             <p className="font-serif text-xl leading-snug text-ink">
               {today.text}
             </p>
-            <p className="mt-3 border-t border-accent/20 pt-3 font-mono text-[0.68rem] leading-relaxed text-muted">
+            <p className="mt-3 border-t border-accent/20 pt-3 font-mono text-xs leading-relaxed text-muted">
               {general ? (
                 today.verse.text
               ) : (
@@ -192,7 +192,7 @@ export async function AccountabilityView({
         >
           <div>
             <p className="font-serif text-lg text-ink">Life</p>
-            <p className="font-mono text-[0.66rem] uppercase tracking-widest text-muted">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted">
               Share, react, and reply
             </p>
           </div>
@@ -205,7 +205,7 @@ export async function AccountabilityView({
         >
           <div>
             <p className="font-serif text-lg text-ink">{general ? "Support wall" : "Prayer wall"}</p>
-            <p className="font-mono text-[0.66rem] uppercase tracking-widest text-muted">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted">
               What to carry for them
             </p>
           </div>
@@ -281,7 +281,7 @@ export async function AccountabilityView({
                       <span className="block font-serif text-base text-ink">
                         Ìdílé — for your household
                       </span>
-                      <span className="block font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                      <span className="block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                         Family worship, prayer &amp; discipleship
                       </span>
                     </span>
@@ -298,7 +298,7 @@ export async function AccountabilityView({
                       <span className="block font-serif text-base text-ink">
                         Expecting yourself?
                       </span>
-                      <span className="block font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                      <span className="block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                         {/* The fear is never "can I?" — it is "will I lose
                             this?". Somebody who has prayed for a friend for six
                             months will not press a button that might take that

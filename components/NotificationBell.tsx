@@ -76,7 +76,7 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
       >
         <BellIcon />
         {unread > 0 && (
-          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[0.6rem] font-medium text-on-accent">
+          <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 font-mono text-[0.6875rem] font-medium text-on-accent">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -116,11 +116,11 @@ function Row({ item, onNavigate }: { item: Item; onNavigate: () => void }) {
     <div className={`px-4 py-3 ${item.read ? "" : "bg-accent/[0.05]"}`}>
       <p className="font-mono text-xs leading-relaxed text-ink">{item.title}</p>
       {item.body && (
-        <p className="mt-1 font-mono text-[0.7rem] leading-relaxed text-muted">
+        <p className="mt-1 font-mono text-xs leading-relaxed text-muted">
           {item.body}
         </p>
       )}
-      <p className="mt-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+      <p className="mt-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         {new Date(item.createdAt).toLocaleDateString(undefined, {
           month: "short",
           day: "numeric",

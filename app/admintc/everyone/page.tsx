@@ -63,7 +63,7 @@ function qs(f: DirectoryQuery, over: Partial<Record<keyof DirectoryQuery, string
   return s ? `?${s}` : "";
 }
 
-const label = "font-mono text-[0.58rem] uppercase tracking-widest text-white/40";
+const label = "font-mono text-[0.6875rem] uppercase tracking-widest text-white/40";
 const control =
   "w-full rounded border border-white/15 bg-[#141416] px-3 py-2 font-mono text-xs text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none";
 
@@ -143,15 +143,15 @@ export default async function EveryonePage({ searchParams }: { searchParams: Rec
           </select>
         </label>
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-6">
-          <button type="submit" className="rounded border border-white/20 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-white/80 hover:border-white/50 hover:text-white">
+          <button type="submit" className="rounded border border-white/20 px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-white/80 hover:border-white/50 hover:text-white">
             Show
           </button>
-          <Link href="/admintc/everyone" className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40 underline underline-offset-4 hover:text-white">
+          <Link href="/admintc/everyone" className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/40 underline underline-offset-4 hover:text-white">
             Clear
           </Link>
           <a
             href={`/admintc/everyone/export${qs(f, { page: null })}`}
-            className="ml-auto rounded border border-amber-400/40 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-amber-300 hover:border-amber-400"
+            className="ml-auto rounded border border-amber-400/40 px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-amber-300 hover:border-amber-400"
             data-testid="export-csv"
           >
             Export these {total.toLocaleString("en-GB")} as CSV
@@ -159,7 +159,7 @@ export default async function EveryonePage({ searchParams }: { searchParams: Rec
         </div>
       </form>
 
-      <p className="font-mono text-[0.62rem] leading-relaxed text-white/40">
+      <p className="font-mono text-[0.6875rem] leading-relaxed text-white/40">
         {since ? `“Last seen” has been kept since ${day(since)}. ` : "“Last seen” starts with each person’s next visit. "}
         Before that, “last active” falls back on the day of their last entry, reply or reading. Accounts made before 15 Nov 2026 count as confirmed, as they always have. Opening this list, each search and
         each export are written down under “What was done”.
@@ -197,7 +197,7 @@ export default async function EveryonePage({ searchParams }: { searchParams: Rec
                     <div className="flex flex-wrap gap-1">
                       {kinds.length ? (
                         kinds.map((k) => (
-                          <span key={k} className={`rounded border px-1.5 py-0.5 text-[0.6rem] ${k === "Admin" ? "border-amber-400/40 text-amber-300" : "border-white/15 text-white/70"}`}>
+                          <span key={k} className={`rounded border px-1.5 py-0.5 text-[0.6875rem] ${k === "Admin" ? "border-amber-400/40 text-amber-300" : "border-white/15 text-white/70"}`}>
                             {k}
                           </span>
                         ))
@@ -212,7 +212,7 @@ export default async function EveryonePage({ searchParams }: { searchParams: Rec
                     {ago(r.lastActive)}
                   </td>
                   <td className="px-3 py-2.5">
-                    <span className={`rounded border px-1.5 py-0.5 text-[0.6rem] ${s.cls}`}>{s.word}</span>
+                    <span className={`rounded border px-1.5 py-0.5 text-[0.6875rem] ${s.cls}`}>{s.word}</span>
                   </td>
                 </tr>
               );

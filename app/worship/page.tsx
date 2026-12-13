@@ -346,7 +346,7 @@ export default async function WorshipPage({
         <section className="band-1 relative -mx-6 animate-fade-up overflow-hidden px-6 pb-14 pt-8 md:mx-0 md:rounded-3xl">
           <Arches className="on-band" />
           <div className="relative">
-            <p className="font-serif text-lg italic opacity-75 on-band">
+            <p className="font-serif text-lg italic on-band">
               {grieving
                 ? keeper
                   ? "Worship, in grief"
@@ -364,7 +364,7 @@ export default async function WorshipPage({
                   ? "A daily altar in your home."
                   : "A daily altar in your own home."}
             </h1>
-            <p className="mt-3 max-w-prose prose-serif-sm opacity-80 on-band">
+            <p className="mt-3 max-w-prose prose-serif-sm on-band">
               {grieving
                 ? keeper
                   ? "Nothing here will mend it and nothing here will explain it. But the door to God has not shut, and you do not have to arrive composed. A passage, a prayer you can borrow when you have none of your own, and one thing for today that you cannot fail at."

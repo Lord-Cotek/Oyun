@@ -83,7 +83,7 @@ export function ReactionRow({
               aria-pressed={on}
               aria-label={plain ? (PLAIN_LABEL[r.kind] ?? r.label) : r.label}
               className={`inline-flex items-center gap-1 rounded-full border font-mono transition-colors ${
-                compact ? "px-2 py-0.5 text-[0.66rem]" : "px-2.5 py-1 text-xs"
+                compact ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-xs"
               } ${
                 on
                   ? "border-accent/50 bg-accent/10 text-ink"
@@ -92,7 +92,7 @@ export function ReactionRow({
             >
               <span aria-hidden>{r.glyph}</span>
               {count > 0 && (
-                <span className={compact ? "text-[0.6rem]" : "text-[0.68rem]"}>
+                <span className={compact ? "text-[0.6875rem]" : "text-xs"}>
                   {count}
                 </span>
               )}
@@ -104,7 +104,7 @@ export function ReactionRow({
             type="button"
             onClick={() => setOpen(true)}
             aria-label="Say something back to this reply"
-            className="inline-flex items-center rounded-full border border-border px-2 py-0.5 font-mono text-[0.66rem] text-muted transition-colors hover:border-accent/40 hover:text-ink"
+            className="inline-flex min-h-6 min-w-8 items-center justify-center rounded-full border border-border px-2 py-0.5 font-mono text-xs text-muted transition-colors hover:border-accent/40 hover:text-ink"
           >
             {/* aria-label on the button already names it; an sr-only word
                 inside would be dead text a screen reader never reaches. */}
@@ -113,7 +113,7 @@ export function ReactionRow({
         )}
       </div>
       {slipped && (
-        <p role="status" className="mt-1 font-mono text-[0.66rem] text-muted">
+        <p role="status" className="mt-1 font-mono text-xs text-muted">
           {slipped}
         </p>
       )}

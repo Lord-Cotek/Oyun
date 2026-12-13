@@ -102,7 +102,7 @@ export default async function WhenToCallPage() {
             <dl className="space-y-3">
               {people.map((p) => (
                 <div key={p.label}>
-                  <dt className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">{p.label}</dt>
+                  <dt className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{p.label}</dt>
                   <dd className="mt-0.5 whitespace-pre-line break-words font-serif text-lg text-ink">
                     {phoneParts(p.value).map((part, i) =>
                       part.tel ? (

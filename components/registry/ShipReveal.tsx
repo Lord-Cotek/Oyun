@@ -90,7 +90,7 @@ export function ShipReveal({
     <>
       {found ? (
         <div className="rounded-xl border border-border bg-bg p-3">
-          <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             Send it to
           </p>
           {found.name && (
@@ -115,7 +115,7 @@ export function ShipReveal({
             className={
               tone === "band"
                 ? "inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-accent/50 px-4 font-mono text-sm text-accent transition-colors hover:bg-accent/[0.06] disabled:opacity-60 sm:w-auto"
-                : "inline-flex min-h-11 items-center rounded-lg px-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent disabled:opacity-60"
+                : "inline-flex min-h-11 items-center rounded-lg px-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent disabled:opacity-60"
             }
           >
             {asking ? "One moment…" : "Where to send it"}
@@ -145,7 +145,7 @@ export function ShipReveal({
 
   return (
     <section className="mt-6 rounded-2xl border border-border bg-bg p-4">
-      <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+      <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         Having something delivered
       </p>
       <p className="mb-3 mt-1.5 prose-serif-sm text-muted">

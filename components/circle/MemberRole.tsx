@@ -19,7 +19,7 @@ export function MemberRole({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
-    <span className="flex flex-col">
+    <span className="flex min-w-0 max-w-full flex-col">
       <select
         id={`role-${membershipId}`}
         aria-label={`What ${name} is in the circle`}
@@ -41,7 +41,7 @@ export function MemberRole({
             }
           });
         }}
-        className="w-fit rounded-md border border-border bg-bg px-2 py-0.5 font-mono text-[0.68rem] text-muted focus:border-accent focus:outline-none"
+        className="w-fit max-w-full min-h-9 rounded-md border border-border bg-bg px-2 py-1 font-mono text-xs text-muted focus:border-accent focus:outline-none"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -49,7 +49,7 @@ export function MemberRole({
           </option>
         ))}
       </select>
-      {error && <span className="mt-1 font-mono text-[0.62rem] text-negative">{error}</span>}
+      {error && <span className="mt-1 font-mono text-[0.6875rem] text-negative">{error}</span>}
     </span>
   );
 }

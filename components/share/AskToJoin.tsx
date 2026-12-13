@@ -82,7 +82,7 @@ export function AskToJoin({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-border px-4 font-mono text-[0.68rem] uppercase tracking-widest text-accent hover:border-accent"
+          className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-border px-4 font-mono text-xs uppercase tracking-widest text-accent hover:border-accent"
         >
           {JOIN_WORDS.send} →
         </button>
@@ -106,17 +106,17 @@ export function AskToJoin({
                 {me.name || me.email}
               </p>
               {me.name && (
-                <p className="mt-0.5 font-mono text-[0.62rem] text-muted">
+                <p className="mt-0.5 font-mono text-[0.6875rem] text-muted">
                   {me.email}
                 </p>
               )}
-              <p className="mt-2 font-mono text-[0.58rem] leading-relaxed text-muted">
+              <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
                 {KNOWN_ASKER_WORDS.note(me.name)}
               </p>
             </div>
           ) : (
             <label className="block">
-              <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+              <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 {JOIN_WORDS.nameLabel}
               </span>
               <input
@@ -130,7 +130,7 @@ export function AskToJoin({
           )}
 
           <fieldset>
-            <legend className="mb-1.5 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+            <legend className="mb-1.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               {JOIN_WORDS.relationLabel}
             </legend>
             <div className="flex flex-wrap gap-1.5">
@@ -140,7 +140,7 @@ export function AskToJoin({
                   type="button"
                   onClick={() => setRelation(r)}
                   aria-pressed={relation === r}
-                  className={`rounded-full px-3 py-1.5 font-mono text-[0.68rem] transition-colors ${
+                  className={`rounded-full px-3 py-1.5 font-mono text-xs transition-colors ${
                     relation === r
                       ? "bg-accent text-on-accent"
                       : "border border-border text-muted hover:text-ink"
@@ -154,7 +154,7 @@ export function AskToJoin({
 
           {!me && (
             <label className="block">
-              <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+              <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 {JOIN_WORDS.emailLabel}
               </span>
               <input
@@ -165,14 +165,14 @@ export function AskToJoin({
                 autoComplete="email"
                 className="w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 prose-serif-sm text-ink focus:border-accent focus:outline-none"
               />
-              <span className="mt-1 block font-mono text-[0.58rem] leading-relaxed text-muted">
+              <span className="mt-1 block font-mono text-xs leading-relaxed text-muted">
                 {JOIN_WORDS.emailHint}
               </span>
             </label>
           )}
 
           <label className="block">
-            <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+            <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               {JOIN_WORDS.noteLabel}
             </span>
             <textarea
@@ -188,13 +188,13 @@ export function AskToJoin({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-lg px-3 py-2 font-mono text-[0.68rem] text-muted hover:text-ink"
+              className="rounded-lg px-3 py-2 font-mono text-xs text-muted hover:text-ink"
             >
               Not now
             </button>
           </div>
           {error && (
-            <p className="font-mono text-[0.62rem] leading-relaxed text-negative">
+            <p className="font-mono text-xs leading-relaxed text-negative">
               {error}
             </p>
           )}

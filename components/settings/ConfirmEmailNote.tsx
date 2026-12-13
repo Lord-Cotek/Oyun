@@ -25,7 +25,7 @@ export function ConfirmEmailNote({
   if (confirmed && !pending) return null;
 
   return (
-    <div className="mt-4 rounded-lg border border-accent/40 bg-accent/[0.05] px-4 py-3">
+    <div className="mt-4 rounded-lg bg-accent/[0.08] px-4 py-3">
       <p className="prose-serif-xs text-ink">
         {pending
           ? `Waiting for ${pending} to be confirmed. Until you open the link we sent there, you still sign in with ${email}.`
@@ -40,12 +40,12 @@ export function ConfirmEmailNote({
             setSaid({ ok: r.ok, text: r.ok ? r.message ?? "Sent." : r.error ?? "That did not send." });
           })
         }
-        className="mt-2 font-mono text-[0.7rem] text-accent underline underline-offset-4 disabled:opacity-60"
+        className="tap mt-2 font-mono text-xs text-accent underline underline-offset-4 disabled:opacity-60"
       >
         {busy ? "Sending…" : "Send the link again"}
       </button>
       {said && (
-        <p role="status" className={`mt-1 font-mono text-[0.66rem] ${said.ok ? "text-positive" : "text-negative"}`}>
+        <p role="status" className={`mt-1 font-mono text-xs ${said.ok ? "text-positive" : "text-negative"}`}>
           {said.text}
         </p>
       )}

@@ -74,7 +74,7 @@ export function TabBar({
                     <Icon name={t.icon} size={22} />
                   </TabIcon>
                   <span
-                    className={`font-mono text-[0.6rem] tracking-wide transition-colors ${
+                    className={`font-mono text-[0.6875rem] tracking-wide transition-colors ${
                       active ? "text-accent" : "text-muted group-hover:text-ink"
                     }`}
                   >
@@ -104,7 +104,7 @@ export function TabBar({
                   <MoreGlyph />
                 </TabIcon>
                 <span
-                  className={`font-mono text-[0.6rem] tracking-wide transition-colors ${
+                  className={`font-mono text-[0.6875rem] tracking-wide transition-colors ${
                     moreActive || sheet
                       ? "text-accent"
                       : "text-muted group-hover:text-ink"

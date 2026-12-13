@@ -135,7 +135,7 @@ export function GuestItem({
             aria-hidden
             className="reg-card__tile flex items-center justify-center rounded-lg border border-border bg-surface"
           >
-            <span className="font-serif text-2xl text-muted/70">
+            <span className="font-serif text-2xl text-muted">
               {initialOf(item.title)}
             </span>
           </span>
@@ -144,17 +144,17 @@ export function GuestItem({
           <div className="flex flex-wrap items-center gap-2">
             <p className="break-words prose-serif-sm font-medium text-ink">{item.title}</p>
             {item.mostNeeded && (
-              <span className="rounded-full border border-accent/40 bg-accent/[0.08] px-2 py-0.5 font-mono text-[0.56rem] uppercase tracking-widest text-accent">
+              <span className="rounded-full border border-accent/40 bg-accent/[0.08] px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                 Most needed
               </span>
             )}
             {item.kind === "HELP" && (
-              <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[0.56rem] uppercase tracking-widest text-muted">
+              <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 Not a thing — a hand
               </span>
             )}
             {item.kind === "CASH" && (
-              <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[0.56rem] uppercase tracking-widest text-muted">
+              <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 Money towards it
               </span>
             )}
@@ -164,7 +164,7 @@ export function GuestItem({
             <p className="mt-1 prose-serif-xs text-muted">{item.note}</p>
           )}
 
-          <p className="reg-facts mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+          <p className="reg-facts mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             <Facts>
               {[
                 item.price,
@@ -268,7 +268,7 @@ export function GuestItem({
                 type="button"
                 press="none"
                 onClick={() => setOpen(true)}
-                className="inline-flex min-h-11 items-center rounded-lg px-1 font-mono text-[0.62rem] uppercase tracking-widest text-accent underline underline-offset-4"
+                className="inline-flex min-h-11 items-center rounded-lg px-1 font-mono text-[0.6875rem] uppercase tracking-widest text-accent underline underline-offset-4"
               >
                 Change my day
               </Pressable>
@@ -287,7 +287,7 @@ export function GuestItem({
                 <Pressable
                   press="none"
                   type="submit"
-                  className="inline-flex min-h-11 items-center rounded-lg px-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
+                  className="inline-flex min-h-11 items-center rounded-lg px-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
                 >
                   Actually, I can&rsquo;t
                 </Pressable>
@@ -309,7 +309,7 @@ export function GuestItem({
           */}
           {pay && (
             <div className="mt-3 rounded-xl border border-border bg-bg p-3">
-              <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted">
+              <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 {pay.label}
               </p>
               <p className="mt-1.5 whitespace-pre-wrap break-words font-mono text-xs text-ink">
@@ -360,7 +360,7 @@ export function GuestItem({
                   already, so changing day is the same form. */}
               {item.rota && (
                 <fieldset>
-                  <legend className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                  <legend className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                     Which day can you do?
                   </legend>
                   <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
@@ -369,9 +369,9 @@ export function GuestItem({
                       return (
                         <label
                           key={d.iso}
-                          className={`flex min-h-11 items-center gap-2 rounded-lg border px-2.5 py-2 font-mono text-[0.7rem] ${
+                          className={`flex min-h-11 items-center gap-2 rounded-lg border px-2.5 py-2 font-mono text-xs ${
                             off
-                              ? "border-border/60 text-muted/70 line-through"
+                              ? "border-border/60 text-muted line-through"
                               : "cursor-pointer border-border text-ink has-[:checked]:border-accent has-[:checked]:bg-accent/10"
                           }`}
                         >
@@ -396,7 +396,7 @@ export function GuestItem({
                 <div>
                   <label
                     htmlFor={`qty-${item.id}`}
-                    className="mb-1 block font-mono text-[0.62rem] uppercase tracking-widest text-muted"
+                    className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted"
                   >
                     How many are you getting?
                   </label>
@@ -439,7 +439,7 @@ export function GuestItem({
                   press="none"
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded-lg px-2 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted hover:text-ink"
+                  className="rounded-lg px-2 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted hover:text-ink"
                 >
                   Not now
                 </Pressable>

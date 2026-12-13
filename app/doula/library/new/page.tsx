@@ -14,7 +14,7 @@ export default async function NewLesson() {
   if (!(await doulaOf(session.user.id))) redirect("/doula/join");
   return (
     <main className="mx-auto max-w-3xl px-4 pb-16 pt-6 sm:px-6">
-      <Link href="/doula/library" className="font-mono text-xs text-muted hover:text-ink">
+      <Link href="/doula/library" className="tap font-mono text-xs text-muted hover:text-ink">
         ← Your library
       </Link>
       <h1 className="mt-3 font-serif text-3xl text-ink">New lesson</h1>

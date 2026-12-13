@@ -89,7 +89,7 @@ export function InstallButton({ className = "" }: { className?: string }) {
       {showIOS && isIOS && (
         <div className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-border bg-surface p-4 shadow-xl">
           <p className="eyebrow mb-2">Add to Home Screen</p>
-          <ol className="list-decimal space-y-1 pl-4 font-mono text-[0.7rem] leading-relaxed text-muted">
+          <ol className="list-decimal space-y-1 pl-4 font-mono text-xs leading-relaxed text-muted">
             <li>Tap the Share button in Safari.</li>
             <li>Choose &ldquo;Add to Home Screen&rdquo;.</li>
             <li>Tap Add — Oyun lives on your home screen.</li>
@@ -97,7 +97,7 @@ export function InstallButton({ className = "" }: { className?: string }) {
           <button
             type="button"
             onClick={() => setShowIOS(false)}
-            className="mt-2 font-mono text-[0.68rem] text-accent underline underline-offset-2"
+            className="tap mt-2 font-mono text-xs text-accent underline underline-offset-2"
           >
             Got it
           </button>

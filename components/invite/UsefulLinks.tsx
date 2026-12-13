@@ -71,7 +71,7 @@ export function UsefulLinks({
 
   return (
     <div className="mt-4 border-t border-border/70 pt-4">
-      <p className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+      <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         Useful links for guests
       </p>
       <p className="mt-1 prose-serif-xs leading-relaxed text-muted">
@@ -94,7 +94,7 @@ export function UsefulLinks({
                   <span className="block break-words font-serif text-base leading-snug text-ink">
                     {linkLabel(l.kind, l.label)}
                   </span>
-                  <span className="block truncate font-mono text-[0.6rem] text-muted">
+                  <span className="block truncate font-mono text-[0.6875rem] text-muted">
                     {linkHost(l.url)}
                   </span>
                 </span>
@@ -126,7 +126,7 @@ export function UsefulLinks({
                       if (res.ok) router.refresh();
                       return res;
                     }}
-                    className="ml-1 font-mono text-[0.58rem] uppercase tracking-widest text-muted hover:text-negative"
+                    className="tap ml-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted hover:text-negative"
                   />
                 </span>
               </li>
@@ -188,7 +188,7 @@ export function UsefulLinks({
                   role="radio"
                   aria-checked={on}
                   onClick={() => setKind(k)}
-                  className={`rounded-full border px-3 py-1.5 font-mono text-[0.68rem] transition-colors ${
+                  className={`rounded-full border px-3 py-1.5 font-mono text-xs transition-colors ${
                     on
                       ? "border-accent bg-accent/10 text-accent"
                       : "border-border text-muted hover:text-ink"
@@ -252,7 +252,7 @@ export function UsefulLinks({
       {/* ── The word a guest sees the moment they say yes ────────────────── */}
       <div className="mt-4">
         <label className="block">
-          <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             Your thank-you, after somebody replies
           </span>
           <textarea
@@ -280,7 +280,7 @@ export function UsefulLinks({
                 else router.refresh();
               });
             }}
-            className="shrink-0 whitespace-nowrap font-mono text-[0.68rem] text-accent underline underline-offset-4 disabled:text-muted disabled:no-underline"
+            className="tap shrink-0 whitespace-nowrap font-mono text-xs text-accent underline underline-offset-4 disabled:text-muted disabled:no-underline"
           >
             {noteSaved === "saving" ? "Saving…" : noteSaved === "saved" ? "Saved" : "Save the thank-you"}
           </button>

@@ -45,7 +45,7 @@ export function ForgotPasswordForm() {
         </p>
         <Link
           href="/sign-in"
-          className="mt-6 inline-block font-mono text-xs text-accent underline underline-offset-4"
+          className="tap mt-6 font-mono text-xs text-accent underline underline-offset-4"
         >
           Back to sign in
         </Link>

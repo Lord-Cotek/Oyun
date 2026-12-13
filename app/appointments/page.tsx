@@ -141,7 +141,7 @@ export default async function AppointmentsPage() {
         </Card>
 
         <div className="mt-6 rounded-2xl border border-border bg-surface/60 p-6">
-          <p className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             About the reminders
           </p>
           <ul className="mt-2 space-y-1.5 prose-serif-xs text-muted">

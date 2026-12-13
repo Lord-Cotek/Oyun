@@ -40,7 +40,7 @@ export default async function DoulaInvitePage({ params }: { params: { token: str
             ? "You can see your doula, and change what she sees, under “Your doula” in Oyun."
             : "It may have been answered, cancelled or run out. Ask your doula to send a new one."}
         </p>
-        <Link href={inv?.acceptedAt ? "/my-doula" : "/"} className="mt-6 inline-block font-mono text-xs text-accent underline underline-offset-4">
+        <Link href={inv?.acceptedAt ? "/my-doula" : "/"} className="tap mt-6 font-mono text-xs text-accent underline underline-offset-4">
           {inv?.acceptedAt ? "Open Your doula" : "Go to Oyun"}
         </Link>
       </>

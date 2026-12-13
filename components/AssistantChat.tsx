@@ -186,7 +186,7 @@ export function AssistantChat() {
             <OyunMark size={26} title="Agbebi" />
             <div className="min-w-0">
               <p className="font-serif text-lg leading-tight text-ink">{greeting}</p>
-              <p className="truncate font-mono text-[0.7rem] text-muted">{subgreeting}</p>
+              <p className="truncate font-mono text-xs text-muted">{subgreeting}</p>
             </div>
           </header>
 
@@ -217,7 +217,7 @@ export function AssistantChat() {
               >
                 Sign in
               </Link>
-              <p className="mt-2 text-center font-mono text-[0.62rem] text-muted">
+              <p className="mt-2 text-center font-mono text-[0.6875rem] text-muted">
                 No account yet?{" "}
                 <Link href="/sign-up" className="text-accent hover:underline">
                   Start a journey
@@ -370,7 +370,7 @@ function TypingDots() {
       {[0, 1, 2].map((i) => (
         <span
           key={i}
-          className="h-1.5 w-1.5 animate-bounce rounded-full bg-accent2"
+          className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent2 motion-reduce:animate-none"
           style={{ animationDelay: `${i * 0.15}s` }}
         />
       ))}
@@ -394,7 +394,7 @@ function CrisisBanner({
       <p className="eyebrow mb-1 text-accent2">
         {isLoss ? "You are not alone" : "Please reach for care"}
       </p>
-      <p className="font-mono text-[0.72rem] leading-relaxed text-ink">
+      <p className="font-mono text-xs leading-relaxed text-ink">
         {isLoss ? (
           <>
             {general
@@ -412,7 +412,7 @@ function CrisisBanner({
       <button
         type="button"
         onClick={onDismiss}
-        className="mt-2 font-mono text-[0.68rem] text-muted underline underline-offset-2 hover:text-ink"
+        className="tap mt-2 font-mono text-xs text-muted underline underline-offset-2 hover:text-ink"
       >
         Dismiss
       </button>

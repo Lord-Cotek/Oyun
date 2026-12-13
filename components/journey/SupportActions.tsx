@@ -49,7 +49,7 @@ export function SupportActions({
           <p className="font-serif text-3xl leading-none text-accent">
             {prayedLast7}
           </p>
-          <p className="mt-1 whitespace-nowrap font-mono text-[0.62rem] uppercase tracking-wider text-muted">
+          <p className="mt-1 whitespace-nowrap font-mono text-[0.6875rem] uppercase tracking-wider text-muted">
             of the last 7
           </p>
         </div>

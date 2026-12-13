@@ -90,9 +90,9 @@ export function RaiseConcern() {
           maxLength={SAID_MAX}
           onChange={(e) => setLeft(SAID_MAX - e.target.value.length)}
           placeholder="In your own words. We only see what you write here."
-          className="w-full rounded-lg border border-line bg-transparent px-3 py-2 prose-serif-sm placeholder:text-muted/60 focus:border-accent/60 focus:outline-none"
+          className="w-full rounded-lg border border-line bg-transparent px-3 py-2 prose-serif-sm placeholder:text-muted focus:border-accent/60 focus:outline-none"
         />
-        <p className="mt-1 text-right font-mono text-[0.62rem] text-muted">
+        <p className="mt-1 text-right font-mono text-[0.6875rem] text-muted">
           {left.toLocaleString("en-GB")} left
         </p>
       </div>

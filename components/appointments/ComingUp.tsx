@@ -29,7 +29,7 @@ export function ComingUp({ appointments }: { appointments: Appt[] }) {
   if (appointments.length === 0) {
     return (
       <div className="rounded-xl border border-dashed border-border bg-bg/40 p-4">
-        <p className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+        <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           Coming up
         </p>
         <p className="mt-1.5 prose-serif-xs text-muted">
@@ -48,7 +48,7 @@ export function ComingUp({ appointments }: { appointments: Appt[] }) {
   return (
     <div className="rounded-xl border border-border bg-bg/60 p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+        <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           Coming up
         </p>
         {/* A section's own action, shaped like one. Baseline alignment went
@@ -57,7 +57,7 @@ export function ComingUp({ appointments }: { appointments: Appt[] }) {
         <Pressable
           href="/appointments"
           press="control"
-          className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-border px-3 font-mono text-[0.58rem] uppercase tracking-widest text-accent hover:border-accent"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-border px-3 font-mono text-[0.6875rem] uppercase tracking-widest text-accent hover:border-accent"
         >
           All →
         </Pressable>
@@ -77,7 +77,7 @@ export function ComingUp({ appointments }: { appointments: Appt[] }) {
                 {dayLabel(at)}
                 {time ? ` · ${time}` : ""}
               </p>
-              <p className="font-mono text-[0.66rem] text-muted">
+              <p className="font-mono text-xs text-muted">
                 {appointmentTitle(a.kind, a.title)}
                 {a.where ? ` · ${a.where}` : ""}
               </p>
@@ -85,7 +85,7 @@ export function ComingUp({ appointments }: { appointments: Appt[] }) {
           );
         })}
       </ul>
-      <p className="mt-2.5 font-mono text-[0.58rem] leading-relaxed text-muted">
+      <p className="mt-2.5 font-mono text-xs leading-relaxed text-muted">
         {kindVoice(appointments[0].kind).weekAhead
           ? "You'll be reminded a week before, the day before, and that morning."
           : "You'll be reminded the day before, and that morning."}

@@ -44,7 +44,7 @@ export function BeginAgain() {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="font-mono text-xs text-muted hover:text-ink"
+          className="tap font-mono text-xs text-muted hover:text-ink"
         >
           Not now
         </button>

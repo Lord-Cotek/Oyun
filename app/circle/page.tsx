@@ -116,6 +116,7 @@ export default async function CirclePage() {
           }
           aside={
             <StatCard
+              bare
               label="Walking with you"
               // Every real membership. It used to be the supporters plus one
               // invented row, which happened to total the same number while
@@ -229,7 +230,7 @@ export default async function CirclePage() {
                           <p className="truncate font-mono text-sm text-ink">
                             {inv.email}
                           </p>
-                          <p className="font-mono text-[0.68rem] text-muted">
+                          <p className="font-mono text-xs text-muted">
                             {ROLE_LABEL[inv.role]} · awaiting · sent{" "}
                             {inv.createdAt.toLocaleDateString(undefined, {
                               month: "short",
@@ -243,7 +244,7 @@ export default async function CirclePage() {
                         fields={{ inviteId: inv.id }}
                         word="Cancel"
                         describe={`the invitation to ${inv.email}`}
-                        className="shrink-0 font-mono text-[0.7rem] text-muted underline underline-offset-2 hover:text-negative"
+                        className="tap shrink-0 font-mono text-xs text-muted underline underline-offset-2 hover:text-negative"
                       />
                     </li>
                   ))}
@@ -290,10 +291,10 @@ function MemberRow({
           {roleControl ? (
             <div className="mt-1 flex flex-wrap items-center gap-2">
               {roleControl}
-              {sub && <span className="truncate font-mono text-[0.68rem] text-muted">{sub}</span>}
+              {sub && <span className="truncate font-mono text-xs text-muted">{sub}</span>}
             </div>
           ) : (
-            <p className="truncate font-mono text-[0.68rem] text-muted">
+            <p className="truncate font-mono text-xs text-muted">
               {ROLE_LABEL[role]}
               {sub ? ` · ${sub}` : ""}
             </p>
@@ -312,7 +313,7 @@ function MemberRow({
             body: "They lose everything they can see here — the updates, the photographs, the requests — straight away. You can invite them back, but what they wrote stays where it is.",
             confirmWord: "Remove them",
           }}
-          className="shrink-0 font-mono text-[0.7rem] text-muted underline underline-offset-2 hover:text-negative"
+          className="tap shrink-0 font-mono text-xs text-muted underline underline-offset-2 hover:text-negative"
         />
       )}
     </li>

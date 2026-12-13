@@ -61,7 +61,7 @@ export function YearBook({
       `}</style>
 
       <div className="book-chrome mb-6 flex flex-wrap items-center justify-between gap-3">
-        <a href={backHref} className="font-mono text-xs text-muted underline underline-offset-4 hover:text-accent">
+        <a href={backHref} className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-accent">
           ← {backLabel}
         </a>
         <PrintButton />
@@ -75,7 +75,7 @@ export function YearBook({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={cover} alt="" className="mt-8 max-h-[42vh] w-auto max-w-full rounded-2xl object-cover" />
         )}
-        <p className="mt-8 font-mono text-[0.7rem] text-muted">
+        <p className="mt-8 font-mono text-xs text-muted">
           {entries.length} {entries.length === 1 ? "entry" : "entries"}
           {firsts.length > 0 ? ` · ${firsts.length} first${firsts.length === 1 ? "" : "s"}` : ""}
           {photoCount > 0 ? ` · ${photoCount} photograph${photoCount === 1 ? "" : "s"}` : ""}
@@ -92,7 +92,7 @@ export function YearBook({
           <div className="space-y-8">
             {g.items.map((e, i) => (
               <article key={i} className="book-keep">
-                <p className="font-mono text-[0.68rem] text-muted">
+                <p className="font-mono text-xs text-muted">
                   {day(e.at)} · {e.author}
                 </p>
                 {e.body && <p className="mt-1.5 whitespace-pre-line prose-serif-sm text-ink">{e.body}</p>}
@@ -120,7 +120,7 @@ export function YearBook({
                   {f.who ? `${f.who} — ` : ""}
                   {f.title}
                 </p>
-                <p className="font-mono text-[0.68rem] text-muted">{day(f.at)}</p>
+                <p className="font-mono text-xs text-muted">{day(f.at)}</p>
                 {f.note && <p className="mt-1 prose-serif-sm text-muted">{f.note}</p>}
                 {f.photos.length > 0 && (
                   <div className="mt-2 grid grid-cols-2 gap-2">

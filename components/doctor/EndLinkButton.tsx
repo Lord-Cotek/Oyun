@@ -15,7 +15,7 @@ export function EndLinkButton({ linkId, name }: { linkId: string; name: string }
         await endLinkAsClinician(linkId);
         window.location.href = "/doctor";
       }}
-      className="font-mono text-[0.7rem] text-muted underline-offset-2 hover:text-negative hover:underline"
+      className="tap font-mono text-xs text-muted underline-offset-2 hover:text-negative hover:underline"
     />
   );
 }

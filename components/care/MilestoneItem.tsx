@@ -97,7 +97,7 @@ export function MilestoneItem({
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="font-mono text-xs text-muted hover:text-ink"
+              className="tap font-mono text-xs text-muted hover:text-ink"
             >
               Cancel
             </button>
@@ -115,7 +115,7 @@ export function MilestoneItem({
           <p className="font-mono text-sm text-ink">
             {milestoneTitle(m.kind, m.title)}
             {m.childName && (
-              <span className="ml-2 rounded-full bg-accent/15 px-2 py-0.5 font-mono text-[0.6rem] text-accent">
+              <span className="ml-2 rounded-full bg-accent/15 px-2 py-0.5 font-mono text-[0.6875rem] text-accent">
                 {m.childName}
               </span>
             )}
@@ -123,7 +123,7 @@ export function MilestoneItem({
           {m.note && (
             <p className="mt-0.5 prose-serif-xs text-muted">{m.note}</p>
           )}
-          <p className="mt-0.5 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+          <p className="mt-0.5 font-mono text-xs uppercase tracking-widest text-muted">
             {occurred.toLocaleDateString(undefined, {
               month: "short",
               day: "numeric",
@@ -143,7 +143,7 @@ export function MilestoneItem({
               seen. Afterwards the card says so, and links to the post. */}
           <div className="mt-2">
             {sharedId ? (
-              <p className="font-mono text-[0.66rem] text-muted">
+              <p className="font-mono text-xs text-muted">
                 Shared with the circle ·{" "}
                 <Link href={postPath(sharedId)} className="text-accent underline underline-offset-4">
                   See it in Life
@@ -156,13 +156,13 @@ export function MilestoneItem({
                   setShareError(null);
                   setSharing("asking");
                 }}
-                className="font-mono text-[0.66rem] text-accent underline underline-offset-4"
+                className="tap font-mono text-xs text-accent underline underline-offset-4"
               >
                 Tell the circle
               </button>
             )}
             {shareError && (
-              <p className="mt-1 font-mono text-[0.66rem] text-negative">{shareError}</p>
+              <p className="mt-1 font-mono text-xs text-negative">{shareError}</p>
             )}
           </div>
           <ConfirmDialog
@@ -193,7 +193,7 @@ export function MilestoneItem({
             type="button"
             onClick={() => setEditing(true)}
             aria-label="Edit"
-            className="font-mono text-[0.68rem] text-muted hover:text-accent"
+            className="tap font-mono text-xs text-muted hover:text-accent"
           >
             Edit
           </button>
@@ -202,7 +202,7 @@ export function MilestoneItem({
           <button
             type="button"
             onClick={() => setRemoving(true)}
-            className="font-mono text-[0.68rem] text-muted hover:text-negative"
+            className="tap font-mono text-xs text-muted hover:text-negative"
           >
             Delete
           </button>

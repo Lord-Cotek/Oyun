@@ -29,12 +29,12 @@ export function SendLesson({ lessonId, families }: { lessonId: string; families:
                   type="checkbox"
                   checked={picked.includes(f.linkId)}
                   onChange={(e) => setPicked((p) => (e.target.checked ? [...p, f.linkId] : p.filter((x) => x !== f.linkId)))}
-                  className="h-4 w-4 accent-[var(--accent)]"
+                  className="h-5 w-5 accent-[var(--accent)]"
                 />
                 <span className="prose-serif-sm text-ink">{f.name}</span>
               </label>
             )}
-            <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">{f.has ? (f.done ? "✓ Done" : "Sent") : ""}</span>
+            <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{f.has ? (f.done ? "✓ Done" : "Sent") : ""}</span>
           </li>
         ))}
       </ul>
@@ -64,7 +64,7 @@ export function SendLesson({ lessonId, families }: { lessonId: string; families:
             >
               {picked.length ? `Send to ${picked.length}` : "Choose families"}
             </button>
-            <button type="button" onClick={() => setPicked(waiting.map((f) => f.linkId))} className="font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4">
+            <button type="button" onClick={() => setPicked(waiting.map((f) => f.linkId))} className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4">
               All who don&rsquo;t have it
             </button>
           </div>
@@ -83,7 +83,7 @@ export function ArchiveLesson({ lessonId, archived }: { lessonId: string; archiv
       type="button"
       disabled={pending}
       onClick={() => start(async () => { await setLessonArchived(lessonId, !archived); router.refresh(); })}
-      className="py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-ink"
+      className="py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-ink"
     >
       {archived ? "Bring it back" : "Put away"}
     </button>

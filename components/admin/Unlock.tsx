@@ -18,7 +18,7 @@ export function Unlock({ email, minutes }: { email: string; minutes: number }) {
 
   return (
     <div className="mx-auto max-w-sm py-16">
-      <p className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+      <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/60">
         Confirm it is you
       </p>
       <p className="mt-3 prose-serif-sm text-white/70">
@@ -49,7 +49,7 @@ export function Unlock({ email, minutes }: { email: string; minutes: number }) {
         <button
           type="submit"
           disabled={busy}
-          className="w-full rounded border border-white/20 px-4 py-2.5 font-mono text-[0.62rem] uppercase tracking-widest text-white/80 hover:border-white/50 hover:text-white disabled:opacity-40"
+          className="w-full rounded border border-white/20 px-4 py-2.5 font-mono text-[0.6875rem] uppercase tracking-widest text-white/80 hover:border-white/50 hover:text-white disabled:opacity-40"
         >
           {busy ? "Checking…" : "Open the centre"}
         </button>

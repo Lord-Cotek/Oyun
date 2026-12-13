@@ -73,7 +73,7 @@ export function ProgressRing({
           <span
             className="mt-1.5 text-center font-mono uppercase text-muted"
             style={{
-              fontSize: Math.max(9, Math.round(size * 0.058 * 10) / 10),
+              fontSize: Math.max(11, Math.round(size * 0.058 * 10) / 10),
               letterSpacing: size < 140 ? "0.14em" : "0.2em",
               maxWidth: size - stroke * 2 - 12,
             }}

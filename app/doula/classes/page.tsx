@@ -37,7 +37,7 @@ export default async function DoulaClasses() {
         <Link href={`/doula/classes/${c.id}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-border bg-surface px-4 py-3 hover:border-accent">
           <span className="min-w-0">
             <span className={`block font-serif text-lg text-ink ${c.cancelledAt ? "line-through opacity-60" : ""}`}>{c.title}</span>
-            <span className="block font-mono text-[0.62rem] uppercase tracking-widest text-muted">{classWhen(c.startsAt, tz)}</span>
+            <span className="block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{classWhen(c.startsAt, tz)}</span>
           </span>
           <span className="font-mono text-xs text-muted">
             {c.cancelledAt ? "Cancelled" : `${going} going · ${c.seats.length} invited${left != null ? ` · ${left} left` : ""}`}

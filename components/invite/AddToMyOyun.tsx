@@ -53,7 +53,7 @@ export function AddToMyOyun({ slug }: { slug: string }) {
         {state === "busy" ? "Adding…" : "Put it in my Oyun diary"}
       </button>
       {error && (
-        <p className="mt-1.5 font-mono text-[0.68rem] text-negative">{error}</p>
+        <p className="mt-1.5 font-mono text-xs text-negative">{error}</p>
       )}
     </div>
   );

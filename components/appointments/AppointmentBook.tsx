@@ -91,7 +91,7 @@ export function AppointmentBook({
       </div>
 
       <section>
-        <p className="mb-3 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+        <p className="mb-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           Coming up
         </p>
         {upcoming.length === 0 ? (
@@ -122,7 +122,7 @@ export function AppointmentBook({
 
       {past.length > 0 && (
         <section>
-          <p className="mb-3 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <p className="mb-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             Been and gone
           </p>
           <ul className="space-y-3">
@@ -236,7 +236,7 @@ function Row({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <span
-            className={`inline-block rounded-md border px-2 py-0.5 font-mono text-[0.58rem] uppercase tracking-widest ${TONE[voice.tone]}`}
+            className={`inline-block rounded-md border px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest ${TONE[voice.tone]}`}
           >
             {voice.label}
           </span>
@@ -277,12 +277,12 @@ function Row({
         </div>
 
         {a.attendedAt && (
-          <span className="font-mono text-[0.58rem] uppercase tracking-widest text-positive">
+          <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-positive">
             Attended
           </span>
         )}
         {a.cancelledAt && (
-          <span className="font-mono text-[0.58rem] uppercase tracking-widest text-muted">
+          <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             Cancelled
           </span>
         )}
@@ -296,8 +296,8 @@ function Row({
 
       {/* The things you mean to ask and forget the moment you sit down. */}
       {a.questions && (
-        <div className="mt-3 rounded-lg border-l-2 border-accent/40 bg-surface px-3 py-2.5">
-          <p className="font-mono text-[0.58rem] uppercase tracking-widest text-accent">
+        <div className="mt-3 rounded-lg border border-accent/30 bg-accent/5 px-3 py-2.5">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
             To ask
           </p>
           <p className="mt-1 whitespace-pre-wrap font-mono text-xs leading-relaxed text-ink">
@@ -335,14 +335,14 @@ function Row({
                 setOutcome("");
                 run(() => markAttended(a.id, o));
               }}
-              className="rounded-lg bg-accent px-3 py-1.5 font-mono text-[0.66rem] font-medium text-on-accent hover:bg-accent-deep"
+              className="rounded-lg bg-accent px-3 py-1.5 font-mono text-xs font-medium text-on-accent hover:bg-accent-deep"
             >
               We went
             </button>
             <button
               type="button"
               onClick={() => setClosing(false)}
-              className="rounded-lg px-3 py-1.5 font-mono text-[0.66rem] text-muted hover:text-ink"
+              className="rounded-lg px-3 py-1.5 font-mono text-xs text-muted hover:text-ink"
             >
               Back
             </button>
@@ -371,14 +371,14 @@ function Row({
                 <button
                   type="button"
                   onClick={() => setClosing(true)}
-                  className="rounded-lg border border-positive/40 px-3 py-1.5 font-mono text-[0.68rem] text-positive transition-colors hover:bg-positive/[0.08]"
+                  className="rounded-lg border border-positive/40 px-3 py-1.5 font-mono text-xs text-positive transition-colors hover:bg-positive/[0.08]"
                 >
                   We went
                 </button>
                 <button
                   type="button"
                   onClick={() => run(() => askCircleToPray(a.id))}
-                  className="rounded-lg border border-border px-3 py-1.5 font-mono text-[0.68rem] text-ink transition-colors hover:border-accent hover:text-accent"
+                  className="rounded-lg border border-border px-3 py-1.5 font-mono text-xs text-ink transition-colors hover:border-accent hover:text-accent"
                 >
                   {general ? "Ask the circle for support" : "Ask the circle to pray"}
                 </button>
@@ -388,7 +388,7 @@ function Row({
               <button
                 type="button"
                 onClick={() => run(() => reopenAppointment(a.id))}
-                className="rounded-lg border border-border px-3 py-1.5 font-mono text-[0.68rem] text-ink transition-colors hover:border-accent hover:text-accent"
+                className="rounded-lg border border-border px-3 py-1.5 font-mono text-xs text-ink transition-colors hover:border-accent hover:text-accent"
               >
                 Put it back
               </button>
@@ -399,7 +399,7 @@ function Row({
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="font-mono text-[0.64rem] text-muted underline underline-offset-4 hover:text-ink"
+              className="tap font-mono text-[0.6875rem] text-muted underline underline-offset-4 hover:text-ink"
             >
               Edit
             </button>
@@ -407,7 +407,7 @@ function Row({
               <button
                 type="button"
                 onClick={() => run(() => cancelAppointment(a.id))}
-                className="font-mono text-[0.64rem] text-muted underline underline-offset-4 hover:text-ink"
+                className="tap font-mono text-[0.6875rem] text-muted underline underline-offset-4 hover:text-ink"
               >
                 It was cancelled
               </button>
@@ -420,7 +420,7 @@ function Row({
               onConfirm={async () => {
                 await run(() => deleteAppointment(a.id));
               }}
-              className="font-mono text-[0.64rem] text-muted underline underline-offset-4 hover:text-negative"
+              className="tap font-mono text-[0.6875rem] text-muted underline underline-offset-4 hover:text-negative"
             />
           </div>
         </div>

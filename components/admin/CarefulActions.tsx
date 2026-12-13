@@ -14,9 +14,9 @@ type Res = { ok: true; said: string } | { ok: false; error: string };
 const field =
   "w-full rounded border border-white/15 bg-[#141416] px-3 py-2 font-mono text-xs text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none";
 const btn =
-  "rounded border border-white/20 px-3 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white disabled:opacity-40";
+  "rounded border border-white/20 px-3 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white disabled:opacity-40";
 const danger =
-  "rounded border border-red-400/40 px-3 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-red-300 transition-colors hover:border-red-400 disabled:opacity-40";
+  "rounded border border-red-400/40 px-3 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-red-300 transition-colors hover:border-red-400 disabled:opacity-40";
 
 /**
  * The three things an operator will be asked for that the person cannot undo.
@@ -78,10 +78,10 @@ export function CarefulActions({
 
   return (
     <section className="rounded border border-red-400/20 bg-[#141416] p-4">
-      <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-red-300/70">
+      <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-red-300/70">
         Careful
       </h2>
-      <p className="mt-2 font-mono text-[0.58rem] leading-relaxed text-white/35">
+      <p className="mt-2 font-mono text-[0.6875rem] leading-relaxed text-white/35">
         These three cannot be undone by the person they happen to. Each asks
         you to type their address — reading it is the point.
       </p>
@@ -94,7 +94,7 @@ export function CarefulActions({
               Suspended {suspendedAt}
             </p>
             {suspendedReason && (
-              <p className="mt-1 font-mono text-[0.62rem] text-white/50">
+              <p className="mt-1 font-mono text-[0.6875rem] text-white/50">
                 {suspendedReason}
               </p>
             )}
@@ -110,7 +110,7 @@ export function CarefulActions({
         ) : (
           <div className="flex flex-wrap items-end gap-2">
             <label className="flex-1">
-              <span className="mb-1 block font-mono text-[0.58rem] uppercase tracking-widest text-white/35">
+              <span className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-white/35">
                 Why you are suspending them
               </span>
               <input
@@ -136,7 +136,7 @@ export function CarefulActions({
       <div className="mt-4 border-t border-white/10 pt-4">
         {open === "email" ? (
           <div className="space-y-2">
-            <p className="font-mono text-[0.62rem] leading-relaxed text-white/50">
+            <p className="font-mono text-[0.6875rem] leading-relaxed text-white/50">
               Whoever holds an address can reset the password on it. Both
               addresses will be told afterwards.
             </p>
@@ -184,7 +184,7 @@ export function CarefulActions({
       <div className="mt-4 border-t border-white/10 pt-4">
         {open === "delete" ? (
           <div className="space-y-2">
-            <p className="font-mono text-[0.62rem] leading-relaxed text-red-300/80">
+            <p className="font-mono text-[0.6875rem] leading-relaxed text-red-300/80">
               This deletes the account and everything that belongs to it,
               including any journey they own — entries, letters, milestones,
               prayers, the registry. Nothing here can put it back.

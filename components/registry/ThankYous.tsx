@@ -67,7 +67,7 @@ export function ThankYous({ rows }: { rows: ThankYou[] }) {
                   &ldquo;{r.note}&rdquo;
                 </span>
               )}
-              <span className="mt-0.5 block font-mono text-[0.58rem] uppercase tracking-widest text-muted">
+              <span className="mt-0.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 {r.when}
               </span>
             </label>

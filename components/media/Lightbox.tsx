@@ -413,7 +413,7 @@ export function Lightbox({
       {/* The bar. min-h, never h: it also carries the safe-area inset, and a
           fixed height would swallow the buttons under the status bar. */}
       <div className="flex min-h-14 flex-none items-center justify-between gap-4 px-3 safe-top sm:px-6">
-        <p className="font-mono text-[0.68rem] uppercase tracking-widest text-white/55">
+        <p className="font-mono text-xs uppercase tracking-widest text-white/55">
           {items.length > 1 ? `${index + 1} of ${items.length}` : ""}
         </p>
         <div className="flex items-center gap-2">
@@ -422,7 +422,7 @@ export function Lightbox({
               type="button"
               onClick={reset}
               aria-label="Fit to screen"
-              className={`${chip} font-mono text-[0.6rem]`}
+              className={`${chip} font-mono text-[0.6875rem]`}
             >
               1:1
             </button>
@@ -516,7 +516,7 @@ export function Lightbox({
           aria-hidden
           data-mark
           style={{ right: markAt.right, bottom: markAt.bottom }}
-          className="pointer-events-none absolute select-none whitespace-nowrap rounded-full bg-black/55 px-2.5 py-1 font-mono text-[0.6rem] font-semibold tracking-wide text-white/90"
+          className="pointer-events-none absolute select-none whitespace-nowrap rounded-full bg-black/55 px-2.5 py-1 font-mono text-[0.6875rem] font-semibold tracking-wide text-white/90"
         >
           {mark}
         </span>
@@ -524,7 +524,7 @@ export function Lightbox({
 
       {/* How it works, once, quietly — and out of the way when zoomed in. */}
       {item.type === "image" && !zoomed && (
-        <p className="pointer-events-none absolute inset-x-0 bottom-0 pb-3 text-center font-mono text-[0.6rem] text-white/35 safe-bottom">
+        <p className="pointer-events-none absolute inset-x-0 bottom-0 pb-3 text-center font-mono text-[0.6875rem] text-white/35 safe-bottom">
           {inShell && !canShare
             ? "Pinch to zoom · tap ↗ to open the photo and save it there"
             : `Pinch or double-tap to zoom${

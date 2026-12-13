@@ -116,7 +116,7 @@ export default async function OnePost({
       <main className="mx-auto max-w-shell px-6 pb-10">
         <Link
           href="/life"
-          className="mt-6 inline-flex min-h-11 items-center font-mono text-[0.68rem] uppercase tracking-widest text-muted hover:text-accent"
+          className="mt-6 inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-muted hover:text-accent"
         >
           ← All of Life
         </Link>

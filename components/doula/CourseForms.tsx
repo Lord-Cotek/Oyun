@@ -17,7 +17,7 @@ import {
 const input = "prose-serif-sm w-full rounded-lg border border-border bg-bg px-4 py-3 text-ink focus:border-accent focus:outline-none";
 const label = "eyebrow mb-2 block text-muted";
 const btn = "inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-mono text-xs font-medium text-on-accent disabled:opacity-50";
-const quiet = "py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-ink";
+const quiet = "py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-ink";
 
 /** A new course: blank, or from one of Oyun's starter outlines (headings only). */
 export function NewCourse() {
@@ -173,10 +173,10 @@ export function ItemTiming({ itemId, release, releaseAt }: { itemId: string; rel
             onBlur={() => dirty && save(r, at)}
             className="w-16 rounded-lg border border-border bg-bg px-2 py-2 font-mono text-xs text-ink"
           />
-          <span className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">{r === "WEEK" ? "week" : "weeks after"}</span>
+          <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{r === "WEEK" ? "week" : "weeks after"}</span>
         </>
       )}
-      {pending && <span className="font-mono text-[0.62rem] text-muted">Saving…</span>}
+      {pending && <span className="font-mono text-[0.6875rem] text-muted">Saving…</span>}
     </div>
   );
 }
@@ -248,14 +248,14 @@ export function EnrolFamilies({ courseId, families }: { courseId: string; famili
                   type="checkbox"
                   checked={picked.includes(f.linkId)}
                   onChange={(e) => setPicked((p) => (e.target.checked ? [...p, f.linkId] : p.filter((x) => x !== f.linkId)))}
-                  className="h-4 w-4 accent-[var(--accent)]"
+                  className="h-5 w-5 accent-[var(--accent)]"
                 />
                 <span className="prose-serif-sm text-ink">{f.name}</span>
               </label>
             )}
             {f.on && (
               <span className="flex items-center gap-3">
-                <span className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">{f.got} so far</span>
+                <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{f.got} so far</span>
                 <button
                   type="button"
                   className={quiet}

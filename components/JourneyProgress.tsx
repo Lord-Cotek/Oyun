@@ -29,7 +29,7 @@ export function JourneyProgress({
         {href ? (
           <Link
             href={href}
-            className="eyebrow text-accent underline-offset-4 hover:underline"
+            className="tap eyebrow text-accent underline-offset-4 hover:underline"
           >
             The whole journey →
           </Link>
@@ -60,7 +60,7 @@ export function JourneyProgress({
           style={{ left: `${birthPct}%` }}
         />
       </div>
-      <div className="relative mt-1.5 flex justify-between font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+      <div className="relative mt-1.5 flex justify-between font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         <span>Conception</span>
         {/* Placed by position, not by spacing: between two labels of
             different widths, "space-between" sat it off-centre. */}

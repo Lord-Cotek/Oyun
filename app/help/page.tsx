@@ -43,7 +43,7 @@ function Room({
     <div className="grid gap-1 border-t border-border py-3.5 sm:grid-cols-[9rem_1fr] sm:gap-5">
       <Link
         href={href}
-        className="font-mono text-sm text-accent underline underline-offset-4 hover:text-accent-deep"
+        className="tap font-mono text-sm text-accent underline underline-offset-4 hover:text-accent-deep"
       >
         {name}
       </Link>
@@ -200,8 +200,8 @@ export default async function HelpPage() {
           </p>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-accent/30 bg-accent/[0.06] p-5">
-              <p className="font-mono text-[0.6rem] uppercase tracking-widest text-accent">
+            <div className="rounded-xl bg-accent/[0.08] p-5">
+              <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                 The household
               </p>
               <p className="mt-1.5 font-serif text-lg text-ink">
@@ -218,8 +218,8 @@ export default async function HelpPage() {
               </ul>
             </div>
 
-            <div className="rounded-xl border border-border bg-bg/50 p-5">
-              <p className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+            <div className="rounded-xl bg-bg/60 p-5">
+              <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 The circle
               </p>
               <p className="mt-1.5 font-serif text-lg text-ink">

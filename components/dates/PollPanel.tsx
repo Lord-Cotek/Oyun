@@ -71,12 +71,12 @@ export function PollPanel({
   if (settled) {
     return (
       <div className="mt-3 rounded-xl border border-border bg-bg/40 p-4">
-        <p className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+        <p className="font-mono text-xs uppercase tracking-widest text-muted">
           The day was chosen from {options.length} offered
         </p>
         <ul className="mt-2 space-y-1">
           {ranked.map((o) => (
-            <li key={o.id} className="font-mono text-[0.7rem] text-muted">
+            <li key={o.id} className="font-mono text-xs text-muted">
               {longDay(o.at)} — {optionSentence(o.votes, replied)}
             </li>
           ))}
@@ -113,13 +113,13 @@ export function PollPanel({
                       {longDay(o.at)}
                     </span>
                     <span
-                      className={`font-mono text-[0.68rem] ${leading ? "text-accent" : "text-muted"}`}
+                      className={`font-mono text-xs ${leading ? "text-accent" : "text-muted"}`}
                     >
                       {optionSentence(o.votes, replied)}
                     </span>
                   </div>
                   {hours && (
-                    <p className="font-mono text-[0.64rem] text-muted">{hours}</p>
+                    <p className="font-mono text-[0.6875rem] text-muted">{hours}</p>
                   )}
                   <button
                     type="button"
@@ -131,7 +131,7 @@ export function PollPanel({
                       setBusy(false);
                       if (!res.ok) setError(res.error);
                     }}
-                    className="mt-2 font-mono text-[0.68rem] text-accent underline underline-offset-4"
+                    className="tap mt-2 font-mono text-xs text-accent underline underline-offset-4"
                   >
                     Settle on this one
                   </button>
@@ -156,7 +156,7 @@ export function PollPanel({
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="mt-2 font-mono text-[0.68rem] text-muted underline underline-offset-4 hover:text-ink"
+            className="tap mt-2 font-mono text-xs text-muted underline underline-offset-4 hover:text-ink"
           >
             Change the days offered
           </button>
@@ -223,7 +223,7 @@ export function PollPanel({
             <button
               type="button"
               onClick={() => setRows((rs) => [...rs, { date: "", time: "" }])}
-              className="font-mono text-[0.68rem] text-accent underline underline-offset-4"
+              className="tap font-mono text-xs text-accent underline underline-offset-4"
             >
               + Another day
             </button>
@@ -243,7 +243,7 @@ export function PollPanel({
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="font-mono text-xs text-muted hover:text-ink"
+                className="tap font-mono text-xs text-muted hover:text-ink"
               >
                 Cancel
               </button>

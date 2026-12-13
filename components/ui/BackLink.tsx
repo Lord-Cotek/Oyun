@@ -22,7 +22,7 @@ export function BackLink({
   return (
     <Link
       href={href}
-      className="mt-6 inline-flex min-h-11 items-center font-mono text-[0.68rem] uppercase tracking-widest text-muted hover:text-accent"
+      className="mt-6 inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-muted hover:text-accent"
     >
       ← {children}
     </Link>

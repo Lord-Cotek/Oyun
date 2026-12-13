@@ -95,7 +95,7 @@ export default async function OneDay({ params }: { params: { id: string } }) {
             <p className="font-serif text-2xl leading-snug text-ink">
               {row.label}
             </p>
-            <p className="mt-2 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+            <p className="mt-2 font-mono text-xs uppercase tracking-widest text-muted">
               {whenWords(row.atISO, row.hasTime, row.endsAtISO)}
               {row.where ? ` · ${row.where}` : ""}
             </p>

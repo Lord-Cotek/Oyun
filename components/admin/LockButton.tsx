@@ -18,7 +18,7 @@ export function LockButton() {
           router.refresh();
         })
       }
-      className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40 underline underline-offset-4 hover:text-white disabled:opacity-40"
+      className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/60 underline underline-offset-4 hover:text-white disabled:opacity-40"
     >
       {busy ? "Locking…" : "Lock"}
     </button>

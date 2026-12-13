@@ -27,9 +27,9 @@ export interface Row {
 const field =
   "w-full rounded border border-white/15 bg-[#141416] px-3 py-2 font-mono text-xs text-white placeholder:text-white/30 focus:border-white/40 focus:outline-none";
 const btn =
-  "rounded border border-white/20 px-3 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white disabled:opacity-40";
+  "rounded border border-white/20 px-3 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white disabled:opacity-40";
 const go =
-  "rounded border border-amber-400/50 px-3 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-amber-300 transition-colors hover:border-amber-400 disabled:opacity-40";
+  "rounded border border-amber-400/50 px-3 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-amber-300 transition-colors hover:border-amber-400 disabled:opacity-40";
 
 /**
  * Write it, read it in your own inbox, then type the number of people.
@@ -73,7 +73,7 @@ export function BroadcastDesk({ rows, audiences }: { rows: Row[]; audiences: Aud
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+        <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/60">
           Write one
         </h2>
         <form
@@ -81,7 +81,7 @@ export function BroadcastDesk({ rows, audiences }: { rows: Row[]; audiences: Aud
           className="mt-3 space-y-4 rounded border border-white/10 bg-[#141416] p-4"
         >
           <div>
-            <span className="mb-1.5 block font-mono text-[0.58rem] uppercase tracking-widest text-white/35">
+            <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-white/35">
               Who it is for
             </span>
             <div className="space-y-2">
@@ -99,7 +99,7 @@ export function BroadcastDesk({ rows, audiences }: { rows: Row[]; audiences: Aud
                     <span className="block font-mono text-xs text-white">
                       {a.label} — {a.count.toLocaleString("en-GB")}
                     </span>
-                    <span className="mt-0.5 block font-mono text-[0.58rem] text-white/40">{a.hint}</span>
+                    <span className="mt-0.5 block font-mono text-[0.6875rem] text-white/60">{a.hint}</span>
                   </span>
                 </label>
               ))}
@@ -121,11 +121,11 @@ export function BroadcastDesk({ rows, audiences }: { rows: Row[]; audiences: Aud
       </section>
 
       <section>
-        <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+        <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/60">
           Drafts and what has gone
         </h2>
         {rows.length === 0 ? (
-          <p className="mt-2 font-mono text-xs text-white/40">Nothing yet.</p>
+          <p className="mt-2 font-mono text-xs text-white/60">Nothing yet.</p>
         ) : (
           <ul className="mt-3 space-y-3">
             {rows.map((r) => {
@@ -133,18 +133,18 @@ export function BroadcastDesk({ rows, audiences }: { rows: Row[]; audiences: Aud
               return (
                 <li key={r.id} className="rounded border border-white/10 bg-[#141416] p-4">
                   <p className="font-mono text-xs text-white">{r.subject}</p>
-                  <p className="mt-0.5 font-mono text-[0.58rem] text-white/35">
+                  <p className="mt-0.5 font-mono text-[0.6875rem] text-white/35">
                     {of(r.audience)?.short}
                     {" · "}written {r.created} by {r.createdBy}
                     {r.started && ` · started ${r.started}`}
                     {r.finished && ` · finished ${r.finished}`}
                   </p>
-                  <p className="mt-2 whitespace-pre-wrap font-mono text-[0.62rem] leading-relaxed text-white/50">
+                  <p className="mt-2 whitespace-pre-wrap font-mono text-[0.6875rem] leading-relaxed text-white/50">
                     {r.body.length > 400 ? `${r.body.slice(0, 400)}…` : r.body}
                   </p>
 
                   {r.started && (
-                    <p className="mt-2 font-mono text-[0.62rem] text-emerald-300/80">
+                    <p className="mt-2 font-mono text-[0.6875rem] text-emerald-300/80">
                       {r.sentCount.toLocaleString("en-GB")} sent
                       {r.failedCount > 0 && ` · ${r.failedCount} refused`}
                       {!r.finished && " · not finished"}
@@ -232,7 +232,7 @@ export function BroadcastDesk({ rows, audiences }: { rows: Row[]; audiences: Aud
       {said && <p className="font-mono text-xs text-emerald-300">{said}</p>}
       {error && <p className="font-mono text-xs text-red-300">{error}</p>}
 
-      <p className="font-mono text-[0.58rem] leading-relaxed text-white/30">
+      <p className="font-mono text-[0.6875rem] leading-relaxed text-white/30">
         A broadcast cannot be unsent. It goes out in batches of fifty and
         remembers where it got to, so it can be pressed on again if it does
         not finish. Suspended accounts are never written to. Every draft, test

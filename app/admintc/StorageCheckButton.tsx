@@ -20,8 +20,8 @@ export function StorageCheckButton() {
       {r && (
         <div className="mt-3">
           <p className={`font-mono text-xs ${r.ok ? "text-emerald-300" : "text-red-300"}`}>{r.said}</p>
-          {r.detail && <p className="mt-1 break-words font-mono text-[0.62rem] text-white/60">Storage said: {r.detail}</p>}
-          {r.ms > 0 && <p className="mt-1 font-mono text-[0.58rem] text-white/30">{r.ms} ms</p>}
+          {r.detail && <p className="mt-1 break-words font-mono text-[0.6875rem] text-white/60">Storage said: {r.detail}</p>}
+          {r.ms > 0 && <p className="mt-1 font-mono text-[0.6875rem] text-white/30">{r.ms} ms</p>}
         </div>
       )}
     </div>

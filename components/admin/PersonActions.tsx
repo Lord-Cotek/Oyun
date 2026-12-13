@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { resendInvite, sendExportLink, sendReset } from "@/app/admintc/actions";
 
 const btn =
-  "rounded border border-white/20 px-3 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white disabled:opacity-40";
+  "rounded border border-white/20 px-3 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white disabled:opacity-40";
 
 /**
  * The everyday things support actually needs to do for somebody.
@@ -38,7 +38,7 @@ export function PersonActions({
 
   return (
     <section className="rounded border border-white/10 bg-[#141416] p-4">
-      <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+      <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/60">
         What you can do for them
       </h2>
 
@@ -60,7 +60,7 @@ export function PersonActions({
           Send them their own copy
         </button>
       </div>
-      <p className="mt-2 font-mono text-[0.58rem] leading-relaxed text-white/30">
+      <p className="mt-2 font-mono text-[0.6875rem] leading-relaxed text-white/30">
         &ldquo;Their own copy&rdquo; emails them the way to Settings, where the
         download is. It does not make the file and it does not work for anybody
         who is not signed in as them.
@@ -68,7 +68,7 @@ export function PersonActions({
 
       {pending.length > 0 && (
         <div className="mt-5">
-          <p className="font-mono text-[0.58rem] uppercase tracking-widest text-white/35">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/35">
             Invitations to this address that nobody has accepted
           </p>
           <ul className="mt-2 space-y-2">
@@ -94,7 +94,7 @@ export function PersonActions({
       {said && <p className="mt-3 font-mono text-xs text-emerald-300">{said}</p>}
       {error && <p className="mt-3 font-mono text-xs text-red-300">{error}</p>}
 
-      <p className="mt-4 font-mono text-[0.58rem] leading-relaxed text-white/30">
+      <p className="mt-4 font-mono text-[0.6875rem] leading-relaxed text-white/30">
         There is nothing here that opens their diary, their letters or their
         address, and there is no way to add one from this screen — see
         lib/admin-db.ts.

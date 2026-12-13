@@ -92,7 +92,7 @@ export function LogHome({
     <div className="mt-6 space-y-6">
       {urgentRecent.length > 0 && (
         <div role="alert" className="rounded-2xl border-2 border-negative bg-negative/[0.07] p-5">
-          <p className="font-mono text-[0.62rem] font-semibold uppercase tracking-widest text-negative">In the last day</p>
+          <p className="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-negative">In the last day</p>
           <p className="mt-1 font-serif text-xl leading-snug text-ink">{URGENT_TITLE}</p>
           <ul className="mt-2 space-y-1">
             {urgentRecent.map((r) => (
@@ -108,9 +108,9 @@ export function LogHome({
       <section className="rounded-2xl border border-border bg-surface p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <p className="eyebrow text-muted">Today</p>
-          <p className="font-mono text-[0.62rem] text-muted">{todayKey}</p>
+          <p className="font-mono text-[0.6875rem] text-muted">{todayKey}</p>
         </div>
-        <p className="mb-2 mt-3 font-mono text-[0.6rem] uppercase tracking-widest text-muted">Glucose</p>
+        <p className="mb-2 mt-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Glucose</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {(
             [
@@ -123,7 +123,7 @@ export function LogHome({
             <Slot key={k} label={l} cell={today.glucose[k]} onAdd={() => setSheet({ kind: "GLUCOSE" })} />
           ))}
         </div>
-        <p className="mb-2 mt-4 font-mono text-[0.6rem] uppercase tracking-widest text-muted">Blood pressure</p>
+        <p className="mb-2 mt-4 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Blood pressure</p>
         <div className="grid grid-cols-2 gap-2">
           <Slot label="Morning" cell={today.bp.MORNING} onAdd={() => setSheet({ kind: "BP" })} />
           <Slot label="Evening" cell={today.bp.EVENING} onAdd={() => setSheet({ kind: "BP" })} />
@@ -168,7 +168,7 @@ export function LogHome({
           <div className="space-y-5">
             {days.map(([day, list]) => (
               <div key={day}>
-                <p className="mb-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">{day === todayKey ? "Today" : niceDay(day)}</p>
+                <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{day === todayKey ? "Today" : niceDay(day)}</p>
                 <ul className="space-y-2">
                   {list.map((r) => (
                     <ReadingRow
@@ -216,13 +216,13 @@ export function LogHome({
 function Slot({ label, cell, onAdd }: { label: string; cell: Cell; onAdd: () => void }) {
   return (
     <button type="button" onClick={onAdd} className="min-h-14 rounded-xl border border-border bg-bg px-3 py-2 text-left hover:border-accent">
-      <span className="block font-mono text-[0.58rem] uppercase tracking-widest text-muted">{label}</span>
+      <span className="block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{label}</span>
       {cell ? (
         <span className={`block font-serif text-base ${TONE[cell.level]}`}>
           {cell.main} <span aria-label={cell.level === "ok" ? "in range" : cell.level}>{MARK[cell.level]}</span>
         </span>
       ) : (
-        <span className="block font-serif text-base text-muted/70">—</span>
+        <span className="block font-serif text-base text-muted">—</span>
       )}
     </button>
   );
@@ -236,12 +236,12 @@ function ReadingRow({ r, onEdit, onOpen }: { r: ReadingView; onEdit: () => void;
   return (
     <li className={`rounded-xl border p-3.5 ${r.level === "urgent" ? "border-negative/60 bg-negative/[0.05]" : "border-border bg-surface"}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           {r.time} · {r.kindLabel}
           {r.slotLabel ? ` · ${r.slotLabel}` : ""}
         </p>
         {flagged && (
-          <span className={`font-mono text-[0.62rem] ${TONE[r.level]}`}>
+          <span className={`font-mono text-[0.6875rem] ${TONE[r.level]}`}>
             {MARK[r.level]} {r.level === "urgent" ? "Act now" : r.level === "low" ? "Below target" : "Above target"}
           </span>
         )}
@@ -249,9 +249,9 @@ function ReadingRow({ r, onEdit, onOpen }: { r: ReadingView; onEdit: () => void;
       <p className={`mt-1 font-serif text-lg leading-snug ${flagged ? TONE[r.level] : "text-ink"}`}>
         {r.main}
         {r.level === "ok" && <span className="ml-1.5 text-sm text-positive" aria-label="in range">✓</span>}
-        {r.other && <span className="ml-2 font-mono text-[0.68rem] text-muted">{r.other}</span>}
+        {r.other && <span className="ml-2 font-mono text-xs text-muted">{r.other}</span>}
       </p>
-      {r.extra && <p className="font-mono text-[0.68rem] text-muted">{r.extra}</p>}
+      {r.extra && <p className="font-mono text-xs text-muted">{r.extra}</p>}
       {flagged && r.reasons.length > 0 && <p className="mt-1 prose-serif-xs text-muted">{r.reasons.join(" ")} Discuss it with your doctor.</p>}
       {r.note && <p className="mt-1 whitespace-pre-wrap prose-serif-xs text-ink">{r.note}</p>}
       {(images.length > 0 || pdfs.length > 0) && (
@@ -263,13 +263,13 @@ function ReadingRow({ r, onEdit, onOpen }: { r: ReadingView; onEdit: () => void;
             </button>
           ))}
           {pdfs.map((f) => (
-            <a key={f.id} href={`/api/health/file/${f.id}`} target="_blank" rel="noopener noreferrer" className="flex h-14 w-14 items-center justify-center rounded-lg border border-border font-mono text-[0.6rem] text-accent">
+            <a key={f.id} href={`/api/health/file/${f.id}`} target="_blank" rel="noopener noreferrer" className="flex h-14 w-14 items-center justify-center rounded-lg border border-border font-mono text-[0.6875rem] text-accent">
               PDF
             </a>
           ))}
         </div>
       )}
-      <div className="mt-2 flex flex-wrap items-center gap-x-4 font-mono text-[0.62rem] text-muted">
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 font-mono text-[0.6875rem] text-muted">
         {r.recordedBy && <span>by {r.recordedBy}</span>}
         {r.canEdit && (
           <>
@@ -320,7 +320,7 @@ function TargetsPanel({ targets, custom }: { targets: Targets; custom: string[] 
           <label key={k} className="flex flex-wrap items-center justify-between gap-2">
             <span className="prose-serif-xs text-ink">
               {TARGET_LABEL[k]}
-              <span className={`ml-2 font-mono text-[0.58rem] ${custom.includes(k) ? "text-positive" : "text-muted"}`}>
+              <span className={`ml-2 font-mono text-[0.6875rem] ${custom.includes(k) ? "text-positive" : "text-muted"}`}>
                 {custom.includes(k) ? "your doctor's" : "default — replace with your doctor's numbers"}
               </span>
             </span>
@@ -332,7 +332,7 @@ function TargetsPanel({ targets, custom }: { targets: Targets; custom: string[] 
                 defaultValue={targets[k]}
                 className="w-20 rounded-lg border border-border bg-bg px-2 py-2 text-center font-mono text-sm text-ink"
               />
-              <span className="w-12 font-mono text-[0.62rem] text-muted">{k.startsWith("bp") ? "mmHg" : "mg/dL"}</span>
+              <span className="w-12 font-mono text-[0.6875rem] text-muted">{k.startsWith("bp") ? "mmHg" : "mg/dL"}</span>
             </span>
           </label>
         ))}
@@ -340,7 +340,7 @@ function TargetsPanel({ targets, custom }: { targets: Targets; custom: string[] 
           <button type="submit" disabled={pending} className="min-h-11 rounded-lg bg-accent px-4 font-mono text-xs text-on-accent disabled:opacity-60">
             {pending ? "Saving…" : "Save targets"}
           </button>
-          {msg && <span className="font-mono text-[0.62rem] text-muted">{msg}</span>}
+          {msg && <span className="font-mono text-[0.6875rem] text-muted">{msg}</span>}
         </div>
       </form>
     </details>
@@ -389,7 +389,7 @@ function CheckTimesPanel({ times }: { times: string[] }) {
         >
           {pending ? "Saving…" : "Save reminders"}
         </button>
-        {msg && <span className="font-mono text-[0.62rem] text-muted">{msg}</span>}
+        {msg && <span className="font-mono text-[0.6875rem] text-muted">{msg}</span>}
       </div>
     </details>
   );
@@ -421,7 +421,7 @@ function SettingsPanel({ units, isMother, audience, weeklyEmail }: { units: Unit
           <button type="button" className={opt(units.temp === "F")} onClick={() => set({ tempUnit: "F" })}>°F</button>
         </Row>
         <div className="border-t border-border pt-3">
-          <p className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">Who sees this log</p>
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Who sees this log</p>
           {isMother ? (
             <div className="mt-2 flex flex-wrap gap-2">
               <button type="button" className={opt(audience === "HOUSEHOLD")} onClick={() => start(async () => { await setLogAudience("HOUSEHOLD"); router.refresh(); })}>
@@ -444,7 +444,7 @@ function SettingsPanel({ units, isMother, audience, weeklyEmail }: { units: Unit
                 type="checkbox"
                 defaultChecked={weeklyEmail}
                 onChange={(e) => { const on = e.target.checked; start(async () => { await setWeeklyEmail(on); router.refresh(); }); }}
-                className="mt-1 h-4 w-4 accent-[var(--accent)]"
+                className="mt-1 h-5 w-5 accent-[var(--accent)]"
               />
               <span className="prose-serif-xs text-ink">
                 Email me on Sunday evenings when my week&rsquo;s report is ready
@@ -471,7 +471,7 @@ function YourData() {
   useEffect(() => setInShell(isNativeShell()), []);
   return (
     <div className="border-t border-border pt-3">
-      <p className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">Your data</p>
+      <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Your data</p>
       {inShell ? (
         <p className="mt-1 prose-serif-xs text-muted">To download your whole health log, open Oyun in your phone&rsquo;s browser, sign in, and come back here — the app itself cannot save files.</p>
       ) : (
@@ -490,7 +490,7 @@ function YourData() {
             busyWord="Deleting…"
             describe="your whole health log"
             press="control"
-            className="font-mono text-xs text-negative"
+            className="tap font-mono text-xs text-negative"
             onConfirm={async () => {
               const r = await deleteWholeHealthLog();
               if (r.ok) {

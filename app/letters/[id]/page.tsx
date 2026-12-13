@@ -6,7 +6,6 @@ import { auth } from "@/lib/auth";
 import { getActiveMembership, getOneLetter } from "@/lib/data";
 import { isHousehold } from "@/lib/roles";
 import { SiteHeader } from "@/components/SiteHeader";
-import { Card } from "@/components/ui/Card";
 import { Reactions } from "@/components/Reactions";
 import { LetterReplies } from "@/components/letters/LetterReplies";
 
@@ -70,15 +69,17 @@ export default async function OneLetter({
       <main className="mx-auto max-w-shell px-6 pb-10">
         <Link
           href="/letters"
-          className="mt-6 inline-flex min-h-11 items-center font-mono text-[0.68rem] uppercase tracking-widest text-muted hover:text-accent"
+          className="mt-6 inline-flex min-h-11 items-center font-mono text-xs uppercase tracking-widest text-muted hover:text-accent"
         >
           ← All letters
         </Link>
 
+        <h1 className="sr-only">A letter</h1>
         <div className="mt-4 max-w-2xl">
-          <Card>
+          {/* One surface, not a card inside a card: the letter is the card. */}
+          <div>
             <div
-              className={`rounded-lg border p-4 ${
+              className={`rounded-xl border p-5 sm:p-6 ${
                 mine
                   ? "border-accent/30 bg-accent/[0.05]"
                   : "border-border bg-bg"
@@ -88,7 +89,7 @@ export default async function OneLetter({
                 {letter.body}
               </p>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                <p className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+                <p className="font-mono text-xs uppercase tracking-widest text-muted">
                   {who} ·{" "}
                   {new Date(letter.createdAt).toLocaleDateString(undefined, {
                     month: "short",
@@ -112,7 +113,7 @@ export default async function OneLetter({
                 fallbackName={who}
               />
             </div>
-          </Card>
+          </div>
         </div>
       </main>
     </>

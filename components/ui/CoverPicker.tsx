@@ -209,7 +209,7 @@ export function CoverPicker({
                           style={{ backgroundImage: `url("${encodeURI(url)}")` }}
                         >
                           {on && (
-                            <span className="absolute bottom-1 right-1 rounded-full bg-accent px-1.5 py-0.5 font-mono text-[0.55rem] text-on-accent">
+                            <span className="absolute bottom-1 right-1 rounded-full bg-accent px-1.5 py-0.5 font-mono text-[0.6875rem] text-on-accent">
                               ✓
                             </span>
                           )}

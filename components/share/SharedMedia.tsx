@@ -36,7 +36,7 @@ function Mark({ text, top = false }: { text: string; top?: boolean }) {
     <span
       aria-hidden
       data-mark
-      className={`pointer-events-none absolute right-2 select-none whitespace-nowrap rounded-full bg-black/45 px-2 py-0.5 font-mono text-[0.55rem] font-semibold tracking-wide text-white/90 ${top ? "top-2" : "bottom-2"}`}
+      className={`pointer-events-none absolute right-2 select-none whitespace-nowrap rounded-full bg-black/45 px-2 py-0.5 font-mono text-[0.6875rem] font-semibold tracking-wide text-white/90 ${top ? "top-2" : "bottom-2"}`}
     >
       {text}
     </span>
@@ -79,7 +79,7 @@ export function SharedMedia({
               />
               <span
                 aria-hidden
-                className="pointer-events-none absolute left-2 top-2 rounded-md bg-ink/70 px-2 py-0.5 font-mono text-[0.58rem] uppercase tracking-widest text-bg"
+                className="pointer-events-none absolute left-2 top-2 rounded-md bg-ink/70 px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-bg"
               >
                 Video
               </span>

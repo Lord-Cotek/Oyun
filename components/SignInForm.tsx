@@ -164,7 +164,7 @@ export function SignInForm({
               setMode("password");
               setError(null);
             }}
-            className="font-mono text-xs text-accent underline underline-offset-4"
+            className="tap font-mono text-xs text-accent underline underline-offset-4"
           >
             {w("Use my password instead")}
           </button>
@@ -173,7 +173,7 @@ export function SignInForm({
               type="button"
               disabled={busy}
               onClick={sendCode}
-              className="font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
+              className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
             >
               {w("Send a new code")}
             </button>
@@ -217,13 +217,13 @@ export function SignInForm({
             setMode("code");
             setError(null);
           }}
-          className="font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
+          className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
         >
           {w("Email me a code instead")}
         </button>
         <Link
           href="/forgot-password"
-          className="font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
+          className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
         >
           {w("Forgot password?")}
         </Link>

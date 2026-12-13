@@ -15,7 +15,7 @@ export default async function AdminFlagsPage() {
   const flags = await allFlags();
   return (
     <div>
-      <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+      <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/40">
         What can be turned on and off
       </h2>
       <div className="mt-3">

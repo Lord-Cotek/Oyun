@@ -55,7 +55,7 @@ export function PreferencesEditor({
     });
   }
 
-  const label = "mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted";
+  const label = "mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted";
   const field =
     "w-full rounded-lg border border-border bg-bg px-3 py-2 prose-serif-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none";
   const choice = (on: boolean) =>
@@ -118,7 +118,7 @@ export function PreferencesEditor({
                 <button
                   type="button"
                   onClick={() => set(f.key, "")}
-                  className="mt-1.5 inline-flex min-h-9 items-center font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
+                  className="mt-1.5 inline-flex min-h-9 items-center font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
                 >
                   Leave this out
                 </button>

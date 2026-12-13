@@ -135,7 +135,7 @@ export function ListControls({
         React to recount on every tap.
       */}
       <div className="flex items-center justify-between gap-3">
-        <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           <span className="reg-count-all">
             {total} {total === 1 ? "thing" : "things"} on the list
           </span>
@@ -190,7 +190,7 @@ export function ListControls({
             const v = e.target.value;
             if (isRegistrySort(v)) chooseSort(v);
           }}
-          className="min-h-11 rounded-lg border border-border bg-bg px-3 font-mono text-[0.62rem] uppercase tracking-widest text-muted focus:border-accent focus:outline-none"
+          className="min-h-11 rounded-lg border border-border bg-bg px-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted focus:border-accent focus:outline-none"
         >
           {sorts.map((s) => (
             <option key={s} value={s}>
@@ -204,7 +204,7 @@ export function ListControls({
           type="button"
           onClick={toggleTaken}
           aria-pressed={hideTaken === null ? undefined : hideTaken}
-          className={`inline-flex min-h-11 items-center rounded-lg border px-3 font-mono text-[0.62rem] uppercase tracking-widest transition-colors ${
+          className={`inline-flex min-h-11 items-center rounded-lg border px-3 font-mono text-[0.6875rem] uppercase tracking-widest transition-colors ${
             hideTaken
               ? "border-accent/50 bg-accent/[0.08] text-accent"
               : "border-border text-muted hover:text-ink"

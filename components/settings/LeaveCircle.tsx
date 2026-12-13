@@ -18,7 +18,7 @@ export function LeaveCircle({ motherName }: { motherName: string }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="font-mono text-xs text-muted underline underline-offset-4 hover:text-negative"
+        className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-negative"
       >
         Leave this circle
       </button>

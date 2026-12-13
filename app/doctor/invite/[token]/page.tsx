@@ -94,7 +94,7 @@ export default async function ClinicianInvitePage({ params }: { params: { token:
       {invite.note?.trim() && (
         <blockquote className="mt-4 border-l-2 border-accent pl-3 prose-serif-sm text-ink">
           <span className="whitespace-pre-wrap">{invite.note}</span>
-          <span className="mt-1 block font-mono text-[0.68rem] text-muted">— {patient}</span>
+          <span className="mt-1 block font-mono text-xs text-muted">— {patient}</span>
         </blockquote>
       )}
     </>

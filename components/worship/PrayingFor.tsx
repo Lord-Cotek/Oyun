@@ -52,8 +52,8 @@ export function PrayingFor({
   const shown = showAll ? active : active.slice(0, FOLD);
   const finished = items.filter((i) => i.stoppedAt || i.answeredAt);
   const input =
-    "w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink focus:border-accent focus:outline-none";
-  const quiet = "font-mono text-[0.68rem] text-muted underline-offset-2 hover:text-accent hover:underline disabled:opacity-50";
+    "w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none";
+  const quiet = "tap font-mono text-xs text-muted underline-offset-2 hover:text-accent hover:underline disabled:opacity-50";
   const run = (fn: () => Promise<Result>) =>
     start(async () => {
       setError(null);
@@ -80,7 +80,7 @@ export function PrayingFor({
             <li key={p.id} className="rounded-xl border border-border bg-bg/50 p-4">
               <p className="font-serif text-base text-ink">{p.name}</p>
               {p.request && <p className="mt-0.5 prose-serif-xs text-muted">{p.request}</p>}
-              <p className="mt-1 font-mono text-[0.62rem] text-muted">
+              <p className="mt-1 font-mono text-[0.6875rem] text-muted">
                 Since {fmt(p.since)}
                 {canKeep ? ` · added by ${p.addedBy}` : ""}
                 {canKeep && p.withCircle ? ` · shared with ${circleWord}` : ""}
@@ -148,7 +148,7 @@ export function PrayingFor({
       {canKeep && (
         <form
           key={formKey}
-          className="mt-5 space-y-3 rounded-xl border border-dashed border-border p-4"
+          className="mt-5 space-y-3 rounded-xl bg-bg/60 p-4"
           onSubmit={(e) => {
             e.preventDefault();
             const fd = new FormData(e.currentTarget);
@@ -181,7 +181,7 @@ export function PrayingFor({
             />
           </label>
           <label className="flex items-start gap-2 font-mono text-xs text-muted">
-            <input type="checkbox" name="withCircle" className="mt-0.5 h-4 w-4 accent-[var(--accent)]" />
+            <input type="checkbox" name="withCircle" className="mt-0.5 h-5 w-5 accent-[var(--accent)]" />
             Share this name with {circleWord}, so they can pray too
           </label>
           <button
@@ -212,7 +212,7 @@ export function PrayingFor({
                   {p.name}
                   {p.request ? <span className="text-muted"> — {p.request}</span> : null}
                 </p>
-                <p className="font-mono text-[0.62rem] text-muted">
+                <p className="font-mono text-[0.6875rem] text-muted">
                   {p.answeredAt ? `Answered ${fmt(p.answeredAt)}` : `Finished ${fmt(p.stoppedAt!)}`}
                   {p.answerNote ? ` — ${p.answerNote}` : ""}
                 </p>

@@ -250,7 +250,7 @@ export function InviteRowActions({ inviteId }: { inviteId: string }) {
   const [said, setSaid] = useState<string | null>(null);
   const [pending, start] = useTransition();
   return (
-    <span className="flex flex-wrap items-center gap-3 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+    <span className="flex flex-wrap items-center gap-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
       <button
         type="button"
         disabled={pending}
@@ -293,7 +293,7 @@ export function EndFamilyButton({ linkId, name }: { linkId: string; name: string
         router.push("/doula");
         router.refresh();
       }}
-      className="py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
+      className="py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
     />
   );
 }

@@ -84,7 +84,7 @@ export function ThankGuests({
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="font-mono text-[0.68rem] text-accent underline underline-offset-4"
+        className="tap font-mono text-xs text-accent underline underline-offset-4"
       >
         {open ? "Hide the thank-you" : "Send a thank-you with the links →"}
       </button>
@@ -98,7 +98,7 @@ export function ThankGuests({
             date. Send it to your group, or to each of them.
           </p>
           {links.length === 0 && (
-            <p className="mt-2 font-mono text-[0.66rem] leading-relaxed text-accent">
+            <p className="mt-2 font-mono text-xs leading-relaxed text-accent">
               Add your useful links below first, and they go in this message too.
             </p>
           )}
@@ -136,7 +136,7 @@ export function ThankGuests({
             </button>
           </div>
           {said && (
-            <p className="mt-2 font-mono text-[0.66rem] text-muted" role="status">
+            <p className="mt-2 font-mono text-xs text-muted" role="status">
               {said}
             </p>
           )}
@@ -144,7 +144,7 @@ export function ThankGuests({
           {/* ── By email, to the ones who left an address ──────────────── */}
           {onEmail && (emailWaiting > 0 || emailSent > 0) && (
             <div className="mt-4 border-t border-border/70 pt-3">
-              <p className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+              <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 By email
               </p>
               <p className="mt-1 prose-serif-xs leading-relaxed text-muted">
@@ -215,7 +215,7 @@ export function ThankGuests({
               {mailSaid && (
                 <p
                   role="status"
-                  className={`mt-2 font-mono text-[0.66rem] leading-relaxed ${mailSaid.ok ? "text-positive" : "text-negative"}`}
+                  className={`mt-2 font-mono text-xs leading-relaxed ${mailSaid.ok ? "text-positive" : "text-negative"}`}
                 >
                   {mailSaid.text}
                 </p>

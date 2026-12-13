@@ -44,7 +44,7 @@ export function BirthAnnouncement({
       <div className="min-w-0 flex-1">
         <p className="eyebrow text-muted">Your announcement</p>
         <p className="truncate font-serif text-lg text-ink">{names}</p>
-        <div className="mt-1 flex flex-wrap gap-x-4 font-mono text-[0.68rem]">
+        <div className="mt-1 flex flex-wrap gap-x-4 font-mono text-xs">
           {link && (
             <a href={link} target="_blank" rel="noopener noreferrer" className="text-accent underline-offset-4 hover:underline">
               Open the card

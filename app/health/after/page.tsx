@@ -95,7 +95,7 @@ export default async function AfterPage() {
             {guide.welcome.verse && (
               <figure className="mt-2 border-l-2 border-accent/50 pl-4">
                 <blockquote className="font-serif text-lg leading-relaxed text-ink">&ldquo;{guide.welcome.verse.text}&rdquo;</blockquote>
-                <figcaption className="mt-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">{guide.welcome.verse.ref}</figcaption>
+                <figcaption className="mt-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{guide.welcome.verse.ref}</figcaption>
               </figure>
             )}
             <p className="mt-2 max-w-prose prose-serif-sm text-ink/90">{guide.welcome.body}</p>

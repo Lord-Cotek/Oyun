@@ -34,7 +34,7 @@ export default async function DoulaCourses() {
         <Link href={`/doula/courses/${c.id}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-border bg-surface px-4 py-3 hover:border-accent">
           <span className="min-w-0">
             <span className="block font-serif text-lg text-ink">{c.title}</span>
-            <span className="block font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+            <span className="block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               {c.items.length} {c.items.length === 1 ? "lesson" : "lessons"}
               {drafts ? ` · ${drafts} still to write` : ""}
             </span>

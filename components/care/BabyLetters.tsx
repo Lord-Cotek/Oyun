@@ -66,7 +66,7 @@ export function BabyLetters({
                       A sealed letter from {who}
                       {l.childName ? ` to ${l.childName}` : ""}
                     </p>
-                    <p className="font-mono text-[0.66rem] uppercase tracking-widest text-muted">
+                    <p className="font-mono text-xs uppercase tracking-widest text-muted">
                       Opens {l.openOn ? openOnWords(l.openOn) : "soon"}
                     </p>
                   </div>
@@ -83,14 +83,14 @@ export function BabyLetters({
                 className="notif-target rounded-lg border border-border bg-bg p-4"
               >
                 {l.sealedForOthers && l.openOn && (
-                  <p className="mb-2 font-mono text-[0.6rem] uppercase tracking-widest text-accent">
+                  <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                     ✉︎ Sealed to everyone else until {openOnWords(l.openOn)}
                   </p>
                 )}
                 <p className="whitespace-pre-wrap font-serif text-base leading-relaxed text-ink">
                   {l.body}
                 </p>
-                <p className="mt-3 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+                <p className="mt-3 font-mono text-xs uppercase tracking-widest text-muted">
                   {/* Named when it was written to one of them; the general
                       wording when it was written to all of them, which is
                       every letter from before they arrived. */}

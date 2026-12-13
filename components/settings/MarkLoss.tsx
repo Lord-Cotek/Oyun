@@ -22,7 +22,7 @@ export function MarkLoss({ general = false }: { general?: boolean }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="font-mono text-xs text-muted underline underline-offset-4 hover:text-accent2"
+          className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-accent2"
         >
           My baby has died
         </button>
@@ -51,7 +51,7 @@ export function MarkLoss({ general = false }: { general?: boolean }) {
             type="checkbox"
             name="share"
             defaultChecked
-            className="mt-0.5 h-4 w-4 accent-[color:var(--accent)]"
+            className="mt-0.5 h-5 w-5 accent-[color:var(--accent)]"
           />
           <span className="prose-serif-xs text-muted">
             Let my circle know, so they can come near. (You are not meant to
@@ -68,7 +68,7 @@ export function MarkLoss({ general = false }: { general?: boolean }) {
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="font-mono text-xs text-muted hover:text-ink"
+            className="tap font-mono text-xs text-muted hover:text-ink"
           >
             Not now
           </button>

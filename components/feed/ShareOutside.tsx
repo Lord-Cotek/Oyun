@@ -74,7 +74,7 @@ function Hellos({
 
   return (
     <div className="mt-3 w-full rounded-xl border border-accent/25 bg-accent/[0.05] p-4">
-      <p className="mb-3 font-mono text-[0.62rem] uppercase tracking-widest text-accent">
+      <p className="mb-3 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
         {left.length === 1 ? "A word from outside" : `${left.length} words from outside`}
       </p>
       <ul className="space-y-3">
@@ -85,7 +85,7 @@ function Hellos({
               <p className="whitespace-pre-wrap prose-serif-sm text-ink">
                 {h.body}
               </p>
-              <p className="mt-1 font-mono text-[0.58rem] uppercase tracking-widest text-muted">
+              <p className="mt-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 {h.name} · {h.when}
               </p>
             </div>
@@ -98,7 +98,7 @@ function Hellos({
                   }
                   aria-expanded={matching === h.id}
                   aria-label={`Match the word from ${h.name} to somebody in the circle`}
-                  className="font-mono text-[0.58rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
+                  className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
                 >
                   {ATTRIBUTE_WORDS.prompt}
                 </button>
@@ -111,7 +111,7 @@ function Hellos({
                     if (r.ok) setGone((g) => [...g, h.id]);
                   }}
                   aria-label={`Take down the word from ${h.name}`}
-                  className="font-mono text-[0.58rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
+                  className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
                 >
                   Take down
                 </button>
@@ -143,14 +143,14 @@ function Hellos({
                         setMatching(null);
                         setGone((g) => [...g, h.id]);
                       }}
-                      className="rounded-full border border-border px-3 py-1.5 font-mono text-[0.68rem] text-muted transition-colors hover:border-accent hover:text-accent"
+                      className="rounded-full border border-border px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:border-accent hover:text-accent"
                     >
                       {ATTRIBUTE_WORDS.pick} {m.name}
                     </button>
                   ))}
                 </div>
                 {error && (
-                  <p className="mt-2 font-mono text-[0.62rem] text-negative">
+                  <p className="mt-2 font-mono text-[0.6875rem] text-negative">
                     {error}
                   </p>
                 )}
@@ -289,7 +289,7 @@ export function ShareOutside({
 
           {!made ? (
             <>
-              <p className="mb-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+              <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 How long should it stay open?
               </p>
               <div className="mb-3 flex flex-wrap gap-1.5">
@@ -299,7 +299,7 @@ export function ShareOutside({
                     type="button"
                     onClick={() => setDays(w.days)}
                     aria-pressed={days === w.days}
-                    className={`rounded-full px-3 py-1.5 font-mono text-[0.68rem] transition-colors ${
+                    className={`rounded-full px-3 py-1.5 font-mono text-xs transition-colors ${
                       days === w.days
                         ? "bg-accent text-on-accent"
                         : "border border-border text-muted hover:text-ink"
@@ -320,7 +320,7 @@ export function ShareOutside({
             </>
           ) : (
             <>
-              <p className="mb-2 break-all rounded-lg border border-border bg-surface p-2.5 font-mono text-[0.62rem] text-ink">
+              <p className="mb-2 break-all rounded-lg border border-border bg-surface p-2.5 font-mono text-[0.6875rem] text-ink">
                 {url}
               </p>
               <div className="flex flex-wrap items-center gap-2">
@@ -335,12 +335,12 @@ export function ShareOutside({
                   type="button"
                   disabled={busy}
                   onClick={close}
-                  className="rounded-lg border border-border px-3 py-2 font-mono text-[0.68rem] text-muted transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
+                  className="rounded-lg border border-border px-3 py-2 font-mono text-xs text-muted transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
                 >
                   Close the link
                 </button>
               </div>
-              <p className="mt-3 font-mono text-[0.62rem] leading-relaxed text-muted">
+              <p className="mt-3 font-mono text-xs leading-relaxed text-muted">
                 {shareWindowLabel({
                   expiresAt: made.expiresAt,
                   revokedAt: null,
@@ -351,7 +351,7 @@ export function ShareOutside({
           )}
 
           {error && (
-            <p className="mt-3 font-mono text-[0.62rem] leading-relaxed text-negative">
+            <p className="mt-3 font-mono text-xs leading-relaxed text-negative">
               {error}
             </p>
           )}

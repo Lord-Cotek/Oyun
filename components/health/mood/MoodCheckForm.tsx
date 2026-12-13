@@ -93,7 +93,7 @@ export function MoodCheckForm({ phase, voice }: { phase: MoodPhase; voice: strin
           <button
             type="button"
             onClick={again}
-            className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
+            className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
           >
             Clear my answers
           </button>
@@ -150,7 +150,7 @@ export function MoodCheckForm({ phase, voice }: { phase: MoodPhase; voice: strin
         <button type="submit" className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-mono text-xs text-on-accent">
           See what my answers come to
         </button>
-        <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           {answered} of {MOOD_QUESTIONS.length} answered
         </p>
       </div>

@@ -9,7 +9,7 @@ import { deletePlan, logDose, markDose, savePlan, stopPlan } from "@/app/health/
 import type { DoseView, PlanView } from "@/lib/medication-db";
 
 const inputCls = "w-full rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-sm text-ink";
-const lab = "mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted";
+const lab = "mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted";
 
 /** "yyyy-mm-ddThh:mm" in the phone's own time — for a datetime-local. */
 function localInput(d: Date) {
@@ -127,7 +127,7 @@ function DoseRow({ d, onDetail, withDate = false }: { d: DoseView; onDetail: () 
   return (
     <li className={`flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 ${done ? "border-border bg-bg/40" : "border-border bg-bg"}`}>
       <div className="min-w-0">
-        <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           {withDate ? `${new Date(d.dueAt).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })} · ` : ""}
           {d.time}
         </p>
@@ -136,15 +136,15 @@ function DoseRow({ d, onDetail, withDate = false }: { d: DoseView; onDetail: () 
           {d.doseText && <span className="text-muted"> · {d.doseText}</span>}
         </p>
         {d.status === "TAKEN" && (
-          <p className="font-mono text-[0.66rem] text-positive">
+          <p className="font-mono text-xs text-positive">
             ✓ Taken {d.takenTime}
             {d.late ? " · late" : ""}
             {d.site ? ` · ${d.site}` : ""}
             {d.units != null ? ` · ${d.units} units` : ""}
           </p>
         )}
-        {d.status === "SKIPPED" && <p className="font-mono text-[0.66rem] text-accent">Skipped{d.skipReason ? ` — ${d.skipReason}` : ""}</p>}
-        {d.status === "DUE" && d.injected && d.suggestedSite && <p className="font-mono text-[0.66rem] text-muted">Suggested site: {d.suggestedSite}</p>}
+        {d.status === "SKIPPED" && <p className="font-mono text-xs text-accent">Skipped{d.skipReason ? ` — ${d.skipReason}` : ""}</p>}
+        {d.status === "DUE" && d.injected && d.suggestedSite && <p className="font-mono text-xs text-muted">Suggested site: {d.suggestedSite}</p>}
       </div>
       <div className={`flex flex-wrap gap-2 ${pending ? "opacity-50" : ""}`}>
         {d.status === "DUE" ? (
@@ -180,12 +180,12 @@ function PlanCard({ p, onEdit }: { p: PlanView; onEdit: () => void }) {
             {p.name}
             {p.strength && <span className="text-muted"> {p.strength}</span>}
           </p>
-          <p className="font-mono text-[0.66rem] text-muted">
+          <p className="font-mono text-xs text-muted">
             {p.formLabel}
             {p.dose ? ` · ${p.dose}` : ""}
             {p.route ? ` · ${p.route}` : ""} · {p.schedule}
           </p>
-          <p className="font-mono text-[0.62rem] text-muted">
+          <p className="font-mono text-[0.6875rem] text-muted">
             From {p.startOn}
             {p.endOn ? ` to ${p.endOn}` : ""}
             {p.prescribedBy ? ` · prescribed by ${p.prescribedBy}` : ""}
@@ -193,7 +193,7 @@ function PlanCard({ p, onEdit }: { p: PlanView; onEdit: () => void }) {
           </p>
         </div>
         {p.scheduleKind !== "AS_NEEDED" && w.due > 0 && (
-          <span className="rounded-full border border-border px-2.5 py-1 font-mono text-[0.62rem] text-ink" title="Doses due in the last 7 days">
+          <span className="rounded-full border border-border px-2.5 py-1 font-mono text-[0.6875rem] text-ink" title="Doses due in the last 7 days">
             {w.taken} of {w.due} taken this week
             {w.late ? ` · ${w.late} late` : ""}
             {w.skipped ? ` · ${w.skipped} skipped` : ""}
@@ -205,7 +205,7 @@ function PlanCard({ p, onEdit }: { p: PlanView; onEdit: () => void }) {
         <div className="mt-2 flex flex-wrap gap-2">
           {p.files.map((f) =>
             f.contentType === "application/pdf" ? (
-              <a key={f.id} href={`/api/health/file/${f.id}`} target="_blank" rel="noopener noreferrer" className="flex h-12 w-12 items-center justify-center rounded-lg border border-border font-mono text-[0.6rem] text-accent">
+              <a key={f.id} href={`/api/health/file/${f.id}`} target="_blank" rel="noopener noreferrer" className="flex h-12 w-12 items-center justify-center rounded-lg border border-border font-mono text-[0.6875rem] text-accent">
                 PDF
               </a>
             ) : (
@@ -217,7 +217,7 @@ function PlanCard({ p, onEdit }: { p: PlanView; onEdit: () => void }) {
           )}
         </div>
       )}
-      <div className={`mt-2 flex flex-wrap gap-x-4 font-mono text-[0.66rem] text-muted ${pending ? "opacity-50" : ""}`}>
+      <div className={`mt-2 flex flex-wrap gap-x-4 font-mono text-xs text-muted ${pending ? "opacity-50" : ""}`}>
         <button type="button" onClick={onEdit} className="min-h-9 hover:text-accent">
           Edit
         </button>
@@ -340,11 +340,11 @@ function PlanSheet({ journeyId, plan, onClose }: { journeyId: string; plan: Plan
           <textarea id="mp-notes" name="notes" rows={2} defaultValue={plan?.notes ?? ""} className={`${inputCls} resize-y`} />
         </label>
         <label className="flex min-h-11 items-center gap-2.5 font-mono text-xs text-ink">
-          <input type="checkbox" name="remind" defaultChecked={plan?.remind ?? true} className="h-4 w-4 accent-[var(--accent)]" />
+          <input type="checkbox" name="remind" defaultChecked={plan?.remind ?? true} className="h-5 w-5 accent-[var(--accent)]" />
           Remind me at each dose (the reminder never names the medicine)
         </label>
         <label className="flex min-h-11 items-center gap-2.5 font-mono text-xs text-ink">
-          <input type="checkbox" name="remindPartner" defaultChecked={plan?.remindPartner ?? false} className="h-4 w-4 accent-[var(--accent)]" />
+          <input type="checkbox" name="remindPartner" defaultChecked={plan?.remindPartner ?? false} className="h-5 w-5 accent-[var(--accent)]" />
           Remind my partner too
         </label>
         <HealthPhotoPicker journeyId={journeyId} existing={plan?.files} onChange={setFiles} label="Photo of the box or prescription (optional)" />
@@ -404,14 +404,14 @@ function DoseSheet({ journeyId, dose, plan, onClose }: { journeyId: string; dose
             <label className="block">
               <span className={lab}>Taken at</span>
               <input id="md-when" type="datetime-local" value={when} max={localInput(new Date())} onChange={(e) => setWhen(e.target.value)} className={inputCls} />
-              {dose && new Date(when).getTime() - new Date(dose.dueAt).getTime() > 3600_000 && <span className="mt-1 block font-mono text-[0.62rem] text-accent">More than an hour after it was due — it will be marked late.</span>}
+              {dose && new Date(when).getTime() - new Date(dose.dueAt).getTime() > 3600_000 && <span className="mt-1 block font-mono text-[0.6875rem] text-accent">More than an hour after it was due — it will be marked late.</span>}
             </label>
             {injected && (
               <div>
                 <span className={lab}>Site{dose?.suggestedSite ? ` — suggested: ${dose.suggestedSite}` : ""}</span>
                 <div className="flex flex-wrap gap-2">
                   {SITES.map((s) => (
-                    <button key={s} type="button" onClick={() => setSite(s)} aria-pressed={site === s} className={`min-h-10 rounded-full border px-3 font-mono text-[0.68rem] ${site === s ? "border-accent bg-accent/[0.12] text-accent" : "border-border text-muted"}`}>
+                    <button key={s} type="button" onClick={() => setSite(s)} aria-pressed={site === s} className={`min-h-10 rounded-full border px-3 font-mono text-xs ${site === s ? "border-accent bg-accent/[0.12] text-accent" : "border-border text-muted"}`}>
                       {s}
                     </button>
                   ))}

@@ -178,7 +178,7 @@ export function LinkByCode({ hasPartner }: { hasPartner: boolean }) {
             >
               Join {found.name.split(/\s+/)[0]}, and share what I ticked
             </button>
-            <button type="button" onClick={() => setFound(null)} className="font-mono text-xs text-muted underline underline-offset-4">
+            <button type="button" onClick={() => setFound(null)} className="tap font-mono text-xs text-muted underline underline-offset-4">
               Back
             </button>
           </div>
@@ -230,7 +230,7 @@ export function ChangeSharing({ linkId, initial, hasPartner, doulaName }: { link
             if (!r.ok) return { ok: false };
             router.refresh();
           }}
-          className="py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
+          className="py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
         />
       </div>
     </div>

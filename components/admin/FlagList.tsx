@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { setFlag } from "@/app/admintc/flag-actions";
 
 const btn =
-  "rounded border px-3 py-2 font-mono text-[0.62rem] uppercase tracking-widest transition-colors disabled:opacity-40";
+  "rounded border px-3 py-2 font-mono text-[0.6875rem] uppercase tracking-widest transition-colors disabled:opacity-40";
 
 export interface FlagRow {
   key: string;
@@ -49,7 +49,7 @@ export function FlagList({ rows }: { rows: FlagRow[] }) {
                 <p className="font-mono text-xs text-white">
                   {f.label}
                   <span
-                    className={`ml-2 rounded border px-1.5 py-0.5 text-[0.58rem] uppercase tracking-widest ${
+                    className={`ml-2 rounded border px-1.5 py-0.5 text-[0.6875rem] uppercase tracking-widest ${
                       f.on
                         ? "border-emerald-400/40 text-emerald-300"
                         : "border-white/25 text-white/50"
@@ -58,10 +58,10 @@ export function FlagList({ rows }: { rows: FlagRow[] }) {
                     {f.on ? "on" : "off"}
                   </span>
                 </p>
-                <p className="mt-1 font-mono text-[0.58rem] leading-relaxed text-white/40">
+                <p className="mt-1 font-mono text-[0.6875rem] leading-relaxed text-white/60">
                   {f.what}
                 </p>
-                <p className="mt-1.5 font-mono text-[0.58rem] text-white/30">
+                <p className="mt-1.5 font-mono text-[0.6875rem] text-white/30">
                   {f.stored
                     ? `last moved by ${f.changedBy} · ${f.changed}`
                     : "never moved — this is what the code does by default"}
@@ -87,7 +87,7 @@ export function FlagList({ rows }: { rows: FlagRow[] }) {
       {said && <p className="mt-4 font-mono text-xs text-emerald-300">{said}</p>}
       {error && <p className="mt-4 font-mono text-xs text-red-300">{error}</p>}
 
-      <p className="mt-6 font-mono text-[0.58rem] leading-relaxed text-white/30">
+      <p className="mt-6 font-mono text-[0.6875rem] leading-relaxed text-white/30">
         These are the only flags this app has. They are declared in code, so a
         switch here always matches something the app actually asks about — a
         name typed by hand could never do that, and would read as off for ever

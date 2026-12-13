@@ -114,6 +114,7 @@ export function LiturgyRail({
                 active={isOpen}
                 done={done}
                 tone={tone}
+                label={s.eyebrow}
                 onClick={() => go(i)}
               >
                 <Icon name={s.icon} size={15} />
@@ -148,6 +149,7 @@ export function LiturgyRail({
 
               {/* Station body — expanded only when in focus */}
               <div
+                {...shut(!isOpen)}
                 className={`grid transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isOpen ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                 }`}
@@ -198,7 +200,7 @@ export function LiturgyRail({
                         </div>
                       ))}
                     {s.note && (
-                      <p className="mt-3 font-mono text-[0.7rem] leading-relaxed text-muted">
+                      <p className="mt-3 font-mono text-xs leading-relaxed text-muted">
                         {s.note}
                       </p>
                     )}
@@ -258,6 +260,7 @@ export function LiturgyRail({
             active={open === AMEN}
             done={onSeal ? sealed : false}
             tone="accent"
+            label={finalEyebrow}
             onClick={() => go(AMEN)}
             glow={onSeal ? sealed : open >= AMEN}
           >
@@ -281,6 +284,7 @@ export function LiturgyRail({
           </button>
 
           <div
+            {...shut(open !== AMEN)}
             className={`grid transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
               open === AMEN ? "mt-2 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
             }`}
@@ -407,6 +411,7 @@ function Bead({
   done,
   tone,
   glow = false,
+  label,
   onClick,
   children,
 }: {
@@ -415,6 +420,8 @@ function Bead({
   done: boolean;
   tone: "accent" | "accent2";
   glow?: boolean;
+  /** The station's name: the bead shows only an icon. */
+  label: string;
   onClick: () => void;
   children: React.ReactNode;
 }) {
@@ -426,6 +433,7 @@ function Bead({
     <button
       type="button"
       onClick={onClick}
+      aria-label={label}
       aria-current={active ? "step" : undefined}
       className={`relative z-10 mt-[1.15rem] flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
         reached
@@ -465,7 +473,7 @@ function SongSheet({
             type="button"
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-accent"
+            className="tap inline-flex items-center gap-1.5 font-mono text-xs tracking-wide text-accent"
           >
             {open ? "Hide lyrics" : "Full lyrics"}
             <svg
@@ -489,7 +497,7 @@ function SongSheet({
             href={link.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 font-mono text-xs text-muted underline underline-offset-4 transition-colors hover:text-accent"
+            className="tap inline-flex items-center gap-1 font-mono text-xs text-muted underline underline-offset-4 transition-colors hover:text-accent"
           >
             {link.label} ↗
           </a>
@@ -498,6 +506,7 @@ function SongSheet({
 
       {hasLyrics && (
         <div
+          {...shut(!open)}
           className={`grid transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             open ? "mt-4 grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
           }`}
@@ -518,6 +527,16 @@ function SongSheet({
       )}
     </div>
   );
+}
+
+/**
+ * A folded station is invisible, so it must also be out of reach: without
+ * this, Tab walked into buttons nobody could see and screen readers read
+ * every closed station aloud. `inert` is passed as a string because React 18
+ * does not know the attribute.
+ */
+function shut(closed: boolean): Record<string, unknown> {
+  return closed ? { inert: "", "aria-hidden": true } : {};
 }
 
 function Check() {

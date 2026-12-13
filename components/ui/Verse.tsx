@@ -52,7 +52,7 @@ export function Verse({
       </blockquote>
       <figcaption
         className={
-          onBand ? "mt-3 font-serif text-sm italic opacity-75" : "eyebrow mt-3"
+          onBand ? "mt-3 font-serif text-sm italic" : "eyebrow mt-3"
         }
       >
         {reference}

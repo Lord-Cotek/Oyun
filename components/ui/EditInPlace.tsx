@@ -33,7 +33,7 @@ export function EditInPlace({
   action,
   word = "Edit",
   describe,
-  className = "font-mono text-[0.68rem] text-muted underline-offset-2 hover:text-accent hover:underline",
+  className = "tap font-mono text-xs text-muted underline-offset-2 hover:text-accent hover:underline",
 }: {
   fields: EditField[];
   hidden?: Record<string, string>;
@@ -116,7 +116,7 @@ export function EditInPlace({
                 className={input}
               />
             )}
-            {f.hint && <span className="mt-1 block font-mono text-[0.62rem] text-muted">{f.hint}</span>}
+            {f.hint && <span className="mt-1 block font-mono text-[0.6875rem] text-muted">{f.hint}</span>}
           </label>
         );
       })}
@@ -135,7 +135,7 @@ export function EditInPlace({
             setOpen(false);
             setError(null);
           }}
-          className="font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
+          className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
         >
           Cancel
         </button>

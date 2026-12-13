@@ -24,7 +24,7 @@ export function LessonView({ l, checklist, by }: { l: LessonShape; checklist?: R
   return (
     <article className="space-y-4">
       <div>
-        <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           {kindLabel(l.kind)}
           {by ? ` · from ${by}` : ""}
         </p>

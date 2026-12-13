@@ -122,7 +122,7 @@ export function ShareRegistry({
 
   return (
     <div className="rounded-2xl border border-border bg-bg p-4">
-      <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+      <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         The link to share
       </p>
       <p className="mt-2 break-all font-mono text-xs text-ink">{url}</p>
@@ -182,7 +182,7 @@ export function ShareRegistry({
             </Pressable>
             <a
               href="/registry/qr?format=svg"
-              className="rounded-lg px-2 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
+              className="rounded-lg px-2 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
             >
               SVG for printing
             </a>

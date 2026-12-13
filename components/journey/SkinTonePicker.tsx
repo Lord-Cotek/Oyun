@@ -12,7 +12,7 @@ export function SkinTonePicker({ value, chosen }: { value: ToneKey; chosen: bool
   const [pending, start] = useTransition();
   return (
     <fieldset className="mt-4">
-      <legend className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+      <legend className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         Baby&rsquo;s skin tone{!chosen && <span className="ml-2 normal-case tracking-normal text-accent">— choose one</span>}
       </legend>
       <div className="mt-2 flex flex-wrap items-center gap-2.5">
@@ -39,7 +39,7 @@ export function SkinTonePicker({ value, chosen }: { value: ToneKey; chosen: bool
             />
           );
         })}
-        <span className="font-mono text-[0.62rem] text-muted">{SKIN_TONES[current].label}</span>
+        <span className="font-mono text-[0.6875rem] text-muted">{SKIN_TONES[current].label}</span>
       </div>
     </fieldset>
   );

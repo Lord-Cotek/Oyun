@@ -105,7 +105,7 @@ export function ShareWithDoctor({ initialCode = "" }: { initialCode?: string }) 
           <div className="rounded-lg border border-accent/40 bg-accent/[0.06] p-4">
             <p className="eyebrow text-accent">Share with</p>
             <p className="mt-1 font-serif text-xl text-ink">{found.line}</p>
-            <button type="button" onClick={() => { setFound(null); setAgreed(false); }} className="mt-1 font-mono text-[0.7rem] text-muted underline underline-offset-2">
+            <button type="button" onClick={() => { setFound(null); setAgreed(false); }} className="tap mt-1 font-mono text-xs text-muted underline underline-offset-2">
               Not who you expected? Enter the code again
             </button>
           </div>
@@ -220,7 +220,7 @@ export function SharedDoctor({
                 router.refresh();
                 return r;
               }}
-              className="font-mono text-xs text-negative underline-offset-2 hover:underline"
+              className="tap font-mono text-xs text-negative underline-offset-2 hover:underline"
             />
           </div>
         </div>
@@ -303,7 +303,7 @@ export function InviteDoctorByEmail() {
             setNote("");
             setAgreed(false);
           }}
-          className="mt-2 font-mono text-[0.7rem] text-muted underline underline-offset-2"
+          className="tap mt-2 font-mono text-xs text-muted underline underline-offset-2"
         >
           Invite another doctor
         </button>
@@ -464,7 +464,7 @@ export function PendingInvite({
               router.refresh();
               return r;
             }}
-            className="font-mono text-xs text-negative underline-offset-2 hover:underline"
+            className="tap font-mono text-xs text-negative underline-offset-2 hover:underline"
           />
           {said && <span className={`font-mono text-xs ${said.ok ? "text-positive" : "text-negative"}`} role="status">{said.text}</span>}
         </div>

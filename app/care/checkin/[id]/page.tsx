@@ -68,16 +68,16 @@ export default async function OneCheckIn({
             <p className="eyebrow mb-2 text-muted">
               {mine ? "How you were" : `How ${c.userName ?? "she"} was`}
             </p>
-            <p className="font-serif text-2xl leading-snug text-ink">
+            <h1 className="font-serif text-2xl leading-snug text-ink">
               {mood.label}
-            </p>
+            </h1>
             <p className="mt-1 prose-serif-xs text-muted">{mood.blurb}</p>
             {c.note && (
               <p className="mt-4 whitespace-pre-wrap font-serif text-base leading-relaxed text-ink">
                 {c.note}
               </p>
             )}
-            <p className="mt-4 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+            <p className="mt-4 font-mono text-xs uppercase tracking-widest text-muted">
               {c.createdAt.toLocaleDateString(undefined, {
                 weekday: "long",
                 month: "short",

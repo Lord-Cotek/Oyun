@@ -80,10 +80,12 @@ export function InvitePanel({
           name="email"
           required
           placeholder="their@email.com"
+          aria-label="Their email"
           className="prose-serif-sm w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 text-ink placeholder:text-muted focus:border-accent focus:outline-none"
         />
         <select
           name="role"
+          aria-label="How they are part of your circle"
           defaultValue="PARTNER"
           className="w-full rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-sm text-ink focus:border-accent focus:outline-none"
         >
@@ -109,7 +111,7 @@ export function InvitePanel({
             Invite ready. We&rsquo;ve emailed it — or share this link directly:
           </p>
           <div className="mt-2 flex items-center gap-2">
-            <code className="min-w-0 flex-1 truncate rounded bg-bg px-2 py-1.5 font-mono text-[0.68rem] text-ink">
+            <code className="min-w-0 flex-1 truncate rounded bg-bg px-2 py-1.5 font-mono text-xs text-ink">
               {link}
             </code>
             <button
@@ -122,7 +124,7 @@ export function InvitePanel({
                   /* clipboard may be unavailable */
                 }
               }}
-              className="shrink-0 rounded px-2 py-1.5 font-mono text-[0.68rem] text-accent hover:underline"
+              className="shrink-0 rounded px-2 py-1.5 font-mono text-xs text-accent hover:underline"
             >
               {copied ? "Copied" : "Copy"}
             </button>

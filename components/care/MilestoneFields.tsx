@@ -89,6 +89,7 @@ export function MilestoneFields({
         name="note"
         defaultValue={defaults?.note ?? ""}
         placeholder="A note to remember it by (optional)"
+        aria-label="A note to remember it by (optional)"
         className={inputClass}
       />
 
@@ -104,7 +105,7 @@ export function MilestoneFields({
                   alt={`Photo ${i + 1} of ${existingPhotoUrls.length} already on this milestone`}
                   className="h-16 w-16 rounded-lg border border-border object-cover"
                 />
-                <span className="flex items-center gap-1 font-mono text-[0.62rem] text-muted">
+                <span className="flex items-center gap-1 font-mono text-[0.6875rem] text-muted">
                   <input
                     type="checkbox"
                     name="removePhoto"

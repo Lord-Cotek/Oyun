@@ -11,7 +11,7 @@ export function LessonChecklist({ lessonId, items, initial }: { lessonId: string
   const [, start] = useTransition();
   return (
     <div className="max-w-prose">
-      <p className="mb-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted" data-testid="check-count">
+      <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted" data-testid="check-count">
         {on.length} of {items.length} done
       </p>
       <ul className="divide-y divide-border/60">

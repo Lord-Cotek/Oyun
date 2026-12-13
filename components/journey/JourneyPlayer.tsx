@@ -623,7 +623,7 @@ export function JourneyPlayer({
   return (
     <div role="dialog" aria-modal="true" aria-label="Play the journey" className="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-[#1c120a]/95 px-4 py-6 backdrop-blur-sm">
       <div className="flex w-full max-w-[400px] items-center justify-between gap-2 pb-3">
-        <p className="font-mono text-[0.62rem] uppercase tracking-widest text-[#f3d9b5]/70">The whole journey · up to today</p>
+        <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-[#f3d9b5]/70">The whole journey · up to today</p>
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -645,7 +645,7 @@ export function JourneyPlayer({
         {moment && !recording && (
           <div className="pointer-events-none absolute inset-x-0 top-4 flex justify-center px-4">
             <p className="animate-fade-up rounded-full bg-black/45 px-4 py-2 text-center font-serif text-base text-white shadow-lg backdrop-blur-sm">
-              ★ {moment.title} <span className="font-mono text-[0.6rem] uppercase tracking-widest text-white/75">· {moment.date}</span>
+              ★ {moment.title} <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/75">· {moment.date}</span>
             </p>
           </div>
         )}
@@ -653,9 +653,9 @@ export function JourneyPlayer({
           <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 via-black/25 to-transparent px-5 pb-4 pt-16">
             <p className="font-serif text-3xl leading-none text-white drop-shadow">
               {heading}
-              {atEnd && <span className="ml-2 rounded-full bg-white/20 px-2 py-0.5 align-middle font-mono text-[0.6rem] uppercase tracking-widest">Today</span>}
+              {atEnd && <span className="ml-2 rounded-full bg-white/20 px-2 py-0.5 align-middle font-mono text-[0.6875rem] uppercase tracking-widest">Today</span>}
             </p>
-            {sizeLine && <p className="mt-1.5 font-mono text-[0.6rem] uppercase tracking-widest text-[#ffe9c9]/90">{sizeLine}</p>}
+            {sizeLine && <p className="mt-1.5 font-mono text-[0.6875rem] uppercase tracking-widest text-[#ffe9c9]/90">{sizeLine}</p>}
             <p className="mt-1.5 line-clamp-3 min-h-[3.6em] prose-serif-xs text-white/90 drop-shadow">{sub}</p>
           </div>
         )}
@@ -721,8 +721,8 @@ export function JourneyPlayer({
           </>
         )}
       </div>
-      {notice && <p role="status" className="mt-2 font-mono text-[0.62rem] text-[#ffd99a]">{notice}</p>}
-      <p className="mt-2 max-w-[400px] text-center font-mono text-[0.6rem] text-[#f3d9b5]/55">
+      {notice && <p role="status" className="mt-2 font-mono text-[0.6875rem] text-[#ffd99a]">{notice}</p>}
+      <p className="mt-2 max-w-[400px] text-center font-mono text-[0.6875rem] text-[#f3d9b5]/55">
         {today ? `Up to ${today.label.toLowerCase()} — nothing ahead of you is shown.` : ""} Pictures are drawn to show growth, not to scale.
       </p>
     </div>

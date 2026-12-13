@@ -81,7 +81,7 @@ export function Reactions({
         );
       })}
       {slipped && (
-        <p role="status" className="w-full font-mono text-[0.68rem] text-muted">
+        <p role="status" className="w-full font-mono text-xs text-muted">
           {slipped}
         </p>
       )}

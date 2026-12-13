@@ -210,7 +210,7 @@ export function DiaryBook({
       />
 
       {picked && (
-        <div className="mt-5 rounded-xl border border-border bg-bg/40 p-4">
+        <div className="mt-5 rounded-xl bg-bg/60 p-4">
           <p className="font-serif text-lg text-ink">
             {new Date(`${picked}T00:00:00.000Z`).toLocaleDateString("en-GB", {
               weekday: "long",
@@ -232,12 +232,12 @@ export function DiaryBook({
                     {d.label}
                   </span>
                   {d.hasTime && (
-                    <span className="font-mono text-[0.66rem] text-accent">
+                    <span className="font-mono text-xs text-accent">
                       {clockRange(d.atISO, d.endsAtISO)}
                     </span>
                   )}
                   {d.where && (
-                    <span className="font-mono text-[0.66rem] text-muted">
+                    <span className="font-mono text-xs text-muted">
                       {plainLinks(d.where)}
                     </span>
                   )}
@@ -255,7 +255,7 @@ export function DiaryBook({
                   setAdding("appointment");
                   setEditingId(null);
                 }}
-                className="rounded-lg border border-border px-3 py-2 font-mono text-[0.68rem] text-ink transition-colors hover:border-accent hover:text-accent"
+                className="rounded-lg border border-border px-3 py-2 font-mono text-xs text-ink transition-colors hover:border-accent hover:text-accent"
               >
                 + An appointment
               </button>
@@ -266,7 +266,7 @@ export function DiaryBook({
                   setAdding("event");
                   setEditingId(null);
                 }}
-                className="rounded-lg border border-border px-3 py-2 font-mono text-[0.68rem] text-ink transition-colors hover:border-accent hover:text-accent"
+                className="rounded-lg border border-border px-3 py-2 font-mono text-xs text-ink transition-colors hover:border-accent hover:text-accent"
               >
                 + A day of your own
               </button>
@@ -275,7 +275,7 @@ export function DiaryBook({
 
           {canEdit && adding === "appointment" && (
             <div className="mt-4 rounded-xl border border-accent/30 bg-accent/[0.05] p-4">
-              <p className="mb-3 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+              <p className="mb-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 A scan, a check, a clinic
               </p>
               {apptError && (
@@ -303,7 +303,7 @@ export function DiaryBook({
 
           {canEdit && adding === "event" && (
             <div className="mt-4 rounded-xl border border-accent/30 bg-accent/[0.05] p-4">
-              <p className="mb-3 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+              <p className="mb-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 A class, a shower, people coming
               </p>
               <EventForm
@@ -393,7 +393,7 @@ function EventForm({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className="block">
-          <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             The day
           </span>
           <input
@@ -405,7 +405,7 @@ function EventForm({
           />
         </label>
         <label className="block">
-          <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             From (blank if none)
           </span>
           <input
@@ -419,7 +419,7 @@ function EventForm({
             what makes the entry in their own calendar the right length, rather
             than a two-hour guess. */}
         <label className="block">
-          <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             Until (optional)
           </span>
           <input
@@ -433,7 +433,7 @@ function EventForm({
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             What kind of day
           </span>
           <select
@@ -450,7 +450,7 @@ function EventForm({
           </select>
         </label>
         <label className="block">
-          <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             Where
           </span>
           <input
@@ -481,11 +481,11 @@ function EventForm({
           type="checkbox"
           name="surprise"
           defaultChecked={day?.surprise ?? false}
-          className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
+          className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
         />
         <span className="prose-serif-xs text-muted">
           Keep it a surprise
-          <span className="block text-[0.66rem] text-muted/80">
+          <span className="block text-xs text-muted">
             Nobody else sees this day &mdash; not in the diary, not on the home
             page, not in a reminder. You can still send an invitation and take
             replies, and you can let somebody in to help you plan it. The
@@ -507,7 +507,7 @@ function EventForm({
         <button
           type="button"
           onClick={onDone}
-          className="font-mono text-xs text-muted hover:text-ink"
+          className="tap font-mono text-xs text-muted hover:text-ink"
         >
           Cancel
         </button>
@@ -574,7 +574,7 @@ export function OwnDays({
       </p>
 
       {adding && (
-        <div className="mt-5 rounded-xl border border-accent/30 bg-accent/[0.05] p-5">
+        <div className="mt-5 rounded-xl bg-accent/[0.08] p-5">
           <EventForm
             onDone={() => setAdding(false)}
             defaultDate={null}
@@ -611,7 +611,7 @@ export function OwnDays({
                     >
                       {dayWords(d.daysAway)}
                     </p>
-                    <p className="font-mono text-[0.66rem] text-muted">
+                    <p className="font-mono text-xs text-muted">
                       {longDate(d.atISO, d.hasTime, d.endsAtISO)}
                     </p>
                   </div>
@@ -621,14 +621,14 @@ export function OwnDays({
                   {/* First thing after the name, because it is what somebody
                       needs reminding of before they mention it at dinner. */}
                   {d.surprise && (
-                    <p className="mt-1 inline-block rounded-md border border-accent/40 px-1.5 py-0.5 font-mono text-[0.56rem] uppercase tracking-widest text-accent">
+                    <p className="mt-1 inline-block rounded-md border border-accent/40 px-1.5 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                       {d.inOnIt.length > 0
                         ? `A surprise — ${d.inOnIt.length + 1} of you`
                         : "A surprise — only you"}
                     </p>
                   )}
                   {d.where && (
-                    <p className="mt-0.5 font-mono text-[0.7rem] text-muted">
+                    <p className="mt-0.5 font-mono text-xs text-muted">
                       <Linked text={d.where} />
                     </p>
                   )}
@@ -639,7 +639,7 @@ export function OwnDays({
                   )}
 
                   {d.invite && !d.invite.revoked && (
-                    <p className="mt-1.5 font-mono text-[0.66rem] text-accent">
+                    <p className="mt-1.5 font-mono text-xs text-accent">
                       {inviteSummary(d.invite)}
                     </p>
                   )}
@@ -667,7 +667,7 @@ export function OwnDays({
                           setEditingId(d.sourceId);
                           setAdding(false);
                         }}
-                        className="font-mono text-[0.68rem] text-accent underline underline-offset-4"
+                        className="tap font-mono text-xs text-accent underline underline-offset-4"
                       >
                         Edit
                       </button>
@@ -677,7 +677,7 @@ export function OwnDays({
                           setInvitingId(invitingId === d.sourceId ? null : d.sourceId)
                         }
                         aria-expanded={invitingId === d.sourceId}
-                        className="font-mono text-[0.68rem] text-accent underline underline-offset-4"
+                        className="tap font-mono text-xs text-accent underline underline-offset-4"
                       >
                         {d.invite ? "Invitation" : "Invite people"}
                       </button>
@@ -694,7 +694,7 @@ export function OwnDays({
                             : "This cannot be undone.",
                           confirmWord: "Remove the day",
                         }}
-                        className="font-mono text-[0.68rem] text-muted underline underline-offset-4 hover:text-ink"
+                        className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-ink"
                       />
                     </div>
                   )}

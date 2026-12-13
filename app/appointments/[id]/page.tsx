@@ -63,10 +63,10 @@ export default async function OneAppointmentPage({
           {/* Said once in plain words above the card, because somebody who
               opened a reminder wants the answer to "when is it" before they
               have read anything else. */}
-          <p className="font-serif text-xl leading-snug text-ink">
+          <h1 className="font-serif text-xl leading-snug text-ink">
             {appointmentTitle(a.kind, a.title)}
-          </p>
-          <p className="mt-1 mb-5 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+          </h1>
+          <p className="mt-1 mb-5 font-mono text-xs uppercase tracking-widest text-muted">
             {dayLabel(new Date(a.at), new Date())}
             {timeLabel(new Date(a.at), a.hasTime)
               ? ` · ${timeLabel(new Date(a.at), a.hasTime)}`

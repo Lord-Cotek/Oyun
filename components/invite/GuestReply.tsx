@@ -136,7 +136,7 @@ export function GuestReply({
       </div>
 
       <label className="block">
-        <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+        <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           Your name
         </span>
         <input
@@ -153,7 +153,7 @@ export function GuestReply({
         <button
           type="button"
           onClick={() => setMore(true)}
-          className="font-mono text-[0.68rem] text-accent underline underline-offset-4"
+          className="tap font-mono text-xs text-accent underline underline-offset-4"
         >
           + Bringing others, a reminder, or a word to them
         </button>
@@ -165,7 +165,7 @@ export function GuestReply({
               cannot come is the app not listening. */}
           {allowPlusOnes && answer !== "NO" && (
             <label className="block">
-              <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+              <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 How many of you, counting yourself
               </span>
               <input
@@ -184,7 +184,7 @@ export function GuestReply({
               app collecting something it has no use for. */}
           {answer !== "NO" && (
             <label className="block">
-              <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+              <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 Email, for the details and a reminder
               </span>
               <input
@@ -205,7 +205,7 @@ export function GuestReply({
           )}
 
           <label className="block">
-            <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+            <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               Anything to say
             </span>
             <textarea
@@ -236,7 +236,7 @@ export function GuestReply({
           {busy ? "Sending…" : mine ? "Change my answer" : "Send my answer"}
         </button>
         {!answer && (
-          <span className="font-mono text-[0.68rem] text-muted">
+          <span className="font-mono text-xs text-muted">
             Choose one above first.
           </span>
         )}
@@ -252,7 +252,7 @@ export function GuestReply({
               await withdraw(slug);
               setBusy(false);
             }}
-            className="font-mono text-[0.68rem] text-muted underline underline-offset-4 hover:text-ink"
+            className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-ink"
           />
         )}
       </div>

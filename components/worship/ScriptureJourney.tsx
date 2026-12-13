@@ -125,12 +125,12 @@ export function ScriptureJourney({
                 </button>
               ))}
             </div>
-            <p className="mt-2 font-mono text-[0.7rem] leading-relaxed text-muted">
+            <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
               {scopeLabels[scope].blurb}
             </p>
           </div>
         ) : (
-          <p className="mt-4 rounded-lg border border-border bg-bg/60 px-4 py-3 text-[0.72rem] leading-relaxed text-muted">
+          <p className="mt-4 rounded-lg border border-border bg-bg/60 px-4 py-3 text-xs leading-relaxed text-muted">
             {/* Named no role on purpose. This line is read by anybody who does
                 not keep the shared journey — in Oyun that includes somebody in
                 the circle, who cannot see the family's plan at all, and
@@ -156,11 +156,11 @@ export function ScriptureJourney({
                 <span className="min-w-0">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-serif text-lg text-ink">{p.title}</span>
-                    <span className="font-mono text-[0.6rem] uppercase tracking-widest text-accent">
+                    <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                       {p.scope}
                     </span>
                     {current && (
-                      <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[0.55rem] uppercase tracking-widest text-accent">
+                      <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                         Current
                       </span>
                     )}
@@ -168,7 +168,7 @@ export function ScriptureJourney({
                   <span className="mt-1 block prose-serif-xs text-muted">
                     {p.blurb}
                   </span>
-                  <span className="mt-2 block font-mono text-[0.65rem] uppercase tracking-widest text-muted/80">
+                  <span className="mt-2 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                     {p.total} readings · {p.pace}
                   </span>
                 </span>
@@ -187,7 +187,7 @@ export function ScriptureJourney({
           <button
             type="button"
             onClick={() => setPicking(false)}
-            className="mt-5 font-mono text-xs text-muted underline underline-offset-4 hover:text-ink"
+            className="tap mt-5 font-mono text-xs text-muted underline underline-offset-4 hover:text-ink"
           >
             ← Keep my current journey
           </button>
@@ -230,7 +230,7 @@ export function ScriptureJourney({
         <button
           type="button"
           onClick={() => setPicking(true)}
-          className="font-mono text-[0.68rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
+          className="tap font-mono text-xs uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
         >
           Change
         </button>
@@ -239,7 +239,7 @@ export function ScriptureJourney({
       {switchTo && (
         <Link
           href={switchTo.href}
-          className="mt-3 inline-block font-mono text-[0.7rem] text-accent underline underline-offset-4 hover:text-accent-deep"
+          className="tap mt-3 font-mono text-xs text-accent underline underline-offset-4 hover:text-accent-deep"
         >
           {switchTo.label} →
         </Link>
@@ -247,7 +247,7 @@ export function ScriptureJourney({
 
       {/* progress */}
       <div className="mt-4">
-        <div className="mb-1.5 flex items-center justify-between font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+        <div className="mb-1.5 flex items-center justify-between font-mono text-xs uppercase tracking-widest text-muted">
           <span>
             {state.done} of {state.total} · {state.scope}
           </span>
@@ -273,7 +273,7 @@ export function ScriptureJourney({
                 text={`${chapter.ref} — today's reading.`}
               />
             ) : (
-              <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+              <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 Today&rsquo;s reading
               </span>
             )}
@@ -281,7 +281,7 @@ export function ScriptureJourney({
           {/* Orientation, so a chapter of Habakkuk never arrives bare. */}
           {chapter.intro && (
             <details className="group mb-4 rounded-lg border border-border bg-surface/60 p-4">
-              <summary className="cursor-pointer list-none font-mono text-[0.66rem] leading-relaxed text-muted marker:content-['']">
+              <summary className="cursor-pointer list-none font-mono text-xs leading-relaxed text-muted marker:content-['']">
                 <span className="text-ink/80">{chapter.bookName}</span> —{" "}
                 {chapter.intro.what}
                 <span className="ml-1 text-accent group-open:hidden">
@@ -321,7 +321,7 @@ export function ScriptureJourney({
                 type="button"
                 disabled={pending}
                 onClick={() => start(() => onUndo(track))}
-                className="font-mono text-xs text-muted underline underline-offset-4 hover:text-ink disabled:opacity-50"
+                className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-ink disabled:opacity-50"
               >
                 Undo last
               </button>
@@ -342,7 +342,7 @@ function ChapterText({ verses }: { verses: string[] }) {
       <div className="space-y-1.5 whitespace-pre-line font-mono text-[0.82rem] leading-relaxed text-ink/90">
         {shown.map((v, i) => (
           <p key={i}>
-            <span className="mr-1 select-none align-super font-sans text-[0.6rem] text-accent">
+            <span className="mr-1 select-none align-super font-sans text-[0.6875rem] text-accent">
               {i + 1}
             </span>
             {v}
@@ -353,7 +353,7 @@ function ChapterText({ verses }: { verses: string[] }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-3 font-mono text-xs text-accent underline underline-offset-4"
+          className="tap mt-3 font-mono text-xs text-accent underline underline-offset-4"
         >
           Read all {verses.length} verses
         </button>
@@ -366,10 +366,10 @@ function ChapterText({ verses }: { verses: string[] }) {
 function IntroLine({ label, body }: { label: string; body: string }) {
   return (
     <div>
-      <dt className="font-mono text-[0.56rem] uppercase tracking-widest text-accent">
+      <dt className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
         {label}
       </dt>
-      <dd className="mt-0.5 font-mono text-[0.66rem] leading-relaxed text-muted">
+      <dd className="mt-0.5 font-mono text-xs leading-relaxed text-muted">
         {body}
       </dd>
     </div>

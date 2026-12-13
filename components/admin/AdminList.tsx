@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { addAdmin, removeAdmin } from "@/app/admintc/actions";
 
 const btn =
-  "rounded border border-white/20 px-3 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white disabled:opacity-40";
+  "rounded border border-white/20 px-3 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white disabled:opacity-40";
 
 /** Ordinary admins — the ones a super admin has let in. */
 export function AdminList({
@@ -21,19 +21,19 @@ export function AdminList({
 
   return (
     <section>
-      <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+      <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/60">
         Admins
       </h2>
 
       {rows.length === 0 ? (
-        <p className="mt-2 font-mono text-xs text-white/40">Nobody yet.</p>
+        <p className="mt-2 font-mono text-xs text-white/60">Nobody yet.</p>
       ) : (
         <ul className="mt-3 divide-y divide-white/10 rounded border border-white/10">
           {rows.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div>
                 <p className="font-mono text-xs text-white">{r.email}</p>
-                <p className="mt-0.5 font-mono text-[0.58rem] text-white/35">
+                <p className="mt-0.5 font-mono text-[0.6875rem] text-white/35">
                   added {r.when}
                   {r.addedBy && ` by ${r.addedBy}`}
                   {r.label && ` · ${r.label}`}
@@ -53,7 +53,7 @@ export function AdminList({
                           else setError(res.error);
                         })
                       }
-                      className="rounded border border-red-400/40 px-3 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-red-300 hover:border-red-400"
+                      className="rounded border border-red-400/40 px-3 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-red-300 hover:border-red-400"
                     >
                       Yes, remove {r.email}
                     </button>

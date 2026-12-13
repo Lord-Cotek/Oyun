@@ -108,7 +108,7 @@ export function CalendarMonth({
               onMonthChange(monthStart(now));
               onSelect(ymd(now));
             }}
-            className="font-mono text-[0.68rem] text-accent underline underline-offset-4"
+            className="tap font-mono text-xs text-accent underline underline-offset-4"
           >
             Back to today
           </button>
@@ -120,7 +120,7 @@ export function CalendarMonth({
           <div
             key={w}
             aria-hidden
-            className="pb-1 text-center font-mono text-[0.58rem] uppercase tracking-widest text-muted"
+            className="pb-1 text-center font-mono text-[0.6875rem] uppercase tracking-widest text-muted"
           >
             {w.slice(0, 1)}
           </div>
@@ -157,7 +157,7 @@ export function CalendarMonth({
                   : c.isToday
                     ? "border-accent/60 bg-bg text-ink"
                     : "border-transparent bg-bg/40 hover:border-border",
-                c.inMonth ? "" : "opacity-35",
+                c.inMonth ? "" : "border-transparent",
               ].join(" ")}
             >
               <span
@@ -186,7 +186,7 @@ export function CalendarMonth({
                     ))}
                   </>
                 ) : (
-                  <i className="block font-mono text-[0.55rem] not-italic leading-none text-accent tabular-nums">
+                  <i className="block font-mono text-[0.6875rem] not-italic leading-none text-accent tabular-nums">
                     {total}
                   </i>
                 )}

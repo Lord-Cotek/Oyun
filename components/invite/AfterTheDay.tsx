@@ -87,7 +87,7 @@ export function AfterTheDay({
                   })
                 }
                 aria-label="Remove this photo"
-                className="absolute right-1 top-1 rounded-full bg-bg/90 px-2 py-0.5 font-mono text-[0.6rem] text-ink"
+                className="absolute right-1 top-1 rounded-full bg-bg/90 px-2 py-0.5 font-mono text-[0.6875rem] text-ink"
               >
                 ✕
               </button>
@@ -112,7 +112,7 @@ export function AfterTheDay({
       )}
 
       <label className="mt-4 block">
-        <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+        <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           Your thank-you for coming
         </span>
         <textarea
@@ -137,14 +137,14 @@ export function AfterTheDay({
             router.refresh();
           })
         }
-        className="mt-1 font-mono text-[0.68rem] text-accent underline underline-offset-4 disabled:text-muted disabled:no-underline"
+        className="tap mt-1 font-mono text-xs text-accent underline underline-offset-4 disabled:text-muted disabled:no-underline"
       >
         {saved ? "Saved" : "Save the thank-you"}
       </button>
 
       {(photos.length > 0 || (note ?? "").trim()) && (
         <div className="mt-4 border-t border-border/70 pt-3">
-          <p className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">Send it</p>
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Send it</p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(message)}`}
@@ -206,7 +206,7 @@ export function AfterTheDay({
             </div>
           )}
           {said && (
-            <p role="status" className={`mt-2 font-mono text-[0.66rem] ${said.ok ? "text-positive" : "text-negative"}`}>
+            <p role="status" className={`mt-2 font-mono text-xs ${said.ok ? "text-positive" : "text-negative"}`}>
               {said.text}
             </p>
           )}

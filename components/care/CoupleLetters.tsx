@@ -131,7 +131,7 @@ export function CoupleLetters({
                     {l.body}
                   </p>
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+                    <p className="font-mono text-xs uppercase tracking-widest text-muted">
                       {mine ? "You" : l.authorName?.trim() || spouseFallback} ·{" "}
                       {new Date(l.createdAt).toLocaleDateString(undefined, {
                         month: "short",

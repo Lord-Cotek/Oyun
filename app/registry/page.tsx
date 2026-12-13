@@ -272,7 +272,7 @@ export default async function RegistryPage() {
               : "One list, one link. Add anything with an address, and the things no shop sells."
           }
           aside={
-            <div className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+            <div className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               <p>
                 {asked.length} {asked.length === 1 ? "thing" : "things"} on the
                 list

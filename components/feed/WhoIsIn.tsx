@@ -41,7 +41,7 @@ export function WhoIsIn({
               disabled={blocked || (full && !on)}
               title={blocked ? `${o.name} can't see "just us" posts` : undefined}
               onClick={() => toggle(o.key)}
-              className={`inline-flex min-h-9 items-center rounded-full border px-3 font-mono text-[0.68rem] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+              className={`inline-flex min-h-9 items-center rounded-full border px-3 font-mono text-xs transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
                 on ? "border-accent bg-accent/10 text-accent" : "border-border text-muted hover:text-ink"
               }`}
             >
@@ -51,7 +51,7 @@ export function WhoIsIn({
           );
         })}
       </div>
-      <p className="mt-2 font-mono text-[0.6rem] leading-relaxed text-muted">
+      <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
         {told > 0
           ? `${told === 1 ? "The member" : `The ${told} members`} you tag will be told. Anyone tagged can take their tag off.`
           : "Members you tag are told; children and relatives gather the post on their own page."}

@@ -143,15 +143,15 @@ export function BabyLog({
       <div className="grid grid-cols-3 gap-2" data-testid="log-counts">
         <div className={stat}>
           <p className="font-serif text-2xl tabular-nums text-ink">{counts ? counts.feeds : "–"}</p>
-          <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted">Feeds today</p>
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Feeds today</p>
         </div>
         <div className={stat}>
           <p className="font-serif text-2xl tabular-nums text-ink">{counts ? counts.wet : "–"}</p>
-          <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted">Wet</p>
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Wet</p>
         </div>
         <div className={stat}>
           <p className="font-serif text-2xl tabular-nums text-ink">{counts ? counts.dirty : "–"}</p>
-          <p className="font-mono text-[0.58rem] uppercase tracking-widest text-muted">Dirty</p>
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Dirty</p>
         </div>
       </div>
       <p className="mt-2 prose-serif-xs text-muted" data-testid="log-last" aria-live="polite">
@@ -160,7 +160,7 @@ export function BabyLog({
       </p>
 
       <div className="mt-4">
-        <p className="mb-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">A feed</p>
+        <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">A feed</p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {FEED_HOWS.map((h) => (
             <button key={h} type="button" onClick={() => add("FEED", h)} className={btn}>
@@ -168,7 +168,7 @@ export function BabyLog({
             </button>
           ))}
         </div>
-        <p className="mb-2 mt-4 font-mono text-[0.62rem] uppercase tracking-widest text-muted">A nappy</p>
+        <p className="mb-2 mt-4 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">A nappy</p>
         <div className="grid grid-cols-2 gap-2">
           <button type="button" onClick={() => add("WET", null)} className={btn}>
             Wet
@@ -189,7 +189,7 @@ export function BabyLog({
             className="rounded-lg border border-border bg-bg px-2 py-1.5 font-mono text-sm text-ink focus:border-accent focus:outline-none"
           />
           {earlier && (
-            <button type="button" onClick={() => setEarlier("")} className="font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4">
+            <button type="button" onClick={() => setEarlier("")} className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4">
               Now instead
             </button>
           )}
@@ -201,7 +201,7 @@ export function BabyLog({
       {shown.length > 0 && today !== null && (
         <div className="mt-5">
           <div className="mb-1 flex items-baseline justify-between gap-3">
-            <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">Today and yesterday</p>
+            <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Today and yesterday</p>
             <ConfirmButton
               press="none"
               word="Clear the log"
@@ -215,7 +215,7 @@ export function BabyLog({
                 setEntries([]);
                 router.refresh();
               }}
-              className="py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
+              className="py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
             />
           </div>
           <ul className="overflow-hidden rounded-2xl border border-border bg-surface">
