@@ -52,7 +52,7 @@ export function YearStrip({
             className={chip(active === y.year)}
           >
             <span aria-hidden="true">{y.year}</span>
-            <span aria-hidden="true" className="ml-1.5 text-[0.6875rem] opacity-60">
+            <span aria-hidden="true" className="ml-1.5 text-[0.6875rem]">
               {y.posts}
             </span>
           </Link>

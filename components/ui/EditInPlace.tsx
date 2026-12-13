@@ -50,7 +50,7 @@ export function EditInPlace({
 
   if (!open) {
     return (
-      <button type="button" className={className} aria-label={`${word} ${describe}`} onClick={() => setOpen(true)}>
+      <button type="button" className={`tap ${className}`} aria-label={`${word} ${describe}`} onClick={() => setOpen(true)}>
         {word}
       </button>
     );

@@ -1,12 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+
+// useLayoutEffect warns on the server; fall back to useEffect there.
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 /**
- * Scroll-triggered reveal — fades and rises its children into place the first
+ * Scroll-triggered reveal: fades and rises its children into place the first
  * time they enter the viewport. Pass an incrementing `delay` to stagger a row
- * or list. Honours prefers-reduced-motion (globals.css neutralises the
- * transition, so content simply appears).
+ * or list.
+ *
+ * Content is visible by default. The server renders it plainly, and it is only
+ * held back once the browser has checked that it starts below the fold, so a
+ * page with no script, a failed script or reduced motion still shows
+ * everything. Anything already on screen at load just stays put. The observer
+ * fires as soon as any part of the block enters the view, so a block taller
+ * than the screen (a long liturgy, a marriage reading) still reveals.
  */
 export function Reveal({
   children,
@@ -20,36 +29,43 @@ export function Reveal({
   once?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  const [state, setState] = useState<"static" | "hidden" | "shown">("static");
 
-  useEffect(() => {
+  useIsoLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    // Already on screen: leave it alone rather than blink it out and back.
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+
+    setState("hidden");
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setShown(true);
+          setState("shown");
           if (once) io.disconnect();
         } else if (!once) {
-          setShown(false);
+          setState("hidden");
         }
       },
-      // Any part in view counts. A ratio threshold never fires for a section
-      // taller than the screen divided by that ratio, which left long worship
-      // and journey sections invisible for good.
-      { threshold: 0, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0, rootMargin: "0px 0px -8% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
   }, [once]);
 
+  const motion =
+    state === "static"
+      ? ""
+      : `transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          state === "shown" ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"
+        }`;
+
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-        shown ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"
-      } motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${className}`}
+      style={state === "static" ? undefined : { transitionDelay: `${delay}ms` }}
+      className={`${motion} ${className}`.trim()}
     >
       {children}
     </div>

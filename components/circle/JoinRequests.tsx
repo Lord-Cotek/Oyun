@@ -127,7 +127,7 @@ function Ask({
           {ask.relation} · {askedAgo(ask.createdAt)}
         </span>
       </div>
-      <p className="mt-1 break-all font-mono text-[0.6875rem] text-muted">
+      <p className="mt-1 break-all font-mono text-xs text-muted">
         {ask.email}
       </p>
       {ask.hasAccount && (

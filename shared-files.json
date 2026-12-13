@@ -24,7 +24,12 @@
     "",
     "One pair lives under two names: the reminder rules are lib/reminders.ts",
     "in Ìdílé and lib/nudges.ts in Oyun, because each file is named for what",
-    "its own app calls the thing. `pair` names both."
+    "its own app calls the thing. `pair` names both.",
+    "",
+    "Two routes left the list on 2026-12-13: app/api/cron/morning/route.ts and",
+    "app/api/blob/upload/route.ts. Oyun's doulas send class reminders from the",
+    "morning run and upload PDF handouts; Ìdílé has neither, so each app's copy",
+    "is its own. The feed's composer is labelled for each app's reader."
   ],
   "substitutions": [
     [
@@ -96,7 +101,15 @@
       "code": true
     },
     "components/dates/CalendarMonth.tsx",
-    "components/feed/Feed.tsx",
+    {
+      "path": "components/feed/Feed.tsx",
+      "substitutions": [
+        [
+          "Write something for the house",
+          "Your post"
+        ]
+      ]
+    },
     "components/feed/ReactionRow.tsx",
     {
       "path": "components/feed/YearStrip.tsx",
@@ -198,7 +211,6 @@
     "components/ui/Linked.tsx",
     "app/time-zone-actions.ts",
     "components/KnowTheHour.tsx",
-    "app/api/cron/morning/route.ts",
     "components/share/ClaimYours.tsx",
     "lib/notify-href.ts",
     "lib/day-words.ts",
@@ -239,7 +251,6 @@
     "lib/unsubscribe.ts",
     "lib/push-endpoint.ts",
     "app/api/push/subscribe/route.ts",
-    "app/api/blob/upload/route.ts",
     "lib/health.ts",
     "lib/handover-bundle.ts",
     "components/feed/TaggedPosts.tsx",

@@ -72,7 +72,7 @@ export function SharedList({
             }}
             className="rounded-lg border border-border px-4 py-2 font-mono text-xs text-muted transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
           />
-          <p className="font-mono text-[0.6875rem] text-muted">
+          <p className="font-mono text-xs text-muted">
             {openCount} {openCount === 1 ? "link is" : "links are"} open
           </p>
         </div>

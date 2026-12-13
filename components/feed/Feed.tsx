@@ -1364,6 +1364,7 @@ function PostItem({
       {editing ? (
         <div className="mt-3">
           <textarea
+            aria-label="Edit this post"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             rows={3}
@@ -2014,8 +2015,8 @@ function EditMedia({
         </div>
       )}
 
-      <input ref={photoRef} type="file" accept={PHOTO_ACCEPT} multiple className="sr-only" onChange={(e) => void addFiles(e.target.files)} />
-      <input ref={videoRef} type="file" accept={VIDEO_ACCEPT} multiple className="sr-only" onChange={(e) => void addFiles(e.target.files)} />
+      <input ref={photoRef} type="file" accept={PHOTO_ACCEPT} multiple aria-label="Add photos" tabIndex={-1} className="sr-only" onChange={(e) => void addFiles(e.target.files)} />
+      <input ref={videoRef} type="file" accept={VIDEO_ACCEPT} multiple aria-label="Add videos" tabIndex={-1} className="sr-only" onChange={(e) => void addFiles(e.target.files)} />
       <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
         <button
           type="button"

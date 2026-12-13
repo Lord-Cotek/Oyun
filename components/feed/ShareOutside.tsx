@@ -150,7 +150,7 @@ function Hellos({
                   ))}
                 </div>
                 {error && (
-                  <p className="mt-2 font-mono text-[0.6875rem] text-negative">
+                  <p className="mt-2 font-mono text-xs text-negative">
                     {error}
                   </p>
                 )}
@@ -320,7 +320,7 @@ export function ShareOutside({
             </>
           ) : (
             <>
-              <p className="mb-2 break-all rounded-lg border border-border bg-surface p-2.5 font-mono text-[0.6875rem] text-ink">
+              <p className="mb-2 break-all rounded-lg border border-border bg-surface p-2.5 font-mono text-xs text-ink">
                 {url}
               </p>
               <div className="flex flex-wrap items-center gap-2">

@@ -57,7 +57,7 @@ export function ActionTile({
         FILLS[((tone % 4) + 4) % 4]
       } ${className}`}
     >
-      <span className="opacity-85">
+      <span>
         <Icon name={icon} size={26} />
       </span>
       <span>

@@ -43,7 +43,7 @@ export default function UnsubscribePage({
           <UnsubscribeButton u={u} k={k!} t={t} />
           <p className="mt-6 font-mono text-xs text-muted">
             You can turn it back on any time in{" "}
-            <Link href="/settings" className="text-accent underline underline-offset-4">
+            <Link href="/settings?s=notifications" className="text-accent underline underline-offset-4">
               Settings
             </Link>
             .
@@ -55,7 +55,7 @@ export default function UnsubscribePage({
           <p className="prose-serif-sm mt-3 text-muted">
             It may have been cut short when it was copied. You can choose which emails you get
             in{" "}
-            <Link href="/settings" className="text-accent underline underline-offset-4">
+            <Link href="/settings?s=notifications" className="text-accent underline underline-offset-4">
               Settings
             </Link>
             .

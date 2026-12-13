@@ -36,7 +36,7 @@ export function Verse({
   if (!reference) {
     return (
       <div className={`relative ${className}`}>
-        <p className={`font-serif leading-snug ${onBand ? "" : "text-ink"} ${sizeClass}`}>{text}</p>
+        <p className={`max-w-[32em] font-serif leading-snug ${onBand ? "" : "text-ink"} ${sizeClass}`}>{text}</p>
       </div>
     );
   }
@@ -45,7 +45,7 @@ export function Verse({
     <figure className={`relative ${className}`}>
       <blockquote>
         <p
-          className={`font-serif leading-snug ${onBand ? "" : "text-ink"} ${sizeClass}`}
+          className={`max-w-[32em] font-serif leading-snug ${onBand ? "" : "text-ink"} ${sizeClass}`}
         >
           &ldquo;{text}&rdquo;
         </p>
