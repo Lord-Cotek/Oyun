@@ -34,7 +34,7 @@ export function EncouragementBox({
       />
       <div className="flex items-center justify-between gap-3">
         {verseRef ? (
-          <span className="font-mono text-[0.68rem] text-muted">
+          <span className="font-mono text-xs text-muted">
             Sending with {verseRef}
           </span>
         ) : (

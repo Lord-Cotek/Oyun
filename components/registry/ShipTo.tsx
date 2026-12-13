@@ -15,7 +15,7 @@ import {
 const field =
   "w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 prose-serif-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none";
 const label =
-  "mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted";
+  "mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted";
 
 /**
  * Where a parcel goes.
@@ -56,7 +56,7 @@ export function ShipTo({
   const has = (shipAddress ?? "").trim().length > 0;
 
   return (
-    <div className="rounded-2xl border border-border bg-bg p-4">
+    <div className="rounded-2xl bg-bg/70 p-4">
       <Pressable
         press="none"
         type="button"
@@ -64,7 +64,7 @@ export function ShipTo({
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-3 py-1 text-left"
       >
-        <span className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           Where to send things{" "}
           {has && (
             <span className="text-accent">

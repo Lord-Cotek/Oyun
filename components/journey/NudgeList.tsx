@@ -111,8 +111,8 @@ export function NudgeList({
                     {n.text}
                   </p>
                   <p
-                    className={`font-mono text-[0.68rem] ${
-                      day.late ? "text-muted/70" : "text-muted"
+                    className={`font-mono text-xs ${
+                      day.late ? "text-muted" : "text-muted"
                     }`}
                   >
                     {day.text}
@@ -122,14 +122,14 @@ export function NudgeList({
                     <button
                       type="button"
                       onClick={() => startTransition(() => snoozeNudge(n.id, 1))}
-                      className="font-mono text-[0.62rem] text-muted underline-offset-2 hover:text-accent hover:underline"
+                      className="tap font-mono text-[0.6875rem] text-muted underline-offset-2 hover:text-accent hover:underline"
                     >
                       Tomorrow
                     </button>
                     <button
                       type="button"
                       onClick={() => startTransition(() => snoozeNudge(n.id, 7))}
-                      className="font-mono text-[0.62rem] text-muted underline-offset-2 hover:text-accent hover:underline"
+                      className="tap font-mono text-[0.6875rem] text-muted underline-offset-2 hover:text-accent hover:underline"
                     >
                       Next week
                     </button>
@@ -137,7 +137,7 @@ export function NudgeList({
                       describe={`this reminder: ${n.text}`}
                       action={editNudge}
                       hidden={{ id: n.id }}
-                      className="font-mono text-[0.62rem] text-muted underline-offset-2 hover:text-accent hover:underline"
+                      className="font-mono text-[0.6875rem] text-muted underline-offset-2 hover:text-accent hover:underline"
                       fields={[
                         { name: "text", label: "Remind me to", kind: "text", value: n.text, max: NUDGE_TEXT_MAX, required: true },
                         { name: "when", label: "On", kind: "date", value: dateInputValue(n.dueAt), required: true },
@@ -156,7 +156,7 @@ export function NudgeList({
                       "That didn’t come off — it is still here. Try again?",
                     );
                   }}
-                  className="shrink-0 font-mono text-[0.68rem] text-muted opacity-0 transition-opacity hover:text-ink focus:opacity-100 group-hover:opacity-100 disabled:opacity-50"
+                  className="tap shrink-0 font-mono text-xs text-muted opacity-0 transition-opacity hover:text-ink focus:opacity-100 group-hover:opacity-100 disabled:opacity-50"
                 />
               </li>
             );
@@ -164,7 +164,7 @@ export function NudgeList({
         </ul>
       )}
       {slipped && (
-        <p role="status" className="mt-3 font-mono text-[0.68rem] text-muted">
+        <p role="status" className="mt-3 font-mono text-xs text-muted">
           {slipped}
         </p>
       )}
@@ -176,7 +176,7 @@ export function NudgeList({
             setAdding(true);
             setError(null);
           }}
-          className="mt-4 font-mono text-xs text-accent underline underline-offset-4 hover:text-accent-deep"
+          className="tap mt-4 font-mono text-xs text-accent underline underline-offset-4 hover:text-accent-deep"
         >
           Set a reminder →
         </button>
@@ -212,7 +212,7 @@ export function NudgeList({
             {NUDGE_WHENS.map((w) => (
               <label
                 key={w.value}
-                className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-mono text-[0.68rem] transition-colors ${
+                className={`cursor-pointer rounded-lg border px-2.5 py-1.5 font-mono text-xs transition-colors ${
                   when === w.value
                     ? "border-accent bg-accent/10 text-accent"
                     : "border-border text-muted hover:text-ink"
@@ -238,12 +238,12 @@ export function NudgeList({
               className={`${inputClass} [color-scheme:dark]`}
             />
           )}
-          <p className="text-[0.62rem] leading-relaxed text-muted">
+          <p className="text-[0.6875rem] leading-relaxed text-muted">
             You&rsquo;ll be told once, that morning — a notification, and an
             email if you have those on. Nobody else sees it.
           </p>
           {error && (
-            <p className="font-mono text-[0.68rem] text-negative">{error}</p>
+            <p className="font-mono text-xs text-negative">{error}</p>
           )}
           <div className="flex items-center gap-2">
             <button
@@ -259,7 +259,7 @@ export function NudgeList({
                 setAdding(false);
                 setError(null);
               }}
-              className="font-mono text-xs text-muted hover:text-ink"
+              className="tap font-mono text-xs text-muted hover:text-ink"
             >
               Cancel
             </button>

@@ -113,6 +113,7 @@ export function ProfileForm({
           <input
             type="file"
             name="photo"
+            aria-label="Profile photo"
             accept="image/jpeg,image/png,image/webp,image/gif"
             onChange={(e) => {
               const f = e.target.files?.[0];
@@ -332,11 +333,11 @@ function Toggle({
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="mt-0.5 h-4 w-4 accent-[color:var(--accent)]"
+        className="mt-0.5 h-5 w-5 accent-[color:var(--accent)]"
       />
       <span>
         <span className="block font-mono text-sm text-ink">{title}</span>
-        <span className="block font-mono text-[0.7rem] leading-relaxed text-muted">{hint}</span>
+        <span className="block font-mono text-xs leading-relaxed text-muted">{hint}</span>
       </span>
     </label>
   );

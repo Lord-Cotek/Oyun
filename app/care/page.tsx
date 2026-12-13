@@ -152,7 +152,7 @@ export default async function CarePage() {
                             </span>
                           )}
                         </span>
-                        <span className="shrink-0 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                        <span className="shrink-0 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                           {c.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}
                         </span>
                       </Link>

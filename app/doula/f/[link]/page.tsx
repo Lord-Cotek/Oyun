@@ -59,7 +59,7 @@ export default async function DoulaFamily({
         <p className="eyebrow text-muted">Family</p>
         <h1 className="mt-3 font-serif text-3xl text-ink">This family is not linked to you.</h1>
         <p className="mt-4 prose-serif-sm text-muted">The link may have ended, or it belongs to another doula. Nothing is shown.</p>
-        <Link href="/doula" className="mt-6 inline-block font-mono text-xs text-accent underline underline-offset-4">
+        <Link href="/doula" className="tap mt-6 font-mono text-xs text-accent underline underline-offset-4">
           Back to your families
         </Link>
       </main>
@@ -105,7 +105,7 @@ export default async function DoulaFamily({
   return (
     <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6 print:max-w-none print:p-0">
       <div className="print:hidden">
-        <Link href="/doula" className="font-mono text-xs text-muted hover:text-ink">
+        <Link href="/doula" className="tap font-mono text-xs text-muted hover:text-ink">
           ← Your families
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
@@ -311,7 +311,7 @@ async function Mood({ journeyId, first }: { journeyId: string; first: string }) 
       <ul className="space-y-3">
         {rows.map((r) => (
           <li key={r.id} className={`rounded-xl border p-4 ${r.selfHarm > 0 ? "border-negative/60 bg-negative/[0.05]" : "border-border bg-surface"}`}>
-            <p className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted">
               {r.takenAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
             </p>
             <p className="mt-1 font-serif text-lg text-ink">
@@ -358,7 +358,7 @@ async function Lessons({ linkId, first, tz }: { linkId: string; first: string; t
             <Link href={`/doula/library/${l.id}`} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-xl border border-border bg-surface px-4 py-3 hover:border-accent">
               <span className="min-w-0">
                 <span className="block font-serif text-lg leading-snug text-ink">{l.title}</span>
-                <span className="block font-mono text-[0.62rem] uppercase tracking-widest text-muted">Sent {fmt(sentAt, tz)}</span>
+                <span className="block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Sent {fmt(sentAt, tz)}</span>
               </span>
               <span className={`font-mono text-xs ${d?.doneAt ? "text-accent" : "text-muted"}`}>
                 {[ticks, d?.doneAt ? "✓ Done" : "Not done yet"].filter(Boolean).join(" · ")}
@@ -405,7 +405,7 @@ async function Labour({ linkId, journeyId, first, tz }: { linkId: string; journe
           </div>
           <table className="mt-4 w-full text-left">
             <thead>
-              <tr className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+              <tr className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 <th className="py-2 font-normal">Started</th>
                 <th className="py-2 font-normal">Lasted</th>
                 <th className="py-2 font-normal">Apart</th>
@@ -472,7 +472,7 @@ async function Visits({ linkId, first, tz }: { linkId: string; first: string; tz
                     <span className="font-mono text-xs text-ink">
                       {v.day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
                     </span>
-                    <span className={`ml-2 font-mono text-[0.6rem] uppercase tracking-widest ${v.sharedAt ? "text-accent" : "text-muted"}`}>
+                    <span className={`ml-2 font-mono text-[0.6875rem] uppercase tracking-widest ${v.sharedAt ? "text-accent" : "text-muted"}`}>
                       {v.sharedAt ? "Shared with the family" : "Only you"}
                     </span>
                     <span className="mt-1 block whitespace-pre-line prose-serif-sm text-ink/90">{v.body}</span>

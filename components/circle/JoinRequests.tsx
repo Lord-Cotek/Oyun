@@ -123,15 +123,15 @@ function Ask({
     <li className="rounded-xl border border-border bg-bg p-4">
       <div className="flex flex-wrap items-baseline gap-2">
         <p className="font-serif text-lg leading-snug text-ink">{ask.name}</p>
-        <span className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           {ask.relation} · {askedAgo(ask.createdAt)}
         </span>
       </div>
-      <p className="mt-1 break-all font-mono text-[0.62rem] text-muted">
+      <p className="mt-1 break-all font-mono text-[0.6875rem] text-muted">
         {ask.email}
       </p>
       {ask.hasAccount && (
-        <p className="mt-1.5 font-mono text-[0.58rem] uppercase tracking-widest text-accent">
+        <p className="mt-1.5 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
           Asked from an Oyun account
         </p>
       )}
@@ -141,13 +141,13 @@ function Ask({
         </p>
       )}
       {ask.from && (
-        <p className="mt-2 font-mono text-[0.58rem] leading-relaxed text-muted">
+        <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
           Came from: {ask.from}
         </p>
       )}
 
       <div className="mt-4">
-        <p className="mb-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           Add them as
         </p>
         <div className="flex flex-wrap gap-1.5">
@@ -157,7 +157,7 @@ function Ask({
               type="button"
               onClick={() => setRole(r.value)}
               aria-pressed={role === r.value}
-              className={`rounded-full px-3 py-1.5 font-mono text-[0.68rem] transition-colors ${
+              className={`rounded-full px-3 py-1.5 font-mono text-xs transition-colors ${
                 role === r.value
                   ? "bg-accent text-on-accent"
                   : "border border-border text-muted hover:text-ink"
@@ -203,19 +203,19 @@ function Ask({
               onDone();
             });
           }}
-          className="rounded-lg border border-border px-3 py-2 font-mono text-[0.68rem] text-muted transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
+          className="rounded-lg border border-border px-3 py-2 font-mono text-xs text-muted transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
         >
           {armed ? "Sure?" : "Not this time"}
         </button>
       </div>
 
-      <p className="mt-3 font-mono text-[0.58rem] leading-relaxed text-muted">
+      <p className="mt-3 font-mono text-xs leading-relaxed text-muted">
         They will get the ordinary invitation by email and still have to make
         an account. Turning somebody down sends them nothing.
       </p>
 
       {error && (
-        <p className="mt-2 font-mono text-[0.62rem] leading-relaxed text-negative">
+        <p className="mt-2 font-mono text-xs leading-relaxed text-negative">
           {error}
         </p>
       )}

@@ -98,7 +98,7 @@ export async function LamentView({
                     <p className="whitespace-pre-wrap font-serif text-base leading-relaxed text-ink">
                       {r.body}
                     </p>
-                    <p className="mt-3 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+                    <p className="mt-3 font-mono text-xs uppercase tracking-widest text-muted">
                       {r.author.name ?? "A loved one"} ·{" "}
                       {r.createdAt.toLocaleDateString(undefined, {
                         month: "short",

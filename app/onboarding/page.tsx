@@ -197,7 +197,7 @@ export default async function Onboarding({
             </p>
             <Link
               href="/onboarding"
-              className="mt-6 inline-block font-mono text-xs text-accent underline underline-offset-4"
+              className="tap mt-6 font-mono text-xs text-accent underline underline-offset-4"
             >
               Start my own journey
             </Link>
@@ -283,7 +283,7 @@ export default async function Onboarding({
                 <input
                   type="checkbox"
                   required
-                  className="mt-0.5 h-4 w-4 accent-[color:var(--accent)]"
+                  className="mt-0.5 h-5 w-5 accent-[color:var(--accent)]"
                 />
                 <span className="prose-serif-xs text-muted">
                   {PROMISE_CONSENT}

@@ -116,7 +116,7 @@ export default async function AdminOverviewPage() {
               const inner = (
                 <>
                   <span
-                    className={`font-mono text-[0.58rem] uppercase tracking-widest ${
+                    className={`font-mono text-[0.6875rem] uppercase tracking-widest ${
                       a.tone === "bad" ? "text-rose-300" : "text-amber-300"
                     }`}
                   >
@@ -151,9 +151,9 @@ export default async function AdminOverviewPage() {
         <dl className="grid grid-cols-1 gap-px overflow-hidden rounded border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
           {tiles.map(([label, n, sub]) => (
             <div key={label} className="bg-[#141416] px-4 py-3" data-testid="tile">
-              <dt className="font-mono text-[0.58rem] uppercase tracking-widest text-white/40">{label}</dt>
+              <dt className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/40">{label}</dt>
               <dd className="mt-1 font-mono text-2xl tabular-nums text-white">{fmt(n)}</dd>
-              <dd className="mt-0.5 font-mono text-[0.62rem] text-white/40">{sub}</dd>
+              <dd className="mt-0.5 font-mono text-[0.6875rem] text-white/40">{sub}</dd>
             </div>
           ))}
         </dl>

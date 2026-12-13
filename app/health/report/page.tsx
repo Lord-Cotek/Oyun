@@ -108,30 +108,30 @@ export default async function ReportPage({ searchParams }: { searchParams: Recor
             </div>
             <div className="flex flex-wrap gap-3">
               <label className="block">
-                <span className="mb-1 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">Since</span>
+                <span className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Since</span>
                 <input id="rp-since" type="date" name="since" defaultValue={searchParams.since ?? ""} max={today} className="rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink" />
               </label>
               <label className="block">
-                <span className="mb-1 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">Custom from</span>
+                <span className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Custom from</span>
                 <input id="rp-from" type="date" name="from" defaultValue={searchParams.from ?? ""} max={today} className="rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink" />
               </label>
               <label className="block">
-                <span className="mb-1 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">to</span>
+                <span className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">to</span>
                 <input id="rp-to" type="date" name="to" defaultValue={searchParams.to ?? ""} max={today} className="rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink" />
               </label>
             </div>
             <div className="flex flex-wrap gap-3">
               <label className="block">
-                <span className="mb-1 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">Date of birth (optional)</span>
+                <span className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Date of birth (optional)</span>
                 <input id="rp-dob" type="date" name="dob" defaultValue={searchParams.dob ?? ""} className="rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink" />
               </label>
               <label className="block min-w-[14rem] flex-1">
-                <span className="mb-1 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">Clinic and doctor (optional)</span>
+                <span className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Clinic and doctor (optional)</span>
                 <input id="rp-clinic" name="clinic" defaultValue={searchParams.clinic ?? report.header.clinic ?? ""} className="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink" />
               </label>
             </div>
             <label className="flex min-h-11 items-center gap-2.5 font-mono text-xs text-ink">
-              <input type="checkbox" name="photos" value="1" defaultChecked={photos} className="h-4 w-4 accent-[var(--accent)]" />
+              <input type="checkbox" name="photos" value="1" defaultChecked={photos} className="h-5 w-5 accent-[var(--accent)]" />
               Include the photo appendix
             </label>
             <button type="submit" className="min-h-11 rounded-lg border border-accent/60 px-4 font-mono text-xs text-accent">

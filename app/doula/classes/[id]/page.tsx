@@ -40,7 +40,7 @@ export default async function ClassPage({ params, searchParams }: { params: { id
 
   return (
     <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
-      <Link href="/doula/classes" className="font-mono text-xs text-muted hover:text-ink">
+      <Link href="/doula/classes" className="tap font-mono text-xs text-muted hover:text-ink">
         ← Your classes
       </Link>
       {searchParams.edit === "1" && open ? (
@@ -62,7 +62,7 @@ export default async function ClassPage({ params, searchParams }: { params: { id
               showNames: k.showNames,
             }}
           />
-          <Link href={`/doula/classes/${k.id}`} className="mt-4 inline-block font-mono text-xs text-muted underline underline-offset-4">
+          <Link href={`/doula/classes/${k.id}`} className="tap mt-4 font-mono text-xs text-muted underline underline-offset-4">
             Back without changing
           </Link>
         </div>
@@ -78,7 +78,7 @@ export default async function ClassPage({ params, searchParams }: { params: { id
               {k.place && <p className="whitespace-pre-line">{k.place}</p>}
               {k.onlineUrl && (
                 <p>
-                  <a href={k.onlineUrl} target="_blank" rel="noopener noreferrer" className="break-all font-mono text-xs text-accent underline underline-offset-4">
+                  <a href={k.onlineUrl} target="_blank" rel="noopener noreferrer" className="tap break-all font-mono text-xs text-accent underline underline-offset-4">
                     {k.onlineUrl}
                   </a>
                 </p>
@@ -89,13 +89,13 @@ export default async function ClassPage({ params, searchParams }: { params: { id
                 <Linked text={k.about} />
               </p>
             )}
-            <p className="mt-4 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+            <p className="mt-4 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               For {AUDIENCES.find((a) => a.key === k.audience)?.label.toLowerCase()}
               {k.faith ? " · includes faith content" : ""} · {k.showNames ? "families see first names of who is coming" : "families see only how many are going"}
             </p>
             {open && (
               <div className="mt-5 flex flex-wrap items-center gap-5">
-                <Link href={`/doula/classes/${k.id}?edit=1`} className="font-mono text-xs text-accent underline underline-offset-4">
+                <Link href={`/doula/classes/${k.id}?edit=1`} className="tap font-mono text-xs text-accent underline underline-offset-4">
                   Change it
                 </Link>
                 <CancelClass classId={k.id} />
@@ -119,7 +119,7 @@ export default async function ClassPage({ params, searchParams }: { params: { id
                   {seats.map((s) => (
                     <li key={s.linkId} className="flex items-baseline justify-between gap-3 py-2">
                       <span className="prose-serif-sm text-ink">{nameOf.get(s.linkId) ?? "A family"}</span>
-                      <span className={`font-mono text-[0.62rem] uppercase tracking-widest ${s.answer === "YES" ? "text-accent" : "text-muted"}`}>
+                      <span className={`font-mono text-[0.6875rem] uppercase tracking-widest ${s.answer === "YES" ? "text-accent" : "text-muted"}`}>
                         {s.answer === "YES" ? `Going · ${s.people}` : s.answer === "NO" ? "Can’t make it" : "No answer yet"}
                       </span>
                     </li>

@@ -55,7 +55,7 @@ export function WelcomeNote() {
         <button
           type="button"
           onClick={() => setKind(null)}
-          className="font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
+          className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
         >
           {kind === "started" ? "Look around first" : "Look around"}
         </button>

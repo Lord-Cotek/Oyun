@@ -63,7 +63,7 @@ export function ActionTile({
       <span>
         <span className="block font-serif text-xl leading-none">{label}</span>
         {hint && (
-          <span className="mt-1 block font-serif text-[0.82rem] italic opacity-75">
+          <span className="mt-1 block font-serif text-[0.82rem] italic">
             {hint}
           </span>
         )}

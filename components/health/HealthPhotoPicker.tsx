@@ -128,7 +128,7 @@ export function HealthPhotoPicker({
 
   return (
     <div>
-      <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">{label}</span>
+      <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{label}</span>
       <div className="flex flex-wrap gap-2">
         {!ios && (
           <label className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-border px-3 font-mono text-xs text-ink hover:border-accent">
@@ -148,7 +148,7 @@ export function HealthPhotoPicker({
             return (
               <li key={f.id} className={`relative h-16 w-16 overflow-hidden rounded-lg border border-border ${gone ? "opacity-30" : ""}`}>
                 {f.contentType === "application/pdf" ? (
-                  <span className="flex h-full items-center justify-center font-mono text-[0.6rem] text-muted">PDF</span>
+                  <span className="flex h-full items-center justify-center font-mono text-[0.6875rem] text-muted">PDF</span>
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={`/api/health/file/${f.id}`} alt="" className="h-full w-full object-cover" />
@@ -165,15 +165,15 @@ export function HealthPhotoPicker({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={p.preview} alt="" className="h-full w-full object-cover" />
               ) : (
-                <span className="flex h-full items-center justify-center font-mono text-[0.6rem] text-muted">PDF</span>
+                <span className="flex h-full items-center justify-center font-mono text-[0.6875rem] text-muted">PDF</span>
               )}
               {!p.id && !p.error && (
-                <span className="absolute inset-0 flex items-center justify-center bg-black/45 font-mono text-[0.62rem] text-white" aria-live="polite">
+                <span className="absolute inset-0 flex items-center justify-center bg-black/45 font-mono text-[0.6875rem] text-white" aria-live="polite">
                   {p.percent === null ? "…" : `${p.percent}%`}
                 </span>
               )}
               {p.error && (
-                <button type="button" onClick={() => void run(p.key)} className="absolute inset-0 flex flex-col items-center justify-center bg-negative/75 font-mono text-[0.55rem] leading-tight text-white" aria-label="Try this upload again">
+                <button type="button" onClick={() => void run(p.key)} className="absolute inset-0 flex flex-col items-center justify-center bg-negative/75 font-mono text-[0.6875rem] leading-tight text-white" aria-label="Try this upload again">
                   failed
                   <span className="underline">retry</span>
                 </button>
@@ -186,11 +186,11 @@ export function HealthPhotoPicker({
         </ul>
       )}
       {going.length > 0 && (
-        <p className="mt-1 font-mono text-[0.62rem] text-muted" role="status">
+        <p className="mt-1 font-mono text-[0.6875rem] text-muted" role="status">
           Uploading {going.length === 1 ? "1 file" : `${going.length} files`}… tap × to remove one.
         </p>
       )}
-      {failed && <p className="mt-1 font-mono text-[0.62rem] text-negative">{failed.error} Tap the photo to try again, or × to remove it.</p>}
+      {failed && <p className="mt-1 font-mono text-[0.6875rem] text-negative">{failed.error} Tap the photo to try again, or × to remove it.</p>}
     </div>
   );
 }

@@ -41,7 +41,7 @@ export function MemberRole({
             }
           });
         }}
-        className="w-fit rounded-md border border-border bg-bg px-2 py-0.5 font-mono text-[0.68rem] text-muted focus:border-accent focus:outline-none"
+        className="w-fit rounded-md border border-border bg-bg px-2 py-0.5 font-mono text-xs text-muted focus:border-accent focus:outline-none"
       >
         {options.map((o) => (
           <option key={o.value} value={o.value}>
@@ -49,7 +49,7 @@ export function MemberRole({
           </option>
         ))}
       </select>
-      {error && <span className="mt-1 font-mono text-[0.62rem] text-negative">{error}</span>}
+      {error && <span className="mt-1 font-mono text-[0.6875rem] text-negative">{error}</span>}
     </span>
   );
 }

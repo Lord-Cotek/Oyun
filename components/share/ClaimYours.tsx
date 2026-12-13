@@ -58,7 +58,7 @@ export function ClaimYours({
 
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-md flex-col justify-center px-6 py-10">
-      <p className="font-mono text-[0.62rem] uppercase tracking-widest text-accent">
+      <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
         {CLAIM_WORDS.title}
       </p>
       <h1 className="mt-3 font-serif text-2xl leading-snug text-ink">
@@ -69,7 +69,7 @@ export function ClaimYours({
         <p className="whitespace-pre-wrap font-serif text-lg leading-relaxed text-ink">
           {hello.body}
         </p>
-        <p className="mt-2 font-mono text-[0.58rem] uppercase tracking-widest text-muted">
+        <p className="mt-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           {hello.name}
         </p>
       </blockquote>
@@ -98,13 +98,13 @@ export function ClaimYours({
       <button
         type="button"
         onClick={go}
-        className="mt-5 self-start font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
+        className="tap mt-5 self-start font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
       >
         {CLAIM_WORDS.skip} →
       </button>
 
       {error && (
-        <p className="mt-4 font-mono text-[0.62rem] leading-relaxed text-negative">
+        <p className="mt-4 font-mono text-xs leading-relaxed text-negative">
           {error}
         </p>
       )}

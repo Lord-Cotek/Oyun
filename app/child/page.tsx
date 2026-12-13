@@ -93,7 +93,7 @@ export default async function ChildPage() {
                       }
                 }
                 action={
-                  <p className="font-mono text-[0.68rem] uppercase tracking-widest text-accent">
+                  <p className="font-mono text-xs uppercase tracking-widest text-accent">
                     Add their profile &rarr;
                   </p>
                 }

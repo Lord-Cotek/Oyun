@@ -173,7 +173,7 @@ export function ContractionTimer({
     <div className="space-y-6">
       {/* ── The button ── */}
       <section aria-label="Timer" className="rounded-2xl border border-border bg-surface p-5 text-center">
-        <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted" aria-live="polite">
+        <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted" aria-live="polite">
           {running ? "Contraction — timing" : sinceLastStart !== null ? "Since the last one began" : "Ready"}
         </p>
         <p className="mt-1 font-serif text-5xl tabular-nums text-ink" data-testid="timer-clock">
@@ -220,7 +220,7 @@ export function ContractionTimer({
               placeholder="In their words: when to ring, when to come in, and the number of the labour ward."
               className="w-full rounded-lg border border-border bg-bg px-3 py-2 prose-serif-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
             />
-            <div className="mt-2 flex gap-4 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+            <div className="mt-2 flex gap-4 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               <button
                 type="button"
                 disabled={pending}
@@ -272,7 +272,7 @@ export function ContractionTimer({
             <button
               type="button"
               onClick={() => setEditingNote(true)}
-              className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
+              className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
             >
               {note ? "Change it" : "Write it down"}
             </button>
@@ -315,11 +315,11 @@ export function ContractionTimer({
                 setItems([]);
                 router.refresh();
               }}
-              className="py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
+              className="py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
             />
           </div>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface">
-            <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-4 border-b border-border px-4 py-2 font-mono text-[0.58rem] uppercase tracking-widest text-muted">
+            <div className="grid grid-cols-[1fr_auto_auto_auto] gap-x-4 border-b border-border px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               <span>Began</span>
               <span className="text-right">Lasted</span>
               <span className="text-right">Apart</span>
@@ -364,12 +364,12 @@ export function ContractionTimer({
           <blockquote className="font-serif text-lg leading-relaxed text-ink">
             {wordLine.ref ? `“${wordLine.text.replace(/[“”]/g, "")}”` : wordLine.text}
           </blockquote>
-          {wordLine.ref && <figcaption className="mt-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">{wordLine.ref}</figcaption>}
+          {wordLine.ref && <figcaption className="mt-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{wordLine.ref}</figcaption>}
         </figure>
         <button
           type="button"
           onClick={() => setLine((n) => n + 1)}
-          className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
+          className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent"
         >
           Another
         </button>

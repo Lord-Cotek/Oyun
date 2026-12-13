@@ -53,7 +53,7 @@ export function PhotoGrid({ posts }: { posts: GridPost[] }) {
                 <img src={m.type === "video" ? m.poster : m.url} alt="" loading="lazy" className="h-full w-full object-cover" />
               )}
               {m.type === "video" && (
-                <span aria-hidden className="absolute bottom-1 right-1 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[0.6rem] text-white">
+                <span aria-hidden className="absolute bottom-1 right-1 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[0.6875rem] text-white">
                   ▶
                 </span>
               )}

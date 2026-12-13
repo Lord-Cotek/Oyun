@@ -35,7 +35,7 @@ export function LatestFromFamily({
         <Pressable
           href="/life"
           press="control"
-          className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-border px-3 font-mono text-[0.68rem] uppercase tracking-widest text-accent hover:border-accent"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-border px-3 font-mono text-xs uppercase tracking-widest text-accent hover:border-accent"
         >
           All →
         </Pressable>
@@ -60,7 +60,7 @@ export function LatestFromFamily({
                 press="row"
                 className="block rounded-xl border border-border bg-bg/50 p-4 hover:border-accent/40"
               >
-                <div className="mb-1 flex flex-wrap items-center gap-2 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+                <div className="mb-1 flex flex-wrap items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                   <span className="text-ink/80">{p.author}</span>
                   <span aria-hidden>·</span>
                   <span>{p.when}</span>
@@ -111,7 +111,7 @@ export function LatestFromFamily({
                         />
                       )}
                       {p.media.length > 1 && (
-                        <span className="pointer-events-none absolute bottom-0.5 right-0.5 rounded bg-black/60 px-1 font-mono text-[0.5rem] text-white">
+                        <span className="pointer-events-none absolute bottom-0.5 right-0.5 rounded bg-black/60 px-1 font-mono text-[0.6875rem] text-white">
                           +{p.media.length - 1}
                         </span>
                       )}

@@ -244,7 +244,7 @@ export default async function MyDoula() {
                     data-testid="messages-link"
                   >
                     <span className="prose-serif-sm text-ink">Messages with {(firstName(l.doula.displayName) ?? "Your doula")}</span>
-                    <span className={`font-mono text-[0.62rem] uppercase tracking-widest ${unreadFor.get(l.id) ? "text-accent" : "text-muted"}`}>
+                    <span className={`font-mono text-[0.6875rem] uppercase tracking-widest ${unreadFor.get(l.id) ? "text-accent" : "text-muted"}`}>
                       {unreadFor.get(l.id) ? `${unreadFor.get(l.id)} new` : "Open"}
                     </span>
                   </Link>
@@ -258,7 +258,7 @@ export default async function MyDoula() {
                         .filter((v) => v.linkId === l.id)
                         .map((v) => (
                           <li key={v.id}>
-                            <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                            <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                               {v.day.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
                             </p>
                             <p className="mt-0.5 whitespace-pre-line prose-serif-sm text-ink/90">
@@ -283,11 +283,11 @@ export default async function MyDoula() {
                             <Link href={`/my-doula/lesson/${x.id}`} className="flex items-baseline justify-between gap-3 py-2.5 hover:text-accent">
                               <span className="min-w-0">
                                 <span className="block prose-serif-sm text-ink">{x.title}</span>
-                                <span className="block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+                                <span className="block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                                   {kindLabel(x.kind)} · {day(x.sentAt)}
                                 </span>
                               </span>
-                              <span className={`shrink-0 font-mono text-[0.62rem] uppercase tracking-widest ${x.done ? "text-muted" : "text-accent"}`}>
+                              <span className={`shrink-0 font-mono text-[0.6875rem] uppercase tracking-widest ${x.done ? "text-muted" : "text-accent"}`}>
                                 {x.done ? "✓ Done" : nowMs - x.sentAt.getTime() < WEEK ? "New" : "Open"}
                               </span>
                             </Link>
@@ -303,7 +303,7 @@ export default async function MyDoula() {
                             </ul>
                             {ls.length > 6 && (
                               <details className="mt-1">
-                                <summary className="cursor-pointer py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">All {ls.length} lessons</summary>
+                                <summary className="cursor-pointer py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">All {ls.length} lessons</summary>
                                 <ul className="divide-y divide-border/60">
                                   {ls.slice(6).map((x) => (
                                     <Item key={x.id} x={x} />
@@ -326,7 +326,7 @@ export default async function MyDoula() {
                         <li key={c.id}>
                           <p className="font-serif text-lg text-ink">{c.title}</p>
                           {c.about && <p className="prose-serif-xs text-muted">{c.about}</p>}
-                          <p className="mt-0.5 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                          <p className="mt-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                             {c.out} of {c.total} lessons so far{c.next ? ` · next: ${c.next.toLowerCase()}` : ""}
                           </p>
                         </li>
@@ -355,7 +355,7 @@ export default async function MyDoula() {
                             </p>
                             {k.place && <p className="whitespace-pre-line prose-serif-xs text-ink">{k.place}</p>}
                             {k.onlineUrl && !k.cancelledAt && (
-                              <a href={k.onlineUrl} target="_blank" rel="noopener noreferrer" className="inline-block break-all font-mono text-xs text-accent underline underline-offset-4">
+                              <a href={k.onlineUrl} target="_blank" rel="noopener noreferrer" className="tap inline-block break-all font-mono text-xs text-accent underline underline-offset-4">
                                 Join online ↗
                               </a>
                             )}
@@ -364,7 +364,7 @@ export default async function MyDoula() {
                                 <Linked text={k.about} />
                               </p>
                             )}
-                            <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted" data-testid="class-going">
+                            <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted" data-testid="class-going">
                               {going.reduce((n, x) => n + x.people, 0)} going
                               {left != null ? ` · ${left} ${left === 1 ? "place" : "places"} left` : ""}
                               {k.showNames && names.length ? ` · with ${names.join(", ")}` : ""}

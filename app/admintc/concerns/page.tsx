@@ -31,7 +31,7 @@ export default async function AdminConcernsPage({
 
   return (
     <div>
-      <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+      <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/40">
         People who have written to us
       </h2>
       <div className="mt-3">

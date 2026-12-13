@@ -29,14 +29,14 @@ function Line({
     month: "short",
   });
   return (
-    <div className="rounded-xl border border-border bg-bg/50 p-4">
-      <p className="mb-1 font-mono text-[0.6rem] uppercase tracking-widest text-accent">
+    <div className="rounded-xl bg-bg/60 p-4">
+      <p className="mb-1 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
         {label}
       </p>
       <p className="line-clamp-2 font-serif text-base leading-snug text-ink">
         {snippet}
       </p>
-      <p className="mt-1.5 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+      <p className="mt-1.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         {who} · {when}
       </p>
     </div>
@@ -68,7 +68,7 @@ export function LettersSummary({
         <Pressable
           href="/letters"
           press="control"
-          className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-border px-3 font-mono text-[0.68rem] uppercase tracking-widest text-accent hover:border-accent"
+          className="inline-flex min-h-11 shrink-0 items-center rounded-lg border border-border px-3 font-mono text-xs uppercase tracking-widest text-accent hover:border-accent"
         >
           Open letters →
         </Pressable>

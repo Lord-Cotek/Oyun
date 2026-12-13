@@ -47,7 +47,7 @@ export default async function FamilyLesson({ params }: { params: { id: string } 
         <main className="mx-auto max-w-xl px-6 py-20 text-center">
           <h1 className="font-serif text-3xl text-ink">This lesson isn&rsquo;t here for you.</h1>
           <p className="mt-4 prose-serif-sm text-muted">It may be for someone else in your family, or your doula is no longer linked.</p>
-          <Link href="/my-doula" className="mt-6 inline-block font-mono text-xs text-accent underline underline-offset-4">
+          <Link href="/my-doula" className="tap mt-6 font-mono text-xs text-accent underline underline-offset-4">
             Your doula
           </Link>
         </main>
@@ -71,14 +71,14 @@ export default async function FamilyLesson({ params }: { params: { id: string } 
     <>
       <SiteHeader active="doula" />
       <main className="mx-auto max-w-3xl px-6 pb-16 pt-6">
-        <Link href="/my-doula" className="font-mono text-xs text-muted hover:text-ink">
+        <Link href="/my-doula" className="tap font-mono text-xs text-muted hover:text-ink">
           ← Your doula
         </Link>
 
         {send.note && (
           <figure className="mt-5 border-l-2 border-accent/50 pl-4">
             <blockquote className="whitespace-pre-line prose-serif-sm text-ink">{send.note}</blockquote>
-            <figcaption className="mt-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">{by.split(/\s+/)[0]}</figcaption>
+            <figcaption className="mt-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{by.split(/\s+/)[0]}</figcaption>
           </figure>
         )}
 

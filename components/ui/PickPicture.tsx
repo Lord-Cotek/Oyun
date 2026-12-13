@@ -76,12 +76,12 @@ export function PickPicture({
         type="button"
         disabled={busy}
         onClick={() => fileRef.current?.click()}
-        className="font-mono text-[0.62rem] uppercase tracking-widest text-accent underline underline-offset-4 disabled:opacity-50"
+        className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-accent underline underline-offset-4 disabled:opacity-50"
       >
         {busy ? "Uploading…" : label}
       </Pressable>
       {trouble && (
-        <p className="mt-1 font-mono text-[0.62rem] leading-relaxed text-negative">
+        <p className="mt-1 font-mono text-xs leading-relaxed text-negative">
           {trouble}
         </p>
       )}

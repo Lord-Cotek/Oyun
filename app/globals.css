@@ -74,13 +74,13 @@
   --ink: #24201a;
   --muted: #675f52;
 
-  --accent: #8f5410; /* deep amber — legible as small text on ivory (AA) */
-  --accent-deep: #71410c; /* darker still, for hover */
+  --accent: #82490c; /* deep amber — legible as small text on ivory (AA) */
+  --accent-deep: #683b09; /* darker still, for hover */
   --on-accent: #fbf8f2; /* near-white text on the deep-amber fill (AA) */
 
-  --positive: #3f7d51;
+  --positive: #33683f;
   --negative: #b23b32;
-  --accent2: #a04944; /* deeper rose so it reads on the linen (AA) */
+  --accent2: #8f3f3b; /* deeper rose so it reads on the linen (AA) */
 
   /* Premium elevation & gloss (light). Softer, warmer shadows; a bright top
      sheen so ivory panels read like polished stone. */
@@ -190,6 +190,19 @@
 
 @layer components {
   /* Respect device safe areas (notch / home indicator) in standalone PWA. */
+  /* A text-sized control that still takes a finger.
+     Quiet text actions (Edit, Remove, Forgot password?, Write back) were
+     drawn at the height of their text, about 16px, which is under the WCAG
+     2.2 floor of 24px and far under the 44px a thumb wants. This grows the
+     hit area to 36px and pays the growth back in negative margin, so the
+     line looks exactly as it did and only the tappable box changes. */
+  .tap {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    margin-block: -0.625rem;
+  }
+
   .safe-top {
     padding-top: env(safe-area-inset-top, 0px);
   }

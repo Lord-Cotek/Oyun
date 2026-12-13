@@ -62,7 +62,7 @@ export function LetterReplies({
                 <p className="whitespace-pre-wrap prose-serif-sm text-ink">
                   {r.body}
                 </p>
-                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                   <span>
                     {r.authorId === viewerId
                       ? "You"
@@ -125,7 +125,7 @@ export function LetterReplies({
                 setOpen(false);
                 setFailed(null);
               }}
-              className="rounded-lg px-2 py-1.5 font-mono text-[0.68rem] uppercase tracking-widest text-muted"
+              className="rounded-lg px-2 py-1.5 font-mono text-xs uppercase tracking-widest text-muted"
             >
               Not now
             </Pressable>
@@ -135,8 +135,8 @@ export function LetterReplies({
         <Pressable
           type="button"
           onClick={() => setOpen(true)}
-          className={`rounded-lg font-mono text-[0.68rem] uppercase tracking-widest text-muted transition-colors hover:text-accent ${
-            replies.length > 0 ? "mt-3 block" : "block"
+          className={`tap rounded-lg font-mono text-xs uppercase tracking-widest text-muted transition-colors hover:text-accent ${
+            replies.length > 0 ? "mt-3 flex" : "flex"
           }`}
         >
           {replies.length > 0 ? "Add to this" : "Write back"}
@@ -206,7 +206,7 @@ function Remove({
         }
         // On success the page revalidates and this row goes with it.
       }}
-      className="rounded font-mono text-[0.62rem] uppercase tracking-widest text-muted underline decoration-border underline-offset-2 hover:text-accent disabled:opacity-50"
+      className="tap rounded font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline decoration-border underline-offset-2 hover:text-accent disabled:opacity-50"
     >
       {going ? "Removing…" : armed ? "Sure?" : "Remove"}
     </Pressable>

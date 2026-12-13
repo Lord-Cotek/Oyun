@@ -43,10 +43,10 @@ export function ResetAnyone({ isSuper }: { isSuper: boolean }) {
 
   return (
     <section className="rounded border border-white/10 bg-[#141416] p-4">
-      <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+      <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/60">
         Send a reset link
       </h2>
-      <p className="mt-1 font-mono text-[0.58rem] leading-relaxed text-white/35">
+      <p className="mt-1 font-mono text-[0.6875rem] leading-relaxed text-white/35">
         For &ldquo;I cannot get in&rdquo;, which is most of them. Any address
         with an account &mdash; no need to find them first.
       </p>
@@ -78,7 +78,7 @@ export function ResetAnyone({ isSuper }: { isSuper: boolean }) {
         <button
           type="submit"
           disabled={busy || !email}
-          className="rounded border border-white/20 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white disabled:opacity-40"
+          className="rounded border border-white/20 px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-white/80 transition-colors hover:border-white/50 hover:text-white disabled:opacity-40"
         >
           {busy ? "Sending…" : "Send it"}
         </button>
@@ -101,7 +101,7 @@ export function ResetAnyone({ isSuper }: { isSuper: boolean }) {
                 } else setError(r.error);
               });
             }}
-            className="rounded border border-amber-400/40 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-amber-300/90 transition-colors hover:border-amber-400 disabled:opacity-40"
+            className="rounded border border-amber-400/40 px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-amber-300/90 transition-colors hover:border-amber-400 disabled:opacity-40"
           >
             Give me the link
           </button>
@@ -110,10 +110,10 @@ export function ResetAnyone({ isSuper }: { isSuper: boolean }) {
 
       {link && (
         <div className="mt-3 rounded border border-amber-400/40 bg-amber-400/[0.05] p-3">
-          <p className="font-mono text-[0.58rem] uppercase tracking-widest text-amber-300">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-amber-300">
             Yours until {link.until} — then it is dead
           </p>
-          <p className="mt-2 break-all rounded border border-white/10 bg-[#0f0f10] p-2 font-mono text-[0.62rem] text-white/80">
+          <p className="mt-2 break-all rounded border border-white/10 bg-[#0f0f10] p-2 font-mono text-[0.6875rem] text-white/80">
             {link.url}
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -125,19 +125,19 @@ export function ResetAnyone({ isSuper }: { isSuper: boolean }) {
                   () => setCopied(false),
                 );
               }}
-              className="rounded border border-white/20 px-3 py-1.5 font-mono text-[0.6rem] uppercase tracking-widest text-white/80 hover:border-white/50 hover:text-white"
+              className="rounded border border-white/20 px-3 py-1.5 font-mono text-[0.6875rem] uppercase tracking-widest text-white/80 hover:border-white/50 hover:text-white"
             >
               {copied ? "Copied" : "Copy it"}
             </button>
             <button
               type="button"
               onClick={() => setLink(null)}
-              className="font-mono text-[0.6rem] uppercase tracking-widest text-white/40 underline underline-offset-4 hover:text-white/70"
+              className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/60 underline underline-offset-4 hover:text-white/70"
             >
               Done with it
             </button>
           </div>
-          <p className="mt-2 font-mono text-[0.58rem] leading-relaxed text-white/40">
+          <p className="mt-2 font-mono text-[0.6875rem] leading-relaxed text-white/60">
             Whoever holds this can set the password and open that family&rsquo;s
             diary and letters as them. Send it to the person it belongs to and
             nobody else, and do not leave it in a thread.
@@ -148,7 +148,7 @@ export function ResetAnyone({ isSuper }: { isSuper: boolean }) {
       {said && <p className="mt-3 font-mono text-xs text-emerald-300">{said}</p>}
       {error && <p className="mt-3 font-mono text-xs text-red-300">{error}</p>}
 
-      <p className="mt-3 font-mono text-[0.58rem] leading-relaxed text-white/30">
+      <p className="mt-3 font-mono text-[0.6875rem] leading-relaxed text-white/30">
         Sending puts the link in their inbox and nowhere else, so that button
         cannot be used to take an account over &mdash; only to help somebody
         back into their own. It lasts one hour, and every send is written down

@@ -69,7 +69,7 @@ export default async function AdminPeoplePage({
         />
         <button
           type="submit"
-          className="rounded border border-white/20 px-4 py-2 font-mono text-[0.62rem] uppercase tracking-widest text-white/80 hover:border-white/50 hover:text-white"
+          className="rounded border border-white/20 px-4 py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-white/80 hover:border-white/50 hover:text-white"
         >
           Find
         </button>
@@ -84,7 +84,7 @@ export default async function AdminPeoplePage({
       {person && (
         <div className="space-y-6">
           <section className="rounded border border-white/10 bg-[#141416] p-4">
-            <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+            <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/40">
               The account
             </h2>
             <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -106,7 +106,7 @@ export default async function AdminPeoplePage({
                 ],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt className="font-mono text-[0.58rem] uppercase tracking-widest text-white/35">
+                  <dt className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/35">
                     {k}
                   </dt>
                   <dd className="mt-0.5 font-mono text-xs text-white">{v}</dd>
@@ -116,7 +116,7 @@ export default async function AdminPeoplePage({
           </section>
 
           <section>
-            <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+            <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/40">
               Journeys they are in
             </h2>
             {person.memberships.length === 0 ? (
@@ -131,7 +131,7 @@ export default async function AdminPeoplePage({
                         {" "}· started {when(m.journeyCreatedAt)}
                       </span>
                     </p>
-                    <p className="mt-0.5 font-mono text-[0.62rem] text-white/40">
+                    <p className="mt-0.5 font-mono text-[0.6875rem] text-white/40">
                       {m.people} {m.people === 1 ? "person" : "people"} · {m.posts}{" "}
                       {m.posts === 1 ? "entry" : "entries"} · {m.journeyId}
                     </p>
@@ -143,7 +143,7 @@ export default async function AdminPeoplePage({
 
           {person.email && (
             <section className="rounded border border-white/10 bg-[#141416] p-4">
-              <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+              <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/40">
                 What we have sent them
               </h2>
               {sent.length === 0 ? (
@@ -153,7 +153,7 @@ export default async function AdminPeoplePage({
               ) : (
                 <ul className="mt-2 space-y-1.5">
                   {sent.map((d) => (
-                    <li key={d.id} className="font-mono text-[0.62rem]">
+                    <li key={d.id} className="font-mono text-[0.6875rem]">
                       <span className={d.ok ? "text-emerald-300" : "text-red-300"}>
                         {d.ok ? "went" : "refused"}
                       </span>
@@ -168,7 +168,7 @@ export default async function AdminPeoplePage({
                   ))}
                 </ul>
               )}
-              <p className="mt-3 font-mono text-[0.58rem] leading-relaxed text-white/30">
+              <p className="mt-3 font-mono text-[0.6875rem] leading-relaxed text-white/30">
                 Which email and whether the provider took it. Never the subject
                 or the words.
               </p>

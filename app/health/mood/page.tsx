@@ -82,7 +82,7 @@ export default async function MoodPage() {
               <ul className="space-y-6">
                 {shown.map((k) => (
                   <li key={k.id}>
-                    <p className="mb-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">{day(k.takenAt)}</p>
+                    <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{day(k.takenAt)}</p>
                     <MoodResultView r={moodResultForPartner({ low: k.low, worry: k.worry, selfHarm: k.selfHarm }, phase, session.user.voice, first)} />
                   </li>
                 ))}
@@ -145,9 +145,9 @@ export default async function MoodPage() {
                 const r = moodResult({ low: k.low, worry: k.worry, selfHarm: k.selfHarm }, phase, session.user.voice);
                 return (
                   <li key={k.id} className="rounded-2xl border border-border bg-surface p-4">
-                    <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">{day(k.takenAt)}</p>
+                    <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{day(k.takenAt)}</p>
                     <p className="mt-1 prose-serif-sm font-medium text-ink">{r.title}</p>
-                    <p className="mt-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">{r.figures}</p>
+                    <p className="mt-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{r.figures}</p>
                     <KeptMoodControls
                       id={k.id}
                       forDoctor={k.forDoctorAt !== null}

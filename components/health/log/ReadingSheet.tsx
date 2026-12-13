@@ -150,7 +150,7 @@ export function ReadingSheet({
   }
 
   const unit = kind === "GLUCOSE" ? (units.glucose === "MMOL" ? "mmol/L" : "mg/dL") : kind === "WEIGHT" ? (units.weight === "LB" ? "lb" : "kg") : kind === "TEMP" ? (units.temp === "F" ? "°F" : "°C") : "";
-  const big = "w-full rounded-xl border border-border bg-bg px-4 py-3 text-center font-serif text-3xl text-ink placeholder:text-muted/60 focus:border-accent focus:outline-none";
+  const big = "w-full rounded-xl border border-border bg-bg px-4 py-3 text-center font-serif text-3xl text-ink placeholder:text-muted focus:border-accent focus:outline-none";
   const pill = (on: boolean) =>
     `min-h-11 rounded-full border px-3.5 font-mono text-xs transition-colors ${on ? "border-accent bg-accent/[0.12] text-accent" : "border-border text-muted hover:border-accent"}`;
   const kindName = useMemo(() => KINDS.find((k) => k.kind === kind)?.label ?? "", [kind]);
@@ -182,7 +182,7 @@ export function ReadingSheet({
             {kind === "GLUCOSE" && (
               <>
                 <label className="block">
-                  <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">Glucose ({unit})</span>
+                  <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Glucose ({unit})</span>
                   <input ref={firstInput} id="hl-a" inputMode="decimal" value={a} onChange={(e) => setA(e.target.value)} placeholder={units.glucose === "MMOL" ? "5.2" : "92"} className={big} />
                 </label>
                 <Pills label="When" value={slot} onChange={(v) => { setSlot(v); setSlotTouched(true); }} options={GLUCOSE_SLOTS.map((s) => ({ v: s.slot, l: s.label }))} pill={pill} />
@@ -191,7 +191,7 @@ export function ReadingSheet({
                 )}
                 {slot?.startsWith("AFTER_") && (
                   <label className="block">
-                    <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">What you ate (optional)</span>
+                    <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">What you ate (optional)</span>
                     <input id="hl-food" value={food} onChange={(e) => setFood(e.target.value)} placeholder="e.g. rice and stew" className="w-full rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-sm text-ink" />
                   </label>
                 )}
@@ -202,16 +202,16 @@ export function ReadingSheet({
               <>
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block">
-                    <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">Top (systolic)</span>
+                    <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Top (systolic)</span>
                     <input ref={firstInput} id="hl-a" inputMode="numeric" value={a} onChange={(e) => setA(e.target.value)} placeholder="118" className={big} />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">Bottom (diastolic)</span>
+                    <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Bottom (diastolic)</span>
                     <input id="hl-b" inputMode="numeric" value={b} onChange={(e) => setB(e.target.value)} placeholder="76" className={big} />
                   </label>
                 </div>
                 <label className="block">
-                  <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">Pulse (optional)</span>
+                  <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Pulse (optional)</span>
                   <input id="hl-c" inputMode="numeric" value={c} onChange={(e) => setC(e.target.value)} placeholder="72" className="w-full rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-lg text-ink" />
                 </label>
                 <Pills label="When" value={slot} onChange={(v) => { setSlot(v); setSlotTouched(true); }} options={BP_SLOTS.map((s) => ({ v: s.slot, l: s.label }))} pill={pill} />
@@ -221,7 +221,7 @@ export function ReadingSheet({
 
             {(kind === "WEIGHT" || kind === "TEMP") && (
               <label className="block">
-                <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                   {kind === "WEIGHT" ? "Weight" : "Temperature"} ({unit})
                 </span>
                 <input ref={firstInput} id="hl-a" inputMode="decimal" value={a} onChange={(e) => setA(e.target.value)} placeholder={kind === "WEIGHT" ? (units.weight === "LB" ? "150" : "68.5") : units.temp === "F" ? "98.6" : "36.8"} className={big} />
@@ -242,16 +242,16 @@ export function ReadingSheet({
                 />
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block">
-                    <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">Movements felt (optional)</span>
+                    <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Movements felt (optional)</span>
                     <input ref={firstInput} id="hl-a" inputMode="numeric" value={a} onChange={(e) => setA(e.target.value)} placeholder="10" className={big} />
                   </label>
                   <label className="block">
-                    <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">Over minutes (optional)</span>
+                    <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Over minutes (optional)</span>
                     <input id="hl-b" inputMode="numeric" value={b} onChange={(e) => setB(e.target.value)} placeholder="30" className={big} />
                   </label>
                 </div>
                 <label className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border px-3 py-2.5 ${fewer ? "border-negative/60 bg-negative/[0.06]" : "border-border"}`}>
-                  <input type="checkbox" id="hl-fewer" checked={fewer} onChange={(e) => setFewer(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--accent)]" />
+                  <input type="checkbox" id="hl-fewer" checked={fewer} onChange={(e) => setFewer(e.target.checked)} className="mt-1 h-5 w-5 accent-[var(--accent)]" />
                   <span className="prose-serif-xs text-ink">
                     Baby is moving less than usual
                     <span className="block text-muted">If so, do not wait until tomorrow — contact your maternity unit now.</span>
@@ -263,7 +263,7 @@ export function ReadingSheet({
             {kind === "SYMPTOMS" && (
               <>
                 <fieldset>
-                  <legend className="mb-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">Tick any you have</legend>
+                  <legend className="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Tick any you have</legend>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {SYMPTOMS.map((s) => {
                       const on = symptoms.includes(s.key);
@@ -302,12 +302,12 @@ export function ReadingSheet({
             )}
 
             <label className="block">
-              <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">Taken at</span>
+              <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Taken at</span>
               <input id="hl-when" type="datetime-local" value={when} max={localInput(new Date())} onChange={(e) => setWhen(e.target.value)} className="w-full rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-sm text-ink" />
             </label>
 
             <label className="block">
-              <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">Note (optional)</span>
+              <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Note (optional)</span>
               <textarea id="hl-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} className="w-full resize-y rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-sm text-ink" />
             </label>
 
@@ -350,7 +350,7 @@ function Pills({
 }) {
   return (
     <div role="radiogroup" aria-label={label}>
-      <span className="mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted">{label}</span>
+      <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{label}</span>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <button
@@ -374,7 +374,7 @@ export function VerdictPanel({ verdict, onDone }: { verdict: Verdict; onDone: ()
   if (verdict.level === "urgent") {
     return (
       <div role="alert" className="mt-4 rounded-2xl border-2 border-negative bg-negative/[0.08] p-5">
-        <p className="font-mono text-[0.62rem] font-semibold uppercase tracking-widest text-negative">Saved — and this one cannot wait</p>
+        <p className="font-mono text-[0.6875rem] font-semibold uppercase tracking-widest text-negative">Saved — and this one cannot wait</p>
         <p className="mt-2 font-serif text-2xl leading-snug text-ink">{URGENT_TITLE}</p>
         <ul className="mt-3 space-y-1">
           {verdict.reasons.map((r) => (
@@ -390,7 +390,7 @@ export function VerdictPanel({ verdict, onDone }: { verdict: Verdict; onDone: ()
   }
   return (
     <div className="mt-4 rounded-2xl border border-accent/40 bg-accent/[0.06] p-5">
-      <p className="font-mono text-[0.62rem] uppercase tracking-widest text-accent">Saved</p>
+      <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">Saved</p>
       <ul className="mt-2 space-y-1">
         {verdict.reasons.map((r) => (
           <li key={r} className="prose-serif-sm text-ink">{verdict.level === "low" ? "▼" : "▲"} {r}</li>

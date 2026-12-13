@@ -51,7 +51,7 @@ export function MoodResultView({ r }: { r: MoodResult }) {
           ))}
         </div>
         {r.faithLine && <p className="mt-3 max-w-prose border-t border-border/70 pt-3 prose-serif-sm text-ink/90">{r.faithLine}</p>}
-        <p className="mt-3 font-mono text-[0.62rem] uppercase tracking-widest text-muted">{r.figures}</p>
+        <p className="mt-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{r.figures}</p>
         {r.level !== "clear" && (
           <p className="mt-3 prose-serif-xs">
             <Link href={r.room.href} className="text-accent underline underline-offset-4">

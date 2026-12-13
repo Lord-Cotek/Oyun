@@ -48,7 +48,7 @@ export function ShareButton({
     <button
       type="button"
       onClick={onShare}
-      className={`inline-flex items-center gap-1.5 font-mono text-[0.68rem] uppercase tracking-widest text-muted transition-colors hover:text-accent ${className}`}
+      className={`tap gap-1.5 font-mono text-xs uppercase tracking-widest text-muted transition-colors hover:text-accent ${className}`}
       aria-label={`Share ${title}`}
     >
       {copied ? (

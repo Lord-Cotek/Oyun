@@ -106,11 +106,11 @@ export default async function WeeksPage({ searchParams }: { searchParams?: { pla
               </div>
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex items-baseline gap-2">
-                  <p className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+                  <p className="font-mono text-xs uppercase tracking-widest text-muted">
                     {e.label}
                   </p>
                   {i === 0 && (
-                    <span className="font-mono text-[0.62rem] uppercase tracking-widest text-accent">
+                    <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                       Now
                     </span>
                   )}

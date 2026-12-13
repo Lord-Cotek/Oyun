@@ -29,7 +29,7 @@ export function Disclaimer() {
   const full = showsFullPromise(pathname);
 
   return (
-    <footer className="safe-bottom relative z-10 print:hidden border-t border-border/60 bg-bg/60 px-6 py-5">
+    <footer className="safe-bottom relative z-10 print:hidden border-t border-border/60 bg-bg/60 px-6 py-3">
       <div className="mx-auto max-w-shell space-y-3">
         <p
           className={`prose-serif-xs max-w-prose text-muted ${
@@ -38,17 +38,17 @@ export function Disclaimer() {
         >
           {PROMISE_FULL}
         </p>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.7rem] text-muted">
-          <Link href="/privacy" className="transition-colors hover:text-accent">
+        <div className="-mx-2 flex flex-wrap items-center gap-x-1 font-mono text-xs text-muted">
+          <Link href="/privacy" className="inline-flex min-h-11 items-center px-2 transition-colors hover:text-accent">
             Privacy
           </Link>
-          <Link href="/terms" className="transition-colors hover:text-accent">
+          <Link href="/terms" className="inline-flex min-h-11 items-center px-2 transition-colors hover:text-accent">
             Terms
           </Link>
-          <Link href="/contact" className="transition-colors hover:text-accent">
+          <Link href="/contact" className="inline-flex min-h-11 items-center px-2 transition-colors hover:text-accent">
             Contact
           </Link>
-          <span className="text-muted/70">© cotek app FZ-LLC</span>
+          <span className="px-2 text-muted">© cotek app FZ-LLC</span>
         </div>
       </div>
     </footer>

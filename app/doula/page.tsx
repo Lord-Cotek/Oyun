@@ -80,7 +80,7 @@ export default async function DoulaHome() {
                   </p>
                   <p className="mt-2 prose-serif-xs text-muted">{sharesLine(f.shares)}</p>
                   {(unread.get(f.linkId) ?? 0) > 0 && (
-                    <p className="mt-2 font-mono text-[0.62rem] uppercase tracking-widest text-accent" data-testid="family-unread">
+                    <p className="mt-2 font-mono text-[0.6875rem] uppercase tracking-widest text-accent" data-testid="family-unread">
                       {unread.get(f.linkId)} new {unread.get(f.linkId) === 1 ? "message" : "messages"}
                     </p>
                   )}
@@ -106,7 +106,7 @@ export default async function DoulaHome() {
                   <span className="min-w-0 prose-serif-sm text-ink">
                     {i.motherName ? `${i.motherName} · ` : ""}
                     <span className="break-all">{i.email}</span>
-                    <span className="block font-mono text-[0.62rem] text-muted">
+                    <span className="block font-mono text-[0.6875rem] text-muted">
                       Sent {day(i.sentAt)} · {i.expiresAt > now ? `open until ${day(i.expiresAt)}` : "expired"}
                     </span>
                   </span>

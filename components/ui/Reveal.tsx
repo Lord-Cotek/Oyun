@@ -34,7 +34,10 @@ export function Reveal({
           setShown(false);
         }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" },
+      // Any part in view counts. A ratio threshold never fires for a section
+      // taller than the screen divided by that ratio, which left long worship
+      // and journey sections invisible for good.
+      { threshold: 0, rootMargin: "0px 0px -40px 0px" },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -46,7 +49,7 @@ export function Reveal({
       style={{ transitionDelay: `${delay}ms` }}
       className={`transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         shown ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0"
-      } ${className}`}
+      } motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${className}`}
     >
       {children}
     </div>

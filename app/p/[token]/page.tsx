@@ -183,7 +183,7 @@ export default async function SharedPost({
         <div className="mx-auto max-w-xl">
           <header className="flex items-center justify-center gap-2 py-6">
             <OyunMark className="h-7 w-7" />
-            <span className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">Oyun</span>
+            <span className="font-mono text-xs uppercase tracking-widest text-muted">Oyun</span>
           </header>
 
           <AnnouncementCard data={ann} />
@@ -198,7 +198,7 @@ export default async function SharedPost({
               <p className="mt-1 prose-serif-sm text-muted">Open Oyun to see every photograph and reply to them there.</p>
               <Link
                 href={openPath(params.token)}
-                className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-mono text-[0.68rem] uppercase tracking-widest text-on-accent transition-colors hover:bg-accent-deep"
+                className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-mono text-xs uppercase tracking-widest text-on-accent transition-colors hover:bg-accent-deep"
               >
                 Open in Oyun →
               </Link>
@@ -220,13 +220,13 @@ export default async function SharedPost({
             <div className="mt-4 flex flex-wrap justify-center gap-3">
               <Link
                 href="/sign-up"
-                className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-mono text-[0.68rem] uppercase tracking-widest text-on-accent hover:bg-accent-deep"
+                className="inline-flex min-h-11 items-center rounded-lg bg-accent px-5 font-mono text-xs uppercase tracking-widest text-on-accent hover:bg-accent-deep"
               >
                 Begin your journey
               </Link>
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 font-mono text-[0.68rem] uppercase tracking-widest text-accent hover:border-accent"
+                className="inline-flex min-h-11 items-center rounded-lg border border-border px-5 font-mono text-xs uppercase tracking-widest text-accent hover:border-accent"
               >
                 What Oyun is
               </Link>
@@ -241,7 +241,7 @@ export default async function SharedPost({
     <main className="mx-auto min-h-[100dvh] max-w-2xl px-6 pb-16">
       <header className="flex items-center gap-2 py-6">
         <OyunMark className="h-7 w-7" />
-        <span className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+        <span className="font-mono text-xs uppercase tracking-widest text-muted">
           Oyun
         </span>
       </header>
@@ -266,7 +266,7 @@ export default async function SharedPost({
           <Eyebrow className="text-muted">
             {KIND_LABEL[shared.kind] ?? "An update"}
           </Eyebrow>
-          <span className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+          <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             · {when}
           </span>
         </div>
@@ -281,7 +281,7 @@ export default async function SharedPost({
           mark={SHARE_WORDS.photoMark}
         />
 
-        <p className="mt-5 border-t border-border pt-4 font-mono text-[0.62rem] leading-relaxed text-muted">
+        <p className="mt-5 border-t border-border pt-4 font-mono text-xs leading-relaxed text-muted">
           {SHARE_WORDS.trustFoot}
         </p>
       </article>
@@ -304,7 +304,7 @@ export default async function SharedPost({
           <p className="mt-2 prose-serif-sm text-muted">{OPEN_WORDS.body}</p>
           <Link
             href={openPath(params.token)}
-            className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-accent px-4 font-mono text-[0.68rem] uppercase tracking-widest text-on-accent transition-colors hover:bg-accent-deep"
+            className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-accent px-4 font-mono text-xs uppercase tracking-widest text-on-accent transition-colors hover:bg-accent-deep"
           >
             {OPEN_WORDS.cta} →
           </Link>
@@ -336,7 +336,7 @@ export default async function SharedPost({
         </p>
         <Link
           href="/"
-          className="mt-4 inline-flex min-h-11 items-center rounded-lg px-4 font-mono text-[0.68rem] uppercase tracking-widest text-accent hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center rounded-lg px-4 font-mono text-xs uppercase tracking-widest text-accent hover:underline"
         >
           What Oyun is →
         </Link>
@@ -364,7 +364,7 @@ function Gone() {
       <p className="mt-3 prose-serif-sm text-muted">{SHARE_WORDS.goneBody}</p>
       <Link
         href="/"
-        className="mt-8 inline-flex min-h-11 items-center rounded-lg border border-border px-4 font-mono text-[0.68rem] uppercase tracking-widest text-accent hover:border-accent"
+        className="mt-8 inline-flex min-h-11 items-center rounded-lg border border-border px-4 font-mono text-xs uppercase tracking-widest text-accent hover:border-accent"
       >
         What Oyun is →
       </Link>

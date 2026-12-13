@@ -58,7 +58,7 @@ export function MovementCounter({ onDone }: { onDone: (count: number, minutes: n
       >
         Felt one
       </button>
-      <div className="mt-2 flex items-center justify-between gap-3 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+      <div className="mt-2 flex items-center justify-between gap-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         <button
           type="button"
           onClick={() => {

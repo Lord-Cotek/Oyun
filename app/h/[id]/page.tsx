@@ -67,7 +67,7 @@ export default function SharedHymn({ params }: { params: { id: string } }) {
               return (
                 <div key={i}>
                   {refrain && (
-                    <p className="mb-1 font-mono text-[0.6rem] uppercase tracking-widest text-accent">
+                    <p className="mb-1 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                       Refrain
                     </p>
                   )}
@@ -87,7 +87,7 @@ export default function SharedHymn({ params }: { params: { id: string } }) {
             href={hymnaryUrl(hymn.title)}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-5 inline-block font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
+            className="tap mt-5 font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
           >
             Listen on Hymnary ↗
           </a>

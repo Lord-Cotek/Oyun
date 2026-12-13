@@ -77,8 +77,8 @@ function Upload({
         </button>
         {current && (
           <>
-            <span className="font-mono text-[0.62rem] uppercase tracking-widest text-accent">✓ {what} added</span>
-            <button type="button" onClick={() => onDone("")} className="font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4">
+            <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">✓ {what} added</span>
+            <button type="button" onClick={() => onDone("")} className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4">
               Remove
             </button>
           </>

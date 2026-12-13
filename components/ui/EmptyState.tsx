@@ -36,7 +36,7 @@ export function EmptyState({
       {verse && (
         <p className="max-w-sm font-serif text-base italic leading-snug text-muted">
           &ldquo;{verse.text}&rdquo;
-          <span className="mt-1 block font-mono text-[0.68rem] not-italic uppercase tracking-widest text-accent">
+          <span className="mt-1 block font-mono text-xs not-italic uppercase tracking-widest text-accent">
             {verse.reference}
           </span>
         </p>

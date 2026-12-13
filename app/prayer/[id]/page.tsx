@@ -60,6 +60,7 @@ export default async function OnePrayer({
       <SiteHeader active="prayer" />
       <main className="mx-auto max-w-shell px-6 pb-10">
         <BackLink href="/prayer">{isGeneral(session.user.voice) ? "All requests" : "All prayer"}</BackLink>
+        <h1 className="sr-only">{isGeneral(session.user.voice) ? "A request" : "A prayer request"}</h1>
         <div className="mt-4 max-w-2xl">
           {/* The same card as the room, with the same hold-to-pray and the
               same controls — so somebody who arrived from a notification can

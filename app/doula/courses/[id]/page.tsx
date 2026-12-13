@@ -39,11 +39,11 @@ export default async function CoursePage({ params }: { params: { id: string } })
 
   return (
     <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
-      <Link href="/doula/courses" className="font-mono text-xs text-muted hover:text-ink">
+      <Link href="/doula/courses" className="tap font-mono text-xs text-muted hover:text-ink">
         ← Your courses
       </Link>
       <h1 className="mt-3 font-serif text-3xl text-ink">{c.title}</h1>
-      {c.archivedAt && <p className="mt-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">Put away — nothing more is released</p>}
+      {c.archivedAt && <p className="mt-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Put away — nothing more is released</p>}
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[1.5fr_1fr]">
         <section aria-labelledby="lessons" className="min-w-0">
@@ -66,7 +66,7 @@ export default async function CoursePage({ params }: { params: { id: string } })
                     <Link href={`/doula/library/${i.lesson.id}`} className="min-w-0 font-serif text-lg leading-snug text-ink hover:text-accent">
                       {i.lesson.title}
                     </Link>
-                    <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+                    <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                       {kindLabel(i.lesson.kind)}
                       {i.lesson.draft ? <span className="text-accent"> · still writing</span> : null}
                       {i.lesson.archivedAt ? " · put away" : null}

@@ -47,19 +47,19 @@ export function ChildCard({ child }: { child: Child }) {
               {child.name}
             </Link>
             {onTheWay && (
-              <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest text-accent">
+              <span className="rounded-full border border-accent/40 bg-accent/10 px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                 On the way
               </span>
             )}
           </div>
-          <p className="mt-1 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+          <p className="mt-1 font-mono text-xs uppercase tracking-widest text-muted">
             {[sexLabel, onTheWay ? null : child.ageLabel].filter(Boolean).join(" · ") ||
               "Little one"}
           </p>
           {child.note && (
             <p className="mt-2 prose-serif-xs text-muted">{child.note}</p>
           )}
-          <p className="mt-2.5 flex items-center gap-1.5 font-mono text-[0.68rem] text-muted">
+          <p className="mt-2.5 flex items-center gap-1.5 font-mono text-xs text-muted">
             <Icon name="star" size={13} className="text-accent" />
             {child.firsts} first{child.firsts === 1 ? "" : "s"} remembered
           </p>
@@ -69,7 +69,7 @@ export function ChildCard({ child }: { child: Child }) {
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className="font-mono text-xs text-muted hover:text-accent"
+          className="tap font-mono text-xs text-muted hover:text-accent"
         >
           Edit
         </button>
@@ -78,7 +78,7 @@ export function ChildCard({ child }: { child: Child }) {
         <button
           type="button"
           onClick={() => setRemoving(true)}
-          className="font-mono text-xs text-muted underline-offset-2 hover:text-negative hover:underline"
+          className="tap font-mono text-xs text-muted underline-offset-2 hover:text-negative hover:underline"
         >
           Remove
         </button>

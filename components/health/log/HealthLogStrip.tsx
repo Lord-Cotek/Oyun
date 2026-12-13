@@ -37,7 +37,7 @@ export async function HealthLogStrip({ userId, journeyId }: { userId: string; jo
     <section className={`rounded-2xl border px-4 py-3 ${urgent ? "border-negative/60 bg-negative/[0.06]" : "border-border bg-surface"}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/health/log" className="min-w-0">
-          <span className="block font-mono text-[0.6rem] uppercase tracking-widest text-muted">Health log · today</span>
+          <span className="block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Health log · today</span>
           <span className="block font-serif text-base text-ink">
             {cells.map(([l, c], i) => (
               <span key={l}>
@@ -46,7 +46,7 @@ export async function HealthLogStrip({ userId, journeyId }: { userId: string; jo
               </span>
             ))}
           </span>
-          {urgent && <span className="block font-mono text-[0.62rem] text-negative">‼ An urgent sign in the last day — open the log</span>}
+          {urgent && <span className="block font-mono text-[0.6875rem] text-negative">‼ An urgent sign in the last day — open the log</span>}
         </Link>
         <Link href={`/health/log?add=${next}`} className="inline-flex min-h-11 shrink-0 items-center rounded-lg bg-accent px-4 font-mono text-xs font-medium text-on-accent hover:bg-accent-deep">
           + Log a reading

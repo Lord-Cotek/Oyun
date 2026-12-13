@@ -101,7 +101,7 @@ export function KeptMoodControls({
           }
           router.refresh();
         }}
-        className="py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
+        className="py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
       />
       {error && <p className="prose-serif-xs text-negative">{error}</p>}
     </div>

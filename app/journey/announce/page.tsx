@@ -40,7 +40,7 @@ export default async function AnnouncePage() {
           <p className="mt-3 prose-serif-sm text-muted">
             Once the little one has arrived, record the birth from your journey page — then come back here to make the card.
           </p>
-          <Link href="/journey" className="mt-6 inline-block font-mono text-xs text-accent underline underline-offset-4">
+          <Link href="/journey" className="tap mt-6 font-mono text-xs text-accent underline underline-offset-4">
             Go to your journey →
           </Link>
         </main>

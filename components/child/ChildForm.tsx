@@ -93,7 +93,7 @@ export function ChildForm({
       <div className="flex items-center gap-3">
         <Submit editing={editing} />
         {editing && onDone && (
-          <button type="button" onClick={onDone} className="font-mono text-xs text-muted hover:text-ink">
+          <button type="button" onClick={onDone} className="tap font-mono text-xs text-muted hover:text-ink">
             Cancel
           </button>
         )}

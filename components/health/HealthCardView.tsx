@@ -87,7 +87,7 @@ export function HealthCardView({ person }: { person: HealthPersonView }) {
           <Avatar name={person.name} tone={person.kind === "child" ? "accent2" : "accent"} size={42} />
           <div className="min-w-0">
             <p className="truncate font-serif text-xl leading-tight text-ink">{person.name}</p>
-            <p className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">{person.sub}</p>
+            <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{person.sub}</p>
           </div>
         </div>
         {!editing && person.canEdit && (
@@ -184,7 +184,7 @@ export function HealthCardView({ person }: { person: HealthPersonView }) {
       )}
 
       {!editing && (
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 font-mono text-[0.68rem] text-muted">
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border pt-3 font-mono text-xs text-muted">
           {filled && (
             <Link href={person.printHref} className="text-accent underline-offset-4 hover:underline">
               {person.kind === "child" ? "Emergency card" : "Card to print"}
@@ -198,12 +198,12 @@ export function HealthCardView({ person }: { person: HealthPersonView }) {
 }
 
 const inputCls =
-  "w-full rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-sm text-ink placeholder:text-muted/80 focus:border-accent focus:outline-none";
+  "w-full rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none";
 
 function Field({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
   return (
     <div>
-      <label htmlFor={htmlFor} className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+      <label htmlFor={htmlFor} className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         {label}
       </label>
       {children}
@@ -230,7 +230,7 @@ function Line({ id, name, label, value, placeholder }: { id: string; name: strin
 function Chip({ label, value }: { label: string; value: string }) {
   return (
     <span className="inline-flex items-baseline gap-1.5 rounded-full border border-border bg-bg px-3 py-1 text-ink">
-      <span className="font-mono text-[0.55rem] uppercase tracking-widest text-muted">{label}</span>
+      <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">{label}</span>
       <span className="font-serif text-base">{value}</span>
     </span>
   );
@@ -239,7 +239,7 @@ function Chip({ label, value }: { label: string; value: string }) {
 function Row({ label, value, loud = false }: { label: string; value: string; loud?: boolean }) {
   return (
     <div className={loud ? "rounded-lg border border-negative/40 bg-negative/[0.05] px-3 py-2" : ""}>
-      <p className={`font-mono text-[0.6rem] uppercase tracking-widest ${loud ? "text-negative" : "text-muted"}`}>{label}</p>
+      <p className={`font-mono text-[0.6875rem] uppercase tracking-widest ${loud ? "text-negative" : "text-muted"}`}>{label}</p>
       <p className="mt-0.5 whitespace-pre-wrap prose-serif-sm text-ink">{value}</p>
     </div>
   );

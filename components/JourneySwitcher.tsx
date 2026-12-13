@@ -75,7 +75,7 @@ export function JourneySwitcher({
       {open && (
         <div className="absolute left-0 z-50 mt-2 w-64 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-surface shadow-2xl">
           {journeys.length > 0 && (
-          <p className="border-b border-border px-4 py-2.5 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <p className="border-b border-border px-4 py-2.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             Your journeys
           </p>
           )}
@@ -100,12 +100,12 @@ export function JourneySwitcher({
                     <span className="block truncate font-mono text-sm text-ink">
                       {j.label}
                     </span>
-                    <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+                    <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                       {j.isOwner ? "Your journey" : ROLE_LABEL[j.role] ?? j.role}
                     </span>
                   </span>
                   {inJourney && j.id === activeId && (
-                    <span className="shrink-0 font-mono text-[0.6rem] text-accent">✓</span>
+                    <span className="shrink-0 font-mono text-[0.6875rem] text-accent">✓</span>
                   )}
                 </button>
               </li>
@@ -140,9 +140,9 @@ export function JourneySwitcher({
             >
               <span className="min-w-0">
                 <span className="block font-mono text-sm text-ink">My patients</span>
-                <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">Your clinician account</span>
+                <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Your clinician account</span>
               </span>
-              {current === "clinician" && <span className="shrink-0 font-mono text-[0.6rem] text-accent">✓</span>}
+              {current === "clinician" && <span className="shrink-0 font-mono text-[0.6875rem] text-accent">✓</span>}
             </button>
           )}
           {/* A doula who is also on a journey of her own: her families are a
@@ -161,9 +161,9 @@ export function JourneySwitcher({
             >
               <span className="min-w-0">
                 <span className="block font-mono text-sm text-ink">My mamas</span>
-                <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">Your doula account</span>
+                <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Your doula account</span>
               </span>
-              {current === "doula" && <span className="shrink-0 font-mono text-[0.6rem] text-accent">✓</span>}
+              {current === "doula" && <span className="shrink-0 font-mono text-[0.6875rem] text-accent">✓</span>}
             </button>
           )}
         </div>

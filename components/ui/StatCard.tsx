@@ -18,15 +18,18 @@ export function StatCard({
   delta,
   deltaTone = "muted",
   hint,
+  bare = false,
 }: {
   label: string;
   value: ReactNode;
   delta?: ReactNode;
   deltaTone?: Tone;
   hint?: string;
+  /** Without its own border, for when it already sits on a card. */
+  bare?: boolean;
 }) {
-  return (
-    <Card className="p-5">
+  const body = (
+    <>
       <p className="eyebrow mb-3">{label}</p>
       <p className="font-serif text-4xl leading-none text-ink">{value}</p>
       {delta !== undefined && (
@@ -35,6 +38,7 @@ export function StatCard({
         </p>
       )}
       {hint && <p className="mt-2 font-mono text-xs text-muted">{hint}</p>}
-    </Card>
+    </>
   );
+  return bare ? <div className="px-1 py-2">{body}</div> : <Card className="p-5">{body}</Card>;
 }

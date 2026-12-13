@@ -198,7 +198,7 @@ export function InvitePanel({
           )}
 
           {invite.capacity != null && count && (
-            <p className="mt-0.5 font-mono text-[0.66rem] text-muted">
+            <p className="mt-0.5 font-mono text-xs text-muted">
               Room for {invite.capacity} · {Math.max(0, invite.capacity - count.coming)}{" "}
               still free
             </p>
@@ -223,7 +223,7 @@ export function InvitePanel({
                 />
               ) : (
                 <div className="flex h-12 w-16 shrink-0 items-center justify-center rounded-lg border border-dashed border-border">
-                  <span className="font-mono text-[0.55rem] uppercase tracking-widest text-muted">
+                  <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                     none
                   </span>
                 </div>
@@ -240,7 +240,7 @@ export function InvitePanel({
                     and would not reach WhatsApp reliably, so the card went
                     back to the plain one — and a line promising something
                     that does not happen is worse than no line. */}
-                <p className="mt-1 font-mono text-[0.58rem] leading-relaxed text-muted">
+                <p className="mt-1 font-mono text-xs leading-relaxed text-muted">
                   Shown at the top of the invitation, to everybody who opens
                   it.
                 </p>
@@ -269,7 +269,7 @@ export function InvitePanel({
                   type="button"
                   onClick={() => setShowGuests((s) => !s)}
                   aria-expanded={showGuests}
-                  className="font-mono text-[0.68rem] text-accent underline underline-offset-4"
+                  className="tap font-mono text-xs text-accent underline underline-offset-4"
                 >
                   {showGuests
                     ? "Hide who has replied"
@@ -290,7 +290,7 @@ export function InvitePanel({
                       /* a browser that will not copy keeps the button as it was */
                     }
                   }}
-                  className="font-mono text-[0.68rem] text-muted underline underline-offset-4 hover:text-ink"
+                  className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-ink"
                 >
                   {copied ? "Copied" : "Copy the list"}
                 </button>
@@ -318,7 +318,7 @@ export function InvitePanel({
                     if (rows.length === 0) return null;
                     return (
                       <div key={group.answer}>
-                        <p className="mb-1.5 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+                        <p className="mb-1.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                           {group.heading} ·{" "}
                           {group.people !== null && group.people !== rows.length
                             ? `${group.people} people, ${rows.length} replies`
@@ -334,7 +334,7 @@ export function InvitePanel({
                                 {r.name}
                               </span>
                               {group.answer !== "NO" && partyOf(r) > 1 && (
-                                <span className="rounded-full border border-accent/40 px-2 py-px font-mono text-[0.6rem] text-accent">
+                                <span className="rounded-full border border-accent/40 px-2 py-px font-mono text-[0.6875rem] text-accent">
                                   +{partyOf(r) - 1}
                                 </span>
                               )}
@@ -350,7 +350,7 @@ export function InvitePanel({
                                 onConfirm={async () => {
                                   await run(() => removeReply(r.id));
                                 }}
-                                className="ml-auto font-mono text-[0.6rem] uppercase tracking-widest text-muted hover:text-negative"
+                                className="tap ml-auto font-mono text-[0.6875rem] uppercase tracking-widest text-muted hover:text-negative"
                               />
                             </li>
                           ))}
@@ -414,7 +414,7 @@ export function InvitePanel({
             <button
               type="button"
               onClick={() => setAsking(true)}
-              className="mt-3 block font-mono text-[0.68rem] text-accent underline underline-offset-4"
+              className="tap mt-3 flex font-mono text-xs text-accent underline underline-offset-4"
             >
               Not sure of the day? Ask them which suits
             </button>
@@ -428,7 +428,7 @@ export function InvitePanel({
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
-              className="font-mono text-[0.68rem] text-accent underline underline-offset-4"
+              className="tap font-mono text-xs text-accent underline underline-offset-4"
             >
               {open ? "Done" : "Change the invitation"}
             </button>
@@ -437,7 +437,7 @@ export function InvitePanel({
                 type="button"
                 disabled={busy}
                 onClick={() => run(() => setInvitationClosed(eventId, !invite.closed))}
-                className="font-mono text-[0.68rem] text-muted underline underline-offset-4 hover:text-ink"
+                className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-ink"
               >
                 {invite.closed ? "Take replies again" : "Stop taking replies"}
               </button>
@@ -452,7 +452,7 @@ export function InvitePanel({
                     : revokeInvitation(eventId),
                 )
               }
-              className={`font-mono text-[0.68rem] underline underline-offset-4 ${
+              className={`font-mono text-xs underline underline-offset-4 ${
                 invite.revoked
                   ? "text-accent"
                   : "text-muted hover:text-negative"
@@ -499,7 +499,7 @@ export function InvitePanel({
           )}
 
           <label className="block">
-            <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+            <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               From
             </span>
             <input
@@ -513,7 +513,7 @@ export function InvitePanel({
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+            <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               A word to whoever opens it
             </span>
             <textarea
@@ -524,7 +524,7 @@ export function InvitePanel({
               placeholder="Come and eat with us. Bring nothing but yourselves."
               className={inputClass}
             />
-            <span className="mt-1 block font-mono text-[0.6rem] text-muted">
+            <span className="mt-1 block font-mono text-[0.6875rem] text-muted">
               Paste a link — a map, a shop, anything — and it will be tappable
               for whoever opens the invitation.
             </span>
@@ -532,7 +532,7 @@ export function InvitePanel({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+              <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 Room for (leave blank for no limit)
               </span>
               <input
@@ -545,7 +545,7 @@ export function InvitePanel({
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+              <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 Reply by (optional)
               </span>
               <input
@@ -578,7 +578,7 @@ export function InvitePanel({
             />
             <span className="prose-serif-xs text-muted">
               Guests can see who else is coming
-              <span className="block text-[0.66rem] text-muted/80">
+              <span className="block text-xs text-muted">
                 At a shower that is half the reason to come. At a quiet supper
                 it is nobody&rsquo;s business — turn it off and only you see
                 the list.
@@ -600,7 +600,7 @@ export function InvitePanel({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="font-mono text-xs text-muted hover:text-ink"
+                className="tap font-mono text-xs text-muted hover:text-ink"
               >
                 Cancel
               </button>

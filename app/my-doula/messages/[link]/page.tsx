@@ -41,7 +41,7 @@ export default async function FamilyMessages({ params }: { params: { link: strin
         <SiteHeader active="doula" />
         <main className="mx-auto max-w-xl px-6 py-20 text-center">
           <h1 className="font-serif text-3xl text-ink">This conversation isn&rsquo;t here for you.</h1>
-          <Link href="/my-doula" className="mt-6 inline-block font-mono text-xs text-accent underline underline-offset-4">
+          <Link href="/my-doula" className="tap mt-6 font-mono text-xs text-accent underline underline-offset-4">
             Your doula
           </Link>
         </main>
@@ -60,7 +60,7 @@ export default async function FamilyMessages({ params }: { params: { link: strin
       <SiteHeader active="doula" />
       <main className="mx-auto max-w-2xl px-6 pb-16 pt-6">
         <AutoRefresh seconds={20} />
-        <Link href="/my-doula" className="font-mono text-xs text-muted hover:text-ink">
+        <Link href="/my-doula" className="tap font-mono text-xs text-muted hover:text-ink">
           ← Your doula
         </Link>
         <h1 className="mt-3 font-serif text-3xl text-ink">{link.doula.displayName}</h1>

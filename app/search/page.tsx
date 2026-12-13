@@ -89,7 +89,7 @@ export default async function SearchPage({
             </div>
             <button
               type="submit"
-              className="shrink-0 rounded-xl bg-accent px-5 py-3 font-mono text-xs uppercase tracking-widest text-white transition-opacity hover:opacity-90"
+              className="shrink-0 rounded-xl bg-accent px-5 py-3 font-mono text-xs uppercase tracking-widest text-on-accent transition-opacity hover:opacity-90"
             >
               Search
             </button>
@@ -139,14 +139,14 @@ function Result({ hit, q }: { hit: SearchHit; q: string }) {
         <span className="font-serif text-[1.05rem] leading-snug text-ink">
           <Marked text={hit.title} q={q} />
         </span>
-        <span className="shrink-0 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+        <span className="shrink-0 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           {hit.room}
         </span>
       </div>
       <p className="prose-serif-xs mt-1.5 text-muted">
         <Marked text={hit.snippet} q={q} />
       </p>
-      <p className="mt-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted/70">
+      <p className="mt-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         {whenWritten(hit.at)}
         {hit.who ? ` · ${hit.who}` : ""}
       </p>

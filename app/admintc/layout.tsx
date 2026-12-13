@@ -81,13 +81,13 @@ export default async function AdminLayout({
       <header className="border-b border-white/10">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-5 py-4">
           <div>
-            <p className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+            <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/40">
               Oyun · admin
             </p>
             <p className="mt-0.5 font-mono text-xs text-white/70">
               {admin.email}
               {admin.isSuper && (
-                <span className="ml-2 rounded border border-amber-400/40 px-1.5 py-0.5 text-[0.58rem] uppercase tracking-widest text-amber-300">
+                <span className="ml-2 rounded border border-amber-400/40 px-1.5 py-0.5 text-[0.6875rem] uppercase tracking-widest text-amber-300">
                   super
                 </span>
               )}
@@ -97,7 +97,7 @@ export default async function AdminLayout({
             <LockButton />
             <Link
               href="/journey"
-              className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40 underline underline-offset-4 hover:text-white"
+              className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/40 underline underline-offset-4 hover:text-white"
             >
               Leave
             </Link>
@@ -110,7 +110,7 @@ export default async function AdminLayout({
               <Link
                 key={t.href}
                 href={t.href}
-                className={`rounded border px-3 py-2 font-mono text-[0.62rem] uppercase tracking-widest transition-colors ${
+                className={`rounded border px-3 py-2 font-mono text-[0.6875rem] uppercase tracking-widest transition-colors ${
                   flag
                     ? "border-red-400/50 text-red-300 hover:border-red-400"
                     : "border-white/10 text-white/60 hover:border-white/30 hover:text-white"
@@ -127,7 +127,7 @@ export default async function AdminLayout({
       <main className="mx-auto max-w-5xl px-5 py-8">{children}</main>
 
       <footer className="mx-auto max-w-5xl px-5 pb-10">
-        <p className="border-t border-white/10 pt-4 font-mono text-[0.58rem] leading-relaxed text-white/30">
+        <p className="border-t border-white/10 pt-4 font-mono text-[0.6875rem] leading-relaxed text-white/30">
           This centre can read accounts — who exists, when they joined, which
           journeys they are in. It cannot read what a family wrote: no diary
           entries, no letters, no addresses, nothing on a registry. That is
@@ -135,7 +135,7 @@ export default async function AdminLayout({
           Everything done here is written down under &ldquo;What was
           done&rdquo;.
         </p>
-        <p className="mt-2 font-mono text-[0.58rem] leading-relaxed text-white/30">
+        <p className="mt-2 font-mono text-[0.6875rem] leading-relaxed text-white/30">
           One thing here reaches further than that, and it is said plainly
           rather than left to be discovered: a <span className="text-amber-300/70">super
           admin can take a password reset link by hand</span> to pass on

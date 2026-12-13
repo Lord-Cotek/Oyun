@@ -172,7 +172,7 @@ export function HoldToPray({
       `}</style>
       </button>
       {slipped && (
-        <span role="status" className="font-mono text-[0.66rem] text-muted">
+        <span role="status" className="font-mono text-xs text-muted">
           {slipped}
         </span>
       )}

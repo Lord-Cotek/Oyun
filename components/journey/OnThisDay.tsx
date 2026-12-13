@@ -40,7 +40,7 @@ export function OnThisDay({ items }: { items: MemoryItem[] }) {
               </span>
             )}
             <div className="min-w-0 flex-1">
-              <p className="font-mono text-[0.6rem] uppercase tracking-widest text-accent">
+              <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                 {m.label} · {yearsAgoLabel(m.yearsAgo)}
               </p>
               <p className="mt-1 font-serif text-base leading-snug text-ink">
@@ -51,7 +51,7 @@ export function OnThisDay({ items }: { items: MemoryItem[] }) {
                   {m.body}
                 </p>
               )}
-              <p className="mt-1.5 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+              <p className="mt-1.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 {m.dateLabel}
               </p>
             </div>

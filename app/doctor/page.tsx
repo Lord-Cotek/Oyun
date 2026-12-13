@@ -94,23 +94,23 @@ export default async function DoctorHome() {
                       </div>
                       <div className="flex flex-wrap gap-1.5">
                         {p.urgent > 0 && (
-                          <span className="rounded-full bg-negative/15 px-2.5 py-1 font-mono text-[0.68rem] text-negative">
+                          <span className="rounded-full bg-negative/15 px-2.5 py-1 font-mono text-xs text-negative">
                             {p.urgent} urgent
                           </span>
                         )}
                         {p.high > 0 && (
-                          <span className="rounded-full bg-accent2/15 px-2.5 py-1 font-mono text-[0.68rem] text-accent2">
+                          <span className="rounded-full bg-accent2/15 px-2.5 py-1 font-mono text-xs text-accent2">
                             {p.high} above target
                           </span>
                         )}
                         {p.urgent === 0 && p.high === 0 && (
-                          <span className="rounded-full border border-border px-2.5 py-1 font-mono text-[0.68rem] text-muted">
+                          <span className="rounded-full border border-border px-2.5 py-1 font-mono text-xs text-muted">
                             Nothing flagged
                           </span>
                         )}
                       </div>
                     </div>
-                    <p className="mt-3 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+                    <p className="mt-3 font-mono text-xs uppercase tracking-widest text-muted">
                       Last reading {fmt(p.lastReading)} · you last opened {p.lastViewed ? fmt(p.lastViewed, true) : "never"}
                     </p>
                   </Link>

@@ -53,21 +53,21 @@ export function GuestHello({
         aria-label="What you said"
         className="mt-6 rounded-2xl border border-border bg-surface p-6"
       >
-        <p className="font-mono text-[0.62rem] uppercase tracking-widest text-accent">
+        <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
           {HELLO_WORDS.sent}
         </p>
         <p className="mt-3 prose-serif-xs text-muted">{HELLO_WORDS.yours}</p>
         <p className="mt-1 whitespace-pre-wrap font-serif text-lg leading-snug text-ink">
           {said.body}
         </p>
-        <p className="mt-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+        <p className="mt-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           — {said.name}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="rounded-lg border border-border px-3 py-2 font-mono text-[0.68rem] text-muted hover:border-accent hover:text-accent"
+            className="rounded-lg border border-border px-3 py-2 font-mono text-xs text-muted hover:border-accent hover:text-accent"
           >
             {HELLO_WORDS.change}
           </button>
@@ -80,7 +80,7 @@ export function GuestHello({
                 setEditing(false);
               }
             }}
-            className="rounded-lg border border-border px-3 py-2 font-mono text-[0.68rem] text-muted hover:border-negative hover:text-negative"
+            className="rounded-lg border border-border px-3 py-2 font-mono text-xs text-muted hover:border-negative hover:text-negative"
           >
             {HELLO_WORDS.remove}
           </button>
@@ -141,14 +141,14 @@ export function GuestHello({
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="rounded-lg px-3 py-2 font-mono text-[0.68rem] text-muted hover:text-ink"
+              className="rounded-lg px-3 py-2 font-mono text-xs text-muted hover:text-ink"
             >
               Cancel
             </button>
           )}
         </div>
         {error && (
-          <p className="font-mono text-[0.62rem] leading-relaxed text-negative">
+          <p className="font-mono text-xs leading-relaxed text-negative">
             {error}
           </p>
         )}

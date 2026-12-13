@@ -127,7 +127,7 @@ export function GuestPoll({
                   {longDay(o.at)}
                 </span>
                 {hours && (
-                  <span className="block font-mono text-[0.66rem] text-muted">
+                  <span className="block font-mono text-xs text-muted">
                     {hours}
                   </span>
                 )}
@@ -138,14 +138,14 @@ export function GuestPoll({
       </div>
 
       {ticked.size === 0 && (
-        <p className="font-mono text-[0.68rem] text-muted">
+        <p className="font-mono text-xs text-muted">
           Nothing ticked — sending now tells them none of these suit you, which
           is worth knowing too.
         </p>
       )}
 
       <label className="block">
-        <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+        <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           Your name
         </span>
         <input
@@ -162,7 +162,7 @@ export function GuestPoll({
         <button
           type="button"
           onClick={() => setMore(true)}
-          className="font-mono text-[0.68rem] text-accent underline underline-offset-4"
+          className="tap font-mono text-xs text-accent underline underline-offset-4"
         >
           + Tell me which day they choose, or leave a word
         </button>
@@ -171,7 +171,7 @@ export function GuestPoll({
       {more && (
         <div className="space-y-4 rounded-xl border border-border bg-bg/40 p-4">
           <label className="block">
-            <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+            <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               Email, if you want telling
             </span>
             <input
@@ -190,7 +190,7 @@ export function GuestPoll({
           </label>
 
           <label className="block">
-            <span className="mb-1.5 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+            <span className="mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               Anything to say
             </span>
             <textarea
@@ -232,7 +232,7 @@ export function GuestPoll({
               await withdraw(slug);
               setBusy(false);
             }}
-            className="font-mono text-[0.68rem] text-muted underline underline-offset-4 hover:text-ink"
+            className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-ink"
           />
         )}
       </div>

@@ -11,7 +11,7 @@ import Link from "next/link";
 const MARK = "#7cc4b0";
 const MARK_SOFT = "#7cc4b066";
 
-export const H2 = "font-mono text-[0.62rem] uppercase tracking-widest text-white/40";
+export const H2 = "font-mono text-[0.6875rem] uppercase tracking-widest text-white/40";
 const CARD = "rounded border border-white/10 bg-[#141416]";
 
 const fmt = (n: number) => n.toLocaleString("en-GB");
@@ -70,7 +70,7 @@ export function WeekChart({
     <figure className={`${CARD} p-4`} data-testid={testId}>
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <span className={H2}>{title}</span>
-        <span className="font-mono text-[0.62rem] text-white/40">
+        <span className="font-mono text-[0.6875rem] text-white/40">
           {fmt(latest)} so far this week · {fmt(before)} last week · {fmt(total)} in 12 weeks
         </span>
       </figcaption>
@@ -121,7 +121,7 @@ export function WeekChart({
         )}
       </svg>
       <details className="mt-2">
-        <summary className="cursor-pointer font-mono text-[0.6rem] uppercase tracking-widest text-white/35 hover:text-white/60">
+        <summary className="cursor-pointer font-mono text-[0.6875rem] uppercase tracking-widest text-white/35 hover:text-white/60">
           Show as a table
         </summary>
         <table className="mt-2 w-full font-mono text-xs tabular-nums">
@@ -196,7 +196,7 @@ export function Bars({
                 style={{ width: `${pct}%`, background: MARK, minWidth: r.value > 0 ? 3 : 0 }}
               />
             </span>
-            {r.aside && <span className="mt-1 block font-mono text-[0.62rem] text-white/40">{r.aside}</span>}
+            {r.aside && <span className="mt-1 block font-mono text-[0.6875rem] text-white/40">{r.aside}</span>}
           </li>
         );
       })}

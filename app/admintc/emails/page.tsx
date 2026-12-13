@@ -24,7 +24,7 @@ export default async function AdminEmailsPage() {
 
   return (
     <div>
-      <h2 className="font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+      <h2 className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/40">
         The last day
       </h2>
       <div className="mt-3 flex flex-wrap gap-3">
@@ -32,7 +32,7 @@ export default async function AdminEmailsPage() {
           <p className="font-mono text-lg text-white">
             {health.sent.toLocaleString("en-GB")}
           </p>
-          <p className="font-mono text-[0.58rem] uppercase tracking-widest text-white/35">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/35">
             went
           </p>
         </div>
@@ -44,13 +44,13 @@ export default async function AdminEmailsPage() {
           <p className={`font-mono text-lg ${bad ? "text-red-300" : "text-white"}`}>
             {health.failed.toLocaleString("en-GB")}
           </p>
-          <p className="font-mono text-[0.58rem] uppercase tracking-widest text-white/35">
+          <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/35">
             refused
           </p>
         </div>
       </div>
 
-      <h2 className="mt-8 font-mono text-[0.62rem] uppercase tracking-widest text-white/40">
+      <h2 className="mt-8 font-mono text-[0.6875rem] uppercase tracking-widest text-white/40">
         Every attempt, newest first
       </h2>
       {rows.length === 0 ? (
@@ -61,7 +61,7 @@ export default async function AdminEmailsPage() {
         <ul className="mt-3 divide-y divide-white/10 rounded border border-white/10">
           {rows.map((r) => (
             <li key={r.id} className="px-4 py-3">
-              <p className="font-mono text-[0.58rem] uppercase tracking-widest text-white/35">
+              <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/35">
                 {when(r.createdAt)} · {r.kind}
               </p>
               <p className="mt-1 flex flex-wrap items-center gap-2 font-mono text-xs">
@@ -71,7 +71,7 @@ export default async function AdminEmailsPage() {
                 <span className="text-white/70">{r.to}</span>
               </p>
               {r.error && (
-                <p className="mt-1 break-words font-mono text-[0.58rem] leading-relaxed text-white/40">
+                <p className="mt-1 break-words font-mono text-[0.6875rem] leading-relaxed text-white/40">
                   {r.error}
                 </p>
               )}
@@ -80,7 +80,7 @@ export default async function AdminEmailsPage() {
         </ul>
       )}
 
-      <p className="mt-6 font-mono text-[0.58rem] leading-relaxed text-white/30">
+      <p className="mt-6 font-mono text-[0.6875rem] leading-relaxed text-white/30">
         This says an email of a kind went to an address, and whether the
         provider took it. It does not hold the subject or the words, because a
         subject carries a family&rsquo;s.

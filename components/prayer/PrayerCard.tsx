@@ -68,7 +68,7 @@ export function PrayerCard({ item, general = false }: { item: PrayerItem; genera
               {item.body}
             </p>
           )}
-          <p className="mt-2 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+          <p className="mt-2 font-mono text-xs uppercase tracking-widest text-muted">
             {item.authorName ?? "A member"} ·{" "}
             {new Date(item.createdAt).toLocaleDateString(undefined, {
               month: "short",
@@ -100,7 +100,7 @@ export function PrayerCard({ item, general = false }: { item: PrayerItem; genera
             <input type="hidden" name="requestId" value={item.id} />
             <button
               type="submit"
-              className="font-mono text-xs text-muted hover:text-positive"
+              className="tap font-mono text-xs text-muted hover:text-positive"
             >
               {general ? "Mark resolved" : "Mark answered"}
             </button>
@@ -128,7 +128,7 @@ export function PrayerCard({ item, general = false }: { item: PrayerItem; genera
                 fd.set("requestId", item.id);
                 await deletePrayerRequest(fd);
               }}
-              className="font-mono text-[0.7rem] text-muted underline-offset-2 hover:text-negative hover:underline"
+              className="tap font-mono text-xs text-muted underline-offset-2 hover:text-negative hover:underline"
             />
           </div>
         )}

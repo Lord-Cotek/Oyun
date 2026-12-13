@@ -63,7 +63,7 @@ export function VisitForm({ linkId, id, day: d0, body: b0, shared: s0, today }: 
             type="button"
             disabled={pending}
             onClick={() => start(async () => { await deleteVisit(linkId, id); router.refresh(); })}
-            className="py-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
+            className="py-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
           >
             Delete
           </button>

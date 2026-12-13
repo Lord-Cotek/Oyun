@@ -86,12 +86,12 @@ export function Reflections({
       <div className="flex items-baseline justify-between gap-3">
         <Eyebrow>Reflections</Eyebrow>
         <div className="flex items-center gap-3">
-          <span className="font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             {passageRef}
           </span>
           <Link
             href="/journal"
-            className="font-mono text-[0.6rem] uppercase tracking-widest text-accent underline underline-offset-4 hover:text-accent-deep"
+            className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-accent underline underline-offset-4 hover:text-accent-deep"
           >
             Journal →
           </Link>
@@ -127,12 +127,12 @@ export function Reflections({
                 key={n.id}
                 className="rounded-xl border border-border bg-bg/60 p-4"
               >
-                <div className="mb-1.5 flex flex-wrap items-center gap-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                <div className="mb-1.5 flex flex-wrap items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                   <span className="text-ink/80">{n.authorName}</span>
                   <span aria-hidden>·</span>
                   <span>{n.when}</span>
                   {n.isPrivate && (
-                    <span className="rounded-full border border-border px-1.5 py-0.5 text-[0.55rem] text-muted">
+                    <span className="rounded-full border border-border px-1.5 py-0.5 text-[0.6875rem] text-muted">
                       Private
                     </span>
                   )}
@@ -146,7 +146,7 @@ export function Reflections({
                       <button
                         type="button"
                         onClick={() => setEditingId(n.id)}
-                        className="font-mono text-[0.68rem] text-muted underline underline-offset-4 hover:text-accent"
+                        className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-accent"
                       >
                         Edit
                       </button>
@@ -158,7 +158,7 @@ export function Reflections({
                         onConfirm={async () => {
                           start(() => onDelete(n.id));
                         }}
-                        className="font-mono text-[0.68rem] text-muted underline underline-offset-4 hover:text-negative disabled:opacity-50"
+                        className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-negative disabled:opacity-50"
                       />
                     </>
                   )}
@@ -198,7 +198,7 @@ export function Reflections({
                 type="checkbox"
                 checked={isPrivate}
                 onChange={(e) => setPrivate(e.target.checked)}
-                className="h-4 w-4 accent-[color:var(--accent)]"
+                className="h-5 w-5 accent-[color:var(--accent)]"
               />
               Keep private (just me)
             </label>
@@ -250,7 +250,7 @@ function EditRow({
               type="checkbox"
               checked={priv}
               onChange={(e) => setPriv(e.target.checked)}
-              className="h-4 w-4 accent-[color:var(--accent)]"
+              className="h-5 w-5 accent-[color:var(--accent)]"
             />
             Private
           </label>

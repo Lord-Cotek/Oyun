@@ -93,12 +93,12 @@ export default async function SettingsPage() {
             <span className="flex flex-wrap items-center gap-2">
               Signed in as {user.email}
               {active && (
-                <span className="rounded-full border border-current px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest opacity-80">
+                <span className="rounded-full border border-current px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest">
                   {ROLE_LABEL[active.role]}
                 </span>
               )}
               {clinician && (
-                <span className="rounded-full border border-current px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest opacity-80">
+                <span className="rounded-full border border-current px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest">
                   Clinician
                 </span>
               )}
@@ -199,7 +199,7 @@ export default async function SettingsPage() {
               <div className="mt-5 border-t border-border pt-4">
                 <Link
                   href="/circle"
-                  className="font-mono text-xs text-accent underline underline-offset-4"
+                  className="tap font-mono text-xs text-accent underline underline-offset-4"
                 >
                   Manage your circle &rarr;
                 </Link>

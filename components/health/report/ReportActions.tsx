@@ -155,7 +155,7 @@ export function ReportActions({
           </p>
           {made ? (
             <div className="mt-3 rounded-xl border border-accent/40 bg-accent/[0.05] p-4">
-              <p className="font-mono text-[0.66rem] text-accent">Copy it now — for your privacy it is shown only once. Works until {made.expires}.</p>
+              <p className="font-mono text-xs text-accent">Copy it now — for your privacy it is shown only once. Works until {made.expires}.</p>
               <p className="mt-1 break-all font-mono text-xs text-ink">{made.url}</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <button
@@ -180,16 +180,16 @@ export function ReportActions({
               </div>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={made.qr} alt="QR code for the report link" className="mt-3 h-36 w-36 rounded border border-border bg-white p-1" />
-              <p className="mt-1 font-mono text-[0.62rem] text-muted">The QR code prints at the top of the report, so the doctor can open the live version.</p>
+              <p className="mt-1 font-mono text-[0.6875rem] text-muted">The QR code prints at the top of the report, so the doctor can open the live version.</p>
             </div>
           ) : (
             <div className="mt-3 flex flex-wrap items-end gap-3">
               <label className="block">
-                <span className="mb-1 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">For (optional)</span>
+                <span className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">For (optional)</span>
                 <input id="rl-label" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Dr Okafor" className="rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink" />
               </label>
               <label className="block">
-                <span className="mb-1 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">Works for</span>
+                <span className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Works for</span>
                 <select id="rl-days" value={days} onChange={(e) => setDays(Number(e.target.value))} className="rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink">
                   {[3, 7, 14, 30].map((d) => (
                     <option key={d} value={d}>
@@ -225,15 +225,15 @@ export function ReportActions({
             ) : (
               <div className="mt-2 space-y-3">
                 <label className="block">
-                  <span className="mb-1 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">Doctor&rsquo;s email</span>
+                  <span className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Doctor&rsquo;s email</span>
                   <input id="rl-email" type="email" inputMode="email" autoComplete="email" value={docEmail} onChange={(e) => setDocEmail(e.target.value)} placeholder="doctor@clinic.com" className="w-full max-w-sm rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink" />
                 </label>
                 <label className="block">
-                  <span className="mb-1 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">A message (optional)</span>
+                  <span className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">A message (optional)</span>
                   <textarea id="rl-note" rows={3} maxLength={1500} value={docNote} onChange={(e) => setDocNote(e.target.value)} placeholder="Ahead of Thursday's appointment — my fasting readings have been higher this week." className="w-full rounded-lg border border-border bg-bg px-3 py-2 prose-serif-xs text-ink" />
                 </label>
                 <label className="flex cursor-pointer items-start gap-2.5">
-                  <input id="rl-attach" type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} className="mt-1 h-4 w-4 accent-[var(--accent)]" />
+                  <input id="rl-attach" type="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} className="mt-1 h-5 w-5 accent-[var(--accent)]" />
                   <span className="prose-serif-xs text-ink">
                     Also attach the PDF and the readings and doses spreadsheets
                     <span className="block text-muted">
@@ -241,7 +241,7 @@ export function ReportActions({
                     </span>
                   </span>
                 </label>
-                <p className="font-mono text-[0.62rem] text-muted">
+                <p className="font-mono text-[0.6875rem] text-muted">
                   Uses &ldquo;For&rdquo; and &ldquo;Works for&rdquo; above. Replies go to your own email.
                 </p>
                 <button type="button" onClick={sendEmail} disabled={sending || !docEmail.trim()} className="min-h-11 rounded-lg bg-accent px-4 font-mono text-xs font-medium text-on-accent disabled:opacity-60">
@@ -254,10 +254,10 @@ export function ReportActions({
 
           {links.length > 0 && (
             <div className="mt-4 border-t border-border pt-3">
-              <p className="mb-2 font-mono text-[0.6rem] uppercase tracking-widest text-muted">Links to this report</p>
+              <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Links to this report</p>
               <ul className="space-y-2">
                 {links.map((l) => (
-                  <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 font-mono text-[0.68rem]">
+                  <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
                     <span className={l.live ? "text-ink" : "text-muted line-through"}>
                       {l.label ? `${l.label} · ` : ""}
                       {l.period}

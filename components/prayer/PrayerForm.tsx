@@ -18,6 +18,7 @@ export function PrayerForm({ general = false }: { general?: boolean }) {
     >
       <input
         id="prayer-title"
+        aria-label="What to pray for"
         name="title"
         required
         maxLength={200}
@@ -27,6 +28,7 @@ export function PrayerForm({ general = false }: { general?: boolean }) {
       <DraftTextarea
         draftKey="prayer:request"
         name="body"
+        aria-label="More detail (optional)"
         rows={3}
         placeholder="Any detail you'd like to add (optional)"
         className="w-full resize-none rounded-lg border border-border bg-bg px-3.5 py-2.5 prose-serif-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"

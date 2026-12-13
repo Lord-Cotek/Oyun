@@ -337,7 +337,7 @@ function UploadBar({
       <p
         role="status"
         aria-live="polite"
-        className="mb-2 font-mono text-[0.68rem] text-ink"
+        className="mb-2 font-mono text-xs text-ink"
       >
         {watch && watch.total > 1 ? `Sending ${watch.total} items — ` : "Sending — "}
         <span className="tabular-nums">{pct}%</span>
@@ -368,12 +368,12 @@ function UploadBar({
         <button
           type="button"
           onClick={onStop}
-          className="shrink-0 rounded-lg border border-border px-3 py-1.5 font-mono text-[0.68rem] text-muted transition-colors hover:border-accent2 hover:text-accent2"
+          className="shrink-0 rounded-lg border border-border px-3 py-1.5 font-mono text-xs text-muted transition-colors hover:border-accent2 hover:text-accent2"
         >
           Stop
         </button>
         {(watch?.note || left) && (
-          <p className="min-w-0 font-mono text-[0.62rem] leading-relaxed text-muted">
+          <p className="min-w-0 font-mono text-xs leading-relaxed text-muted">
             {watch?.note ?? left}
           </p>
         )}
@@ -789,7 +789,7 @@ function Composer({
             key={k.kind}
             type="button"
             onClick={() => setKind(k.kind)}
-            className={`rounded-full px-3 py-1.5 font-mono text-[0.68rem] transition-colors ${
+            className={`rounded-full px-3 py-1.5 font-mono text-xs transition-colors ${
               kind === k.kind
                 ? "bg-accent text-on-accent"
                 : "border border-border text-muted hover:text-ink"
@@ -801,6 +801,7 @@ function Composer({
       </div>
       <textarea
         id="composer-box"
+        aria-label="Your post"
         value={body}
         onChange={(e) => setBody(e.target.value)}
         rows={3}
@@ -832,7 +833,7 @@ function Composer({
                 />
               )}
               {p.isVideo && (
-                <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[0.55rem] text-white">
+                <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[0.6875rem] text-white">
                   ▶ video
                 </span>
               )}
@@ -850,7 +851,7 @@ function Composer({
       )}
       {restored && (
         <div className="mt-3 flex items-start gap-3 rounded-xl border border-accent/30 bg-accent/[0.06] p-3">
-          <p className="min-w-0 flex-1 font-mono text-[0.68rem] leading-relaxed text-muted">
+          <p className="min-w-0 flex-1 font-mono text-xs leading-relaxed text-muted">
             {restored === "camera" ? (
               <>
                 <span className="text-ink">The app closed</span> while the
@@ -872,14 +873,14 @@ function Composer({
               setRestored(null);
               forgetDraft();
             }}
-            className="shrink-0 font-mono text-[0.62rem] uppercase tracking-widest text-muted hover:text-ink"
+            className="tap shrink-0 font-mono text-[0.6875rem] uppercase tracking-widest text-muted hover:text-ink"
           >
             Discard
           </button>
         </div>
       )}
       {error && (
-        <p className="mt-2 font-mono text-[0.68rem] text-negative">{error}</p>
+        <p className="mt-2 font-mono text-xs text-negative">{error}</p>
       )}
 
       {/* Photos — a narrow, image-only accept so Android offers the
@@ -892,6 +893,8 @@ function Composer({
         type="file"
         accept={PHOTO_ACCEPT}
         multiple
+        aria-label="Add photos"
+        tabIndex={-1}
         className="sr-only"
         onChange={(e) => addFiles(e.target.files)}
       />
@@ -901,12 +904,14 @@ function Composer({
         type="file"
         accept={VIDEO_ACCEPT}
         multiple
+        aria-label="Add videos"
+        tabIndex={-1}
         className="sr-only"
         onChange={(e) => addFiles(e.target.files)}
       />
 
       {iosApp && (
-        <p className="mt-3 rounded-lg border border-border bg-bg/50 px-3 py-2 text-[0.62rem] leading-relaxed text-muted">
+        <p className="mt-3 rounded-lg border border-border bg-bg/50 px-3 py-2 text-[0.6875rem] leading-relaxed text-muted">
           In the app, choose{" "}
           <span className="text-ink">Photo Library</span>.{" "}
           <span className="text-ink">Take Photo</span> closes the app — a fault
@@ -921,7 +926,7 @@ function Composer({
             type="button"
             disabled={busy || picked.length >= MAX_FILES}
             onClick={() => openPicker(photoRef)}
-            className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] text-muted transition-colors hover:text-accent disabled:opacity-40"
+            className="tap inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent disabled:opacity-40"
           >
             <span aria-hidden className="text-sm leading-none">
               📷
@@ -932,7 +937,7 @@ function Composer({
             type="button"
             disabled={busy || picked.length >= MAX_FILES}
             onClick={() => openPicker(videoRef)}
-            className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] text-muted transition-colors hover:text-accent disabled:opacity-40"
+            className="tap inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent disabled:opacity-40"
           >
             <span aria-hidden className="text-sm leading-none">
               🎥
@@ -951,7 +956,7 @@ function Composer({
               type="button"
               onClick={() => setTagging((v) => !v)}
               aria-expanded={tagging}
-              className={`inline-flex items-center gap-1.5 font-mono text-[0.68rem] transition-colors ${
+              className={`inline-flex items-center gap-1.5 font-mono text-xs transition-colors ${
                 tags.length ? "text-accent" : "text-muted hover:text-accent"
               }`}
             >
@@ -978,7 +983,7 @@ function Composer({
                   ? "This post will be kept to the family. Share it with everyone here instead."
                   : "This post will be shared with everyone here. Keep it to the family instead."
               }
-              className={`inline-flex items-center gap-1.5 font-mono text-[0.68rem] transition-colors ${
+              className={`inline-flex min-h-9 items-center gap-1.5 font-mono text-xs transition-colors ${
                 householdOnly
                   ? "text-accent"
                   : "text-muted hover:text-accent"
@@ -1001,7 +1006,7 @@ function Composer({
                   ? `This post will also be shared with the other houses in ${wallName}. Tap to keep it in this house only.`
                   : `Also share this post with the other houses in ${wallName}.`
               }
-              className={`inline-flex items-center gap-1.5 font-mono text-[0.68rem] transition-colors ${
+              className={`inline-flex items-center gap-1.5 font-mono text-xs transition-colors ${
                 toCompound ? "text-accent" : "text-muted hover:text-accent"
               }`}
             >
@@ -1022,12 +1027,12 @@ function Composer({
       {shrinking && <ShrinkBar at={shrinking} />}
       {uploading && <UploadBar watch={watch} startedAt={startedAt.current} onStop={stopUpload} />}
       {householdOnly && (
-        <p className="mt-2 font-mono text-[0.62rem] leading-relaxed text-muted">
+        <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
           {JUST_US.hint}
         </p>
       )}
       {wallName && toCompound && !householdOnly && (
-        <p className="mt-2 font-mono text-[0.62rem] leading-relaxed text-muted">
+        <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
           The parents or heads of the other houses in your compound ({wallName}) will see this post, photos
           included, on their Compound page. Replies stay in your house. You can stop sharing at any time.
         </p>
@@ -1171,7 +1176,7 @@ function Said({
             onConfirm={async () => {
               start(() => onDeleteComment(c.id));
             }}
-            className="shrink-0 font-mono text-[0.62rem] text-muted underline underline-offset-4 hover:text-negative disabled:opacity-50"
+            className="tap shrink-0 font-mono text-[0.6875rem] text-muted underline underline-offset-4 hover:text-negative disabled:opacity-50"
           />
         )}
       </div>
@@ -1180,7 +1185,7 @@ function Said({
           circle. Without it this is a reply from a year ago with no
           reactions and no reason. See PostComment.fromHelloId. */}
       {c.fromOutside && (
-        <p className="mt-0.5 font-mono text-[0.58rem] uppercase tracking-widest text-muted">
+        <p className="mt-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           {ATTRIBUTE_WORDS.note}
         </p>
       )}
@@ -1197,7 +1202,7 @@ function Said({
           type="button"
           onClick={() => setAnswering(open ? null : c.id)}
           aria-expanded={open}
-          className="font-mono text-[0.62rem] text-muted underline underline-offset-4 hover:text-accent"
+          className="tap font-mono text-[0.6875rem] text-muted underline underline-offset-4 hover:text-accent"
         >
           {open ? "Not now" : `Reply to ${c.author}`}
         </button>
@@ -1225,7 +1230,7 @@ function Said({
             type="button"
             disabled={pending || !draft.trim()}
             onClick={send}
-            className="shrink-0 rounded-lg border border-border px-3 py-2 font-mono text-[0.68rem] text-muted hover:border-accent hover:text-accent disabled:opacity-40"
+            className="shrink-0 rounded-lg border border-border px-3 py-2 font-mono text-xs text-muted hover:border-accent hover:text-accent disabled:opacity-40"
           >
             Send
           </Pressable>
@@ -1315,7 +1320,7 @@ function PostItem({
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <Avatar name={post.author} photoUrl={post.authorImage} size={34} />
-          <div className="flex min-w-0 flex-wrap items-center gap-2 font-mono text-[0.64rem] uppercase tracking-widest text-muted">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
           <span className="text-ink/85">{post.author}</span>
           <span aria-hidden>·</span>
           {/* The date is the way in. Every post has a page of its own, and
@@ -1325,13 +1330,13 @@ function PostItem({
           ) : (
             <Link
               href={`/life/${post.id}`}
-              className="underline-offset-4 hover:text-accent hover:underline"
+              className="tap underline-offset-4 hover:text-accent hover:underline"
             >
               {post.when}
             </Link>
           )}
           <span
-            className="rounded-full border border-border px-2 py-0.5 text-[0.56rem] text-muted"
+            className="rounded-full border border-border px-2 py-0.5 text-[0.6875rem] text-muted"
             // The chip says "Praise" or "Prayer"; the word is the marker.
             // A hue per kind meant four colours in one row of metadata.
           >
@@ -1343,12 +1348,12 @@ function PostItem({
               took, and the family reading it should know the circle is not.
               For whoever wrote it the marker is also the control. */}
           {post.householdOnly && (
-            <span className="rounded-full border border-accent/40 bg-accent/[0.08] px-2 py-0.5 text-[0.56rem] text-accent">
+            <span className="rounded-full border border-accent/40 bg-accent/[0.08] px-2 py-0.5 text-[0.6875rem] text-accent">
               {JUST_US.badge}
             </span>
           )}
           {post.overTheWall && !post.householdOnly && (
-            <span className="rounded-full border border-accent2/40 bg-accent2/[0.08] px-2 py-0.5 text-[0.56rem] text-accent2">
+            <span className="rounded-full border border-accent2/40 bg-accent2/[0.08] px-2 py-0.5 text-[0.6875rem] text-accent2">
               Shared with other houses
             </span>
           )}
@@ -1373,7 +1378,7 @@ function PostItem({
               onBusy={setMediaBusy}
             />
           ) : hasMedia && (
-            <label className="mt-2 flex items-center gap-2 font-mono text-[0.68rem] text-muted">
+            <label className="mt-2 flex items-center gap-2 font-mono text-xs text-muted">
               <input
                 type="checkbox"
                 checked={removeMedia}
@@ -1383,7 +1388,7 @@ function PostItem({
               Remove the {post.media.length > 1 ? "photos & videos" : "attachment"}
             </label>
           )}
-          {editError && <p className="mt-2 font-mono text-[0.68rem] text-negative">{editError}</p>}
+          {editError && <p className="mt-2 font-mono text-xs text-negative">{editError}</p>}
           <div className="mt-2 flex gap-2">
             <button
               type="button"
@@ -1468,7 +1473,7 @@ function PostItem({
 
       {/* Who's in it — each name to their own page, where there is one. */}
       {post.tags.length > 0 && (
-        <p className="mt-3 font-mono text-[0.68rem] text-muted">
+        <p className="mt-3 font-mono text-xs text-muted">
           <span className="sr-only">Tagged: </span>
           With{" "}
           {post.tags.map((t, i) => (
@@ -1545,7 +1550,7 @@ function PostItem({
           coin-flip with a thumb — and "Delete" being a coin-flip next to
           "Edit" is the wrong one to get wrong. The negative margin means the
           card does not grow to pay for it. */}
-      <div className="-my-2 mt-1 flex flex-wrap items-center gap-3 font-mono text-[0.68rem] text-muted">
+      <div className="-my-2 mt-1 flex flex-wrap items-center gap-3 font-mono text-xs text-muted">
         <Pressable
           press="none"
           type="button"
@@ -1663,6 +1668,7 @@ function PostItem({
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Say something kind…"
+              aria-label="Add a comment"
               className="prose-serif-xs w-full rounded-lg border border-border bg-bg px-3 py-2 text-ink placeholder:text-muted focus:border-accent focus:outline-none"
               onKeyDown={(e) => {
                 if (e.key === "Enter" && comment.trim()) {
@@ -1969,7 +1975,7 @@ function EditMedia({
                 <img src={m.url} alt={`Picture ${i + 1} on this post`} className="h-full w-full object-cover" />
               )}
               {m.type === "video" && (
-                <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[0.55rem] text-white">▶ video</span>
+                <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[0.6875rem] text-white">▶ video</span>
               )}
               <button
                 type="button"
@@ -1990,7 +1996,7 @@ function EditMedia({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={a.preview} alt={`New picture ${i + 1}`} className="h-full w-full object-cover" />
               )}
-              <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-accent px-1.5 py-0.5 font-mono text-[0.55rem] text-on-accent">new</span>
+              <span className="pointer-events-none absolute bottom-1 left-1 rounded bg-accent px-1.5 py-0.5 font-mono text-[0.6875rem] text-on-accent">new</span>
               <button
                 type="button"
                 disabled={busy}
@@ -2015,7 +2021,7 @@ function EditMedia({
           type="button"
           disabled={busy || total >= MAX_FILES}
           onClick={() => photoRef.current?.click()}
-          className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] text-muted transition-colors hover:text-accent disabled:opacity-40"
+          className="tap inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent disabled:opacity-40"
         >
           <span aria-hidden className="text-sm leading-none">📷</span>
           Add photos
@@ -2024,16 +2030,16 @@ function EditMedia({
           type="button"
           disabled={busy || total >= MAX_FILES}
           onClick={() => videoRef.current?.click()}
-          className="inline-flex items-center gap-1.5 font-mono text-[0.68rem] text-muted transition-colors hover:text-accent disabled:opacity-40"
+          className="tap inline-flex items-center gap-1.5 font-mono text-xs text-muted transition-colors hover:text-accent disabled:opacity-40"
         >
           <span aria-hidden className="text-sm leading-none">🎥</span>
           Add a video
         </button>
-        <span className="font-mono text-[0.6rem] text-muted">
+        <span className="font-mono text-[0.6875rem] text-muted">
           {total} of {MAX_FILES}
         </span>
       </div>
-      {error && <p className="mt-2 font-mono text-[0.68rem] text-negative">{error}</p>}
+      {error && <p className="mt-2 font-mono text-xs text-negative">{error}</p>}
       {shrinking && <ShrinkBar at={shrinking} />}
       {uploading && <UploadBar watch={watch} startedAt={startedAt.current} onStop={() => stopper.current?.abort()} />}
     </div>
@@ -2059,7 +2065,7 @@ function ShrinkBar({ at }: { at: PrepProgress & { name: string } }) {
           style={{ width: `${pct ?? 8}%` }}
         />
       </div>
-      <p className="mt-2 font-mono text-[0.62rem] leading-relaxed text-muted">
+      <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
         {left ? `${left}. ` : ""}The original stays on your phone untouched.
       </p>
     </div>

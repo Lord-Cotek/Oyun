@@ -10,7 +10,7 @@ import type { NoteThread } from "@/lib/clinician-notes";
 import { NoteThreadView } from "@/components/doctor/NoteThread";
 
 const inputCls = "w-full rounded-lg border border-border bg-bg px-3 py-2.5 font-mono text-sm text-ink";
-const lab = "mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted";
+const lab = "mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted";
 
 const GROUPS: { status: Status; title: string }[] = [
   { status: "due", title: "Due around now" },
@@ -67,7 +67,7 @@ export function TestsHome({
         <p className="mt-1 prose-serif-xs text-muted">
           Everything commonly offered in pregnancy, wherever you are. Some tests are offered almost everywhere, some only in some places — each one says. Keep the ones that are part of your care, mark the rest &ldquo;not doing this&rdquo;, and add anything your clinic does that is missing. {stageLabel}
         </p>
-        <p className="mt-3 font-mono text-[0.66rem] text-muted">{everyVisit}</p>
+        <p className="mt-3 font-mono text-xs text-muted">{everyVisit}</p>
         {(facts.rhNegative || facts.bothCarriers) && (
           <p className="mt-2 prose-serif-xs text-ink">
             From your health cards:
@@ -96,7 +96,7 @@ export function TestsHome({
             <details key={g.status} className="rounded-2xl border border-border bg-surface p-4">
               <summary className="cursor-pointer prose-serif-sm text-ink">
                 {list.length} earlier {list.length === 1 ? "check" : "checks"} not marked done
-                <span className="block font-mono text-[0.62rem] text-muted">Open to add the ones you have had, with their dates — or ask your clinic about any you have not.</span>
+                <span className="block font-mono text-[0.6875rem] text-muted">Open to add the ones you have had, with their dates — or ask your clinic about any you have not.</span>
               </summary>
               <div className="mt-3">{rows}</div>
             </details>
@@ -161,7 +161,7 @@ export function TestsHome({
         <details className="rounded-2xl border border-border bg-surface p-5">
           <summary className="cursor-pointer font-serif text-lg text-ink">
             Not doing ({hidden.length})
-            <span className="block font-mono text-[0.62rem] text-muted">Not part of your care, not offered, or you chose not to. Put any back at any time.</span>
+            <span className="block font-mono text-[0.6875rem] text-muted">Not part of your care, not offered, or you chose not to. Put any back at any time.</span>
           </summary>
           <ul className="mt-3 space-y-1">
             {hidden.map((i) => (
@@ -170,7 +170,7 @@ export function TestsHome({
                   {i.title}
                   {i.doneOn ? ` · done ${i.doneOn}` : ""}
                 </span>
-                <button type="button" onClick={() => run(() => hideCheck(i.key, i.id, false))} className="min-h-9 shrink-0 font-mono text-[0.66rem] text-accent">
+                <button type="button" onClick={() => run(() => hideCheck(i.key, i.id, false))} className="min-h-9 shrink-0 font-mono text-xs text-accent">
                   Put it back
                 </button>
               </li>
@@ -226,12 +226,12 @@ function Chooser({ all, open }: { all: CheckView[]; open: boolean }) {
     <details open={startOpen} className="rounded-2xl border border-border bg-surface p-5">
       <summary className="cursor-pointer font-serif text-lg text-ink">
         Choose your list
-        <span className="block font-mono text-[0.62rem] text-muted">
+        <span className="block font-mono text-[0.6875rem] text-muted">
           {all.filter((i) => !i.hidden).length} of {all.length} on your list · tick what is part of your care, untick what is not
         </span>
       </summary>
       <div className="mt-4 space-y-5">
-        <div className="flex flex-wrap gap-2 font-mono text-[0.66rem]">
+        <div className="flex flex-wrap gap-2 font-mono text-xs">
           <button type="button" onClick={() => setOn(Object.fromEntries(all.map((i) => [id(i), true])))} className="min-h-9 rounded-full border border-border px-3 text-muted hover:border-accent">
             Tick all
           </button>
@@ -255,7 +255,7 @@ function Chooser({ all, open }: { all: CheckView[]; open: boolean }) {
                     <span className="min-w-0 prose-serif-xs text-ink">
                       {i.title}
                       {i.doneOn && <span className="text-positive"> · done</span>}
-                      <span className="block font-mono text-[0.6rem] text-muted">
+                      <span className="block font-mono text-[0.6875rem] text-muted">
                         {i.label}
                         {i.optional ? " · optional" : ""}
                         {i.note ? ` · ${i.note}` : ""}
@@ -284,7 +284,7 @@ function Chooser({ all, open }: { all: CheckView[]; open: boolean }) {
           >
             {pending ? "Saving…" : changed.length ? `Save my list (${changed.length} ${changed.length === 1 ? "change" : "changes"})` : "Save my list"}
           </button>
-          {saved && !changed.length && <span className="font-mono text-[0.66rem] text-positive" role="status">Saved.</span>}
+          {saved && !changed.length && <span className="font-mono text-xs text-positive" role="status">Saved.</span>}
           {error && <span role="alert" className="font-mono text-xs text-negative">{error}</span>}
         </div>
       </div>
@@ -311,7 +311,7 @@ function ConditionToggle({ c }: { c: { key: string; label: string; note: string;
             router.refresh();
           });
         }}
-        className="mt-1 h-4 w-4 accent-[var(--accent)]"
+        className="mt-1 h-5 w-5 accent-[var(--accent)]"
       />
       <span className="prose-serif-xs text-ink">
         {c.label}
@@ -331,14 +331,14 @@ function Item({ i, threads, canReply, onEdit, onHide, onRemove, onDone }: { i: C
             {done && <span className="mr-1 text-positive" aria-label="done">✓</span>}
             {i.title}
           </p>
-          <p className="font-mono text-[0.62rem] text-muted">
+          <p className="font-mono text-[0.6875rem] text-muted">
             {i.label}
             {i.optional ? " · optional" : ""}
             {i.custom ? " · added by you" : ""}
           </p>
           {i.note && !done && <p className="mt-0.5 prose-serif-xs text-muted">{i.note}</p>}
           {done && (
-            <p className="mt-1 font-mono text-[0.66rem] text-ink">
+            <p className="mt-1 font-mono text-xs text-ink">
               Done {i.doneOn}
               {i.resultValue ? ` · ${i.resultValue}` : ""}
               {i.appointment ? ` · ${i.appointment.label}` : ""}
@@ -349,7 +349,7 @@ function Item({ i, threads, canReply, onEdit, onHide, onRemove, onDone }: { i: C
           {i.files.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-2">
               {i.files.map((f) => (
-                <a key={f.id} href={`/api/health/file/${f.id}`} target="_blank" rel="noopener noreferrer" className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-border font-mono text-[0.6rem] text-accent">
+                <a key={f.id} href={`/api/health/file/${f.id}`} target="_blank" rel="noopener noreferrer" className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-lg border border-border font-mono text-[0.6875rem] text-accent">
                   {f.contentType === "application/pdf" ? (
                     "PDF"
                   ) : (
@@ -365,16 +365,16 @@ function Item({ i, threads, canReply, onEdit, onHide, onRemove, onDone }: { i: C
           {/* "Done today" only where today is likely; an earlier check opens
               the sheet so its real date is recorded, not today's. */}
           {!done && i.status !== "past" && (
-            <button type="button" onClick={onDone} className="min-h-10 rounded-lg bg-accent px-3 font-mono text-[0.68rem] text-on-accent">
+            <button type="button" onClick={onDone} className="min-h-10 rounded-lg bg-accent px-3 font-mono text-xs text-on-accent">
               Done today
             </button>
           )}
-          <button type="button" onClick={onEdit} className={`min-h-10 rounded-lg px-3 font-mono text-[0.68rem] ${!done && i.status === "past" ? "bg-accent text-on-accent" : "border border-border text-ink"}`}>
+          <button type="button" onClick={onEdit} className={`min-h-10 rounded-lg px-3 font-mono text-xs ${!done && i.status === "past" ? "bg-accent text-on-accent" : "border border-border text-ink"}`}>
             {done ? "Edit" : i.status === "past" ? "Mark done…" : "Add result…"}
           </button>
         </div>
       </div>
-      <div className="mt-1 font-mono text-[0.62rem] text-muted">
+      <div className="mt-1 font-mono text-[0.6875rem] text-muted">
         {i.custom ? (
           <button type="button" onClick={onRemove} className="min-h-9 hover:text-negative">Remove</button>
         ) : (
@@ -431,7 +431,7 @@ function CheckSheet({ journeyId, i, appointments, onClose }: { journeyId: string
           }
         >
           <label className="flex min-h-11 items-center gap-2.5 font-mono text-xs text-ink">
-            <input type="checkbox" checked={done} onChange={(e) => setDone(e.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
+            <input type="checkbox" checked={done} onChange={(e) => setDone(e.target.checked)} className="h-5 w-5 accent-[var(--accent)]" />
             Done
           </label>
           {done && (
@@ -471,7 +471,7 @@ function CheckSheet({ journeyId, i, appointments, onClose }: { journeyId: string
             <input id="ck-notes" name="notes" defaultValue={i.notes ?? ""} className={inputCls} />
           </label>
           <details>
-            <summary className="cursor-pointer font-mono text-[0.66rem] text-muted">Change the title or weeks</summary>
+            <summary className="cursor-pointer font-mono text-xs text-muted">Change the title or weeks</summary>
             <div className="mt-3 space-y-3">
               <input id="ck-title" name="title" defaultValue={i.title} className={inputCls} aria-label="Title" />
               <div className="grid grid-cols-2 gap-3">

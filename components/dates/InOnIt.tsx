@@ -56,7 +56,7 @@ export function InOnIt({
 
   return (
     <div className="mt-2">
-      <p className="font-mono text-[0.66rem] text-muted">
+      <p className="font-mono text-xs text-muted">
         In on it: {creatorName}
         {inOn.length > 0 && `, ${inOn.map((h) => h.name).join(", ")}`}
       </p>
@@ -72,7 +72,7 @@ export function InOnIt({
                     type="button"
                     disabled={busy}
                     onClick={() => run(() => letThemOut(eventId, h.userId))}
-                    className="font-mono text-[0.62rem] text-muted underline underline-offset-4 hover:text-fg disabled:opacity-40"
+                    className="tap font-mono text-[0.6875rem] text-muted underline underline-offset-4 hover:text-fg disabled:opacity-40"
                   >
                     Take them out
                   </button>
@@ -87,7 +87,7 @@ export function InOnIt({
             </p>
           ) : (
             <>
-              <p className="mb-2 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+              <p className="mb-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 Ask somebody to help
               </p>
               <ul className="space-y-1.5">
@@ -98,14 +98,14 @@ export function InOnIt({
                       type="button"
                       disabled={busy}
                       onClick={() => run(() => letThemIn(eventId, h.userId))}
-                      className="min-h-9 rounded-lg border border-line px-3 font-mono text-[0.62rem] text-muted transition-colors hover:border-accent/50 hover:text-fg disabled:opacity-40"
+                      className="min-h-9 rounded-lg border border-line px-3 font-mono text-[0.6875rem] text-muted transition-colors hover:border-accent/50 hover:text-fg disabled:opacity-40"
                     >
                       Let them in
                     </button>
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 font-mono text-[0.6rem] leading-relaxed text-muted/80">
+              <p className="mt-3 font-mono text-xs leading-relaxed text-muted">
                 They are told, and nobody else is. Whoever the day is for is in
                 this list too &mdash; so nobody is chosen for you.
               </p>
@@ -113,14 +113,14 @@ export function InOnIt({
           )}
 
           {error && (
-            <p className="mt-2 font-mono text-[0.62rem] text-accent2" role="alert">
+            <p className="mt-2 font-mono text-[0.6875rem] text-accent2" role="alert">
               {error}
             </p>
           )}
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="mt-3 font-mono text-[0.62rem] text-muted underline underline-offset-4"
+            className="tap mt-3 font-mono text-[0.6875rem] text-muted underline underline-offset-4"
           >
             Done
           </button>
@@ -129,7 +129,7 @@ export function InOnIt({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-1 font-mono text-[0.62rem] text-accent underline underline-offset-4"
+          className="tap mt-1 font-mono text-[0.6875rem] text-accent underline underline-offset-4"
         >
           {inOn.length > 0 ? "Who is in on it" : "Plan it with somebody"}
         </button>

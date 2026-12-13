@@ -122,7 +122,7 @@ export function ShareInvite({
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="font-mono text-xs text-accent underline underline-offset-4 hover:text-accent-deep"
+              className="tap font-mono text-xs text-accent underline underline-offset-4 hover:text-accent-deep"
             >
               Or send it by email for me →
             </button>
@@ -151,7 +151,7 @@ export function ShareInvite({
               <input type="hidden" name="eventId" value={eventId} />
               <label
                 htmlFor="invite-addresses"
-                className="block font-mono text-[0.6rem] uppercase tracking-widest text-muted"
+                className="block font-mono text-[0.6875rem] uppercase tracking-widest text-muted"
               >
                 Email addresses
               </label>
@@ -164,7 +164,7 @@ export function ShareInvite({
                 placeholder={"bisi@example.com\ntunde@example.com"}
                 className="mt-1.5 w-full resize-y rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
               />
-              <p className="mt-2 font-mono text-[0.62rem] leading-relaxed text-muted">
+              <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
                 One per line, or separated by commas. Up to {EMAIL_BATCH_MAX} at
                 a time. Each person is written to on their own, so nobody sees
                 anybody else&rsquo;s address — and the app does not keep them.
@@ -191,7 +191,7 @@ export function ShareInvite({
               {result && (
                 <p
                   role="status"
-                  className={`mt-2 font-mono text-[0.66rem] ${
+                  className={`mt-2 font-mono text-xs ${
                     failed ? "text-ink" : "text-accent"
                   }`}
                 >
@@ -199,7 +199,7 @@ export function ShareInvite({
                 </p>
               )}
               {sentCount > 0 && !result && (
-                <p className="mt-2 font-mono text-[0.62rem] text-muted">
+                <p className="mt-2 font-mono text-[0.6875rem] text-muted">
                   {sentSentence(sentCount)} Sending again writes to them twice.
                 </p>
               )}
@@ -208,10 +208,10 @@ export function ShareInvite({
         </div>
       )}
 
-      <p className="mt-2 break-all font-mono text-[0.62rem] text-muted">{url}</p>
+      <p className="mt-2 break-all font-mono text-[0.6875rem] text-muted">{url}</p>
 
       {said && (
-        <p role="status" className="mt-1 font-mono text-[0.66rem] text-accent">
+        <p role="status" className="mt-1 font-mono text-xs text-accent">
           {said}
         </p>
       )}

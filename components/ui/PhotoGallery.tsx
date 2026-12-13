@@ -125,7 +125,7 @@ export function PhotoGallery({
               >
                 ›
               </button>
-              <div className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 font-mono text-[0.7rem] text-white">
+              <div className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 font-mono text-xs text-white">
                 {open + 1} / {urls.length}
               </div>
             </>

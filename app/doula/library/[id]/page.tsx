@@ -37,11 +37,11 @@ export default async function LessonPage({ params, searchParams }: { params: { i
   return (
     <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/doula/library" className="font-mono text-xs text-muted hover:text-ink">
+        <Link href="/doula/library" className="tap font-mono text-xs text-muted hover:text-ink">
           ← Your library
         </Link>
         <div className="flex items-center gap-4">
-          {l.archivedAt && <span className="font-mono text-[0.62rem] uppercase tracking-widest text-muted">Put away</span>}
+          {l.archivedAt && <span className="font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Put away</span>}
           <ArchiveLesson lessonId={l.id} archived={!!l.archivedAt} />
         </div>
       </div>
@@ -64,14 +64,14 @@ export default async function LessonPage({ params, searchParams }: { params: { i
               draft: l.draft,
             }}
           />
-          <Link href={`/doula/library/${l.id}`} className="mt-4 inline-block font-mono text-xs text-muted underline underline-offset-4">
+          <Link href={`/doula/library/${l.id}`} className="tap mt-4 font-mono text-xs text-muted underline underline-offset-4">
             Back without changing
           </Link>
         </div>
       ) : (
         <div className="mt-4 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
           <div className="min-w-0">
-            <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+            <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               <span>For {AUDIENCES.find((a) => a.key === l.audience)?.label.toLowerCase() ?? "both of them"}</span>
               {l.faith && <span>Includes faith content</span>}
               {l.draft && <span className="text-accent">Still writing</span>}

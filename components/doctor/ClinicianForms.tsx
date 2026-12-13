@@ -322,7 +322,7 @@ export function InAppInvite({
             if (r.ok) setGone(true);
             return r;
           }}
-          className="font-mono text-xs text-muted underline-offset-2 hover:text-negative hover:underline"
+          className="tap font-mono text-xs text-muted underline-offset-2 hover:text-negative hover:underline"
         />
       </div>
     </form>

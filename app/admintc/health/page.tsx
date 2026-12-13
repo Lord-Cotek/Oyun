@@ -15,7 +15,7 @@ function ago(d: Date | null | undefined, now: number): string {
   return `${Math.round(h / 24)} days ago`;
 }
 
-const H2 = "font-mono text-[0.62rem] uppercase tracking-widest text-white/40";
+const H2 = "font-mono text-[0.6875rem] uppercase tracking-widest text-white/40";
 const BOX = "rounded border border-white/10 bg-[#141416]";
 
 /**
@@ -37,7 +37,7 @@ export default async function HealthPage() {
       <section>
         <h2 className={H2}>Photo storage</h2>
         <div className="mt-3 rounded border border-white/10">
-          <p className="px-4 pt-3 font-mono text-[0.62rem] text-white/45">
+          <p className="px-4 pt-3 font-mono text-[0.6875rem] text-white/45">
             When photos stop at 0% on phones, this asks storage directly and shows its answer. A failed upload from a phone also appears under Errors below.
           </p>
           <StorageCheckButton />
@@ -53,26 +53,26 @@ export default async function HealthPage() {
               <li key={j.job} className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
                 <div className="min-w-0">
                   <p className="font-mono text-sm text-white">{j.label}</p>
-                  <p className="mt-1 font-mono text-[0.62rem] text-white/45">
+                  <p className="mt-1 font-mono text-[0.6875rem] text-white/45">
                     Last run {ago(j.last?.startedAt, now)} ({when(j.last?.startedAt)})
                     {j.last?.more ? " · stopped for time; the sweep finishes it" : ""}
                   </p>
                   {j.last?.ok === false && j.last.error && (
-                    <p className="mt-1 break-words font-mono text-[0.62rem] text-red-300">{j.last.error}</p>
+                    <p className="mt-1 break-words font-mono text-[0.6875rem] text-red-300">{j.last.error}</p>
                   )}
                   {j.last?.ok && j.last.summary && (
-                    <p className="mt-1 break-words font-mono text-[0.58rem] text-white/30">{j.last.summary}</p>
+                    <p className="mt-1 break-words font-mono text-[0.6875rem] text-white/30">{j.last.summary}</p>
                   )}
                 </div>
                 <div className="text-right">
                   <span
-                    className={`inline-block rounded px-2 py-0.5 font-mono text-[0.6rem] uppercase tracking-widest ${
+                    className={`inline-block rounded px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest ${
                       bad ? "bg-red-500/15 text-red-300" : "bg-emerald-500/10 text-emerald-300"
                     }`}
                   >
                     {j.last?.ok === false ? "failed" : j.stale ? "overdue" : "ok"}
                   </span>
-                  <p className="mt-1 font-mono text-[0.58rem] text-white/35">
+                  <p className="mt-1 font-mono text-[0.6875rem] text-white/35">
                     {j.failures} failed · {j.killed} cut off · this week
                   </p>
                 </div>
@@ -87,11 +87,11 @@ export default async function HealthPage() {
         <div className="mt-3 flex flex-wrap gap-3">
           <div className={`${BOX} px-4 py-3`}>
             <p className="font-mono text-lg text-white">{sent.toLocaleString("en-GB")}</p>
-            <p className="font-mono text-[0.58rem] uppercase tracking-widest text-white/35">went</p>
+            <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/35">went</p>
           </div>
           <div className={`rounded border px-4 py-3 ${failed ? "border-red-400/40 bg-red-500/[0.06]" : "border-white/10 bg-[#141416]"}`}>
             <p className={`font-mono text-lg ${failed ? "text-red-300" : "text-white"}`}>{failed.toLocaleString("en-GB")}</p>
-            <p className="font-mono text-[0.58rem] uppercase tracking-widest text-white/35">
+            <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/35">
               refused{sent + failed ? ` · ${Math.round((failed / (sent + failed)) * 100)}%` : ""}
             </p>
           </div>
@@ -100,7 +100,7 @@ export default async function HealthPage() {
           <div className="mt-3 overflow-x-auto">
             <table className="w-full font-mono text-xs tabular-nums">
               <thead>
-                <tr className="text-left text-[0.58rem] uppercase tracking-widest text-white/35">
+                <tr className="text-left text-[0.6875rem] uppercase tracking-widest text-white/35">
                   <th className="py-2 pr-4 font-normal">Kind</th>
                   <th className="py-2 pr-4 text-right font-normal">Went</th>
                   <th className="py-2 text-right font-normal">Refused</th>
@@ -136,14 +136,14 @@ export default async function HealthPage() {
           <ul className="mt-3 divide-y divide-white/10 rounded border border-white/10">
             {h.errors.groups.map((g, i) => (
               <li key={i} className="px-4 py-3">
-                <p className="font-mono text-[0.58rem] uppercase tracking-widest text-white/35">
+                <p className="font-mono text-[0.6875rem] uppercase tracking-widest text-white/35">
                   {g.where} · ×{g.count} · last {ago(g.lastAt, now)}
                   {g.path ? ` · ${g.path}` : ""}
                 </p>
                 {/* The message, then — after "— at:" — where in the code, dimmer. */}
                 <p className="mt-1 break-words font-mono text-xs text-white/75">{g.message.split(" — at: ")[0]}</p>
                 {g.message.includes(" — at: ") && (
-                  <p className="mt-1 break-all font-mono text-[0.62rem] leading-relaxed text-white/35">{g.message.split(" — at: ")[1]}</p>
+                  <p className="mt-1 break-all font-mono text-[0.6875rem] leading-relaxed text-white/35">{g.message.split(" — at: ")[1]}</p>
                 )}
               </li>
             ))}

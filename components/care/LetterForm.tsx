@@ -51,7 +51,7 @@ export function LetterForm({
 
       {babies.length > 1 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+          <span className="mr-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             To
           </span>
           <Who on={childId === "all"} onClick={() => setChildId("all")}>
@@ -81,18 +81,18 @@ export function LetterForm({
           For the letters meant to wait: "open on your first birthday". An
           envelope to everyone else until then; the writer can always
           reread their own. */}
-      <label className="flex items-center gap-2.5 font-mono text-[0.68rem] text-muted">
+      <label className="flex items-center gap-2.5 font-mono text-xs text-muted">
         <input
           type="checkbox"
           checked={sealing}
           onChange={(e) => setSealing(e.target.checked)}
-          className="h-4 w-4 accent-[color:var(--accent)]"
+          className="h-5 w-5 accent-[color:var(--accent)]"
         />
         Seal it until a day
       </label>
       {sealing && (
         <div className="rounded-lg border border-border/80 bg-bg/40 p-3">
-          <label htmlFor="letter-open-on" className="mb-1 block font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+          <label htmlFor="letter-open-on" className="mb-1 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             Opens on
           </label>
           <input
@@ -129,7 +129,7 @@ function Who({
       type="button"
       onClick={onClick}
       aria-pressed={on}
-      className={`rounded-full px-3 py-1.5 font-mono text-[0.68rem] transition-colors ${
+      className={`rounded-full px-3 py-1.5 font-mono text-xs transition-colors ${
         on
           ? "bg-accent text-on-accent"
           : "border border-border text-muted hover:text-ink"

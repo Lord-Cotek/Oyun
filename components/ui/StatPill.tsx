@@ -32,9 +32,9 @@ export function StatPill({
       <p className="font-serif text-[1.7rem] leading-none text-accent">
         {typeof value === "number" ? <AnimatedNumber value={value} /> : value}
       </p>
-      <p className="mt-1 font-serif text-[0.82rem] leading-tight text-ink/70">
+      <p className="mt-1 font-serif text-[0.82rem] leading-tight text-muted">
         {label}
-        {hint && <span className="block italic opacity-70">{hint}</span>}
+        {hint && <span className="block italic">{hint}</span>}
       </p>
     </div>
   );

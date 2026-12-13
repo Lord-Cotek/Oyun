@@ -120,7 +120,7 @@ export default async function PrayerPage() {
             )}
 
             {answered.length > 0 && (
-              <div className="rounded-2xl border border-positive/30 bg-positive/[0.06] p-6">
+              <div className="rounded-2xl bg-positive/[0.08] p-6">
                 <div className="mb-4 flex items-center gap-2 text-positive">
                   <Icon name="sparkles" size={18} />
                   <span className="eyebrow text-positive">

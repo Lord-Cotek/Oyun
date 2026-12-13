@@ -9,7 +9,7 @@ import { HOST_MAX, MESSAGE_MAX, TITLE_MAX } from "@/lib/registry";
 const field =
   "w-full rounded-lg border border-border bg-bg px-3.5 py-2.5 prose-serif-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none";
 const label =
-  "mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted";
+  "mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted";
 
 /**
  * Starting one.

@@ -49,7 +49,7 @@ export interface HostItem {
 const field =
   "w-full rounded-lg border border-border bg-bg px-3 py-2 prose-serif-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none";
 const label =
-  "mb-1.5 block font-mono text-[0.62rem] uppercase tracking-widest text-muted";
+  "mb-1.5 block font-mono text-[0.6875rem] uppercase tracking-widest text-muted";
 
 /**
  * The list, as she keeps it.
@@ -112,7 +112,7 @@ export function ItemList({
       {shelved &&
         shelves.map((g) => (
           <section key={g.key} aria-label={g.label ?? undefined}>
-            <h3 className="mb-2.5 flex items-baseline justify-between gap-3 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+            <h3 className="mb-2.5 flex items-baseline justify-between gap-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               <span>{g.label}</span>
               <span>{g.items.length}</span>
             </h3>
@@ -121,7 +121,7 @@ export function ItemList({
         ))}
       {shelved && others.length > 0 && (
         <section aria-label="A hand, money and other lists">
-          <h3 className="mb-2.5 flex items-baseline justify-between gap-3 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+          <h3 className="mb-2.5 flex items-baseline justify-between gap-3 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             <span>A hand, money and other lists</span>
             <span>{others.length}</span>
           </h3>
@@ -130,7 +130,7 @@ export function ItemList({
       )}
       {have.length > 0 && (
         <details className="rounded-2xl border border-border bg-surface/60 p-4" open={wanted.length === 0}>
-          <summary className="cursor-pointer font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+          <summary className="cursor-pointer font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             We already have · {have.length}
           </summary>
           <p className="mb-3 mt-2 prose-serif-xs text-muted">
@@ -324,7 +324,7 @@ function Row({
                     <button
                       type="button"
                       onClick={() => setImageUrl("")}
-                      className="font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
+                      className="tap font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-negative"
                     >
                       No picture
                     </button>
@@ -365,7 +365,7 @@ function Row({
                         );
                       })
                     }
-                    className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.62rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent disabled:opacity-50"
+                    className="mt-2 inline-flex min-h-11 items-center font-mono text-[0.6875rem] uppercase tracking-widest text-muted underline underline-offset-4 hover:text-accent disabled:opacity-50"
                   >
                     {reading ? "Reading the link…" : "Read the link again"}
                   </Pressable>
@@ -400,17 +400,17 @@ function Row({
               <div className="flex flex-wrap items-center gap-2">
                 <p className="prose-serif-sm font-medium text-ink">{item.title}</p>
                 {item.have && (
-                  <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[0.56rem] uppercase tracking-widest text-muted">
+                  <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                     ✓ Have it
                   </span>
                 )}
                 {item.mostNeeded && (
-                  <span className="rounded-full border border-accent/40 bg-accent/[0.08] px-2 py-0.5 font-mono text-[0.56rem] uppercase tracking-widest text-accent">
+                  <span className="rounded-full border border-accent/40 bg-accent/[0.08] px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
                     Most needed
                   </span>
                 )}
                 {item.kind !== "THING" && (
-                  <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[0.56rem] uppercase tracking-widest text-muted">
+                  <span className="rounded-full border border-border px-2 py-0.5 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                     {KIND_COPY[item.kind].label}
                   </span>
                 )}
@@ -418,7 +418,7 @@ function Row({
               {item.note && (
                 <p className="mt-1 prose-serif-xs text-muted">{item.note}</p>
               )}
-              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+              <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 <Facts>
                   {[
                     item.price,
@@ -439,7 +439,7 @@ function Row({
                   href={item.url}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="mt-1 inline-block font-mono text-[0.62rem] text-muted underline underline-offset-2 hover:text-accent"
+                  className="tap mt-1 font-mono text-[0.6875rem] text-muted underline underline-offset-2 hover:text-accent"
                 >
                   {shopHost(item.url)} ↗
                 </a>
@@ -451,7 +451,7 @@ function Row({
 
       {error && <p className="mt-2 prose-serif-xs text-negative">{error}</p>}
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
         {editing ? (
           <>
             <Pressable
@@ -475,7 +475,7 @@ function Row({
                   else setError(res.error);
                 })
               }
-              className="py-2 underline underline-offset-4 hover:text-accent disabled:opacity-50"
+              className="-mx-2 px-2 py-2 underline underline-offset-4 hover:text-accent disabled:opacity-50"
             >
               Save
             </Pressable>
@@ -518,7 +518,7 @@ function Row({
                   onClick={() =>
                     start(() => setMostNeeded(item.id, !item.mostNeeded).then(() => {}))
                   }
-                  className="py-2 underline underline-offset-4 hover:text-accent disabled:opacity-50"
+                  className="-mx-2 px-2 py-2 underline underline-offset-4 hover:text-accent disabled:opacity-50"
                 >
                   {item.mostNeeded ? "Not urgent" : "Most needed"}
                 </Pressable>
@@ -537,7 +537,7 @@ function Row({
                       if (!res.ok) setError(res.error);
                     })
                   }
-                  className="py-2 underline underline-offset-4 hover:text-accent disabled:opacity-50"
+                  className="-mx-2 px-2 py-2 underline underline-offset-4 hover:text-accent disabled:opacity-50"
                 >
                   {item.have ? "Still need it" : "We have this"}
                 </Pressable>
@@ -549,7 +549,7 @@ function Row({
                   disabled={pending}
                   aria-label={`Move ${item.title} up`}
                   onClick={() => start(() => moveItem(item.id, "up").then(() => {}))}
-                  className="py-2 underline underline-offset-4 hover:text-accent disabled:opacity-50"
+                  className="-mx-2 px-2 py-2 underline underline-offset-4 hover:text-accent disabled:opacity-50"
                 >
                   Up
                 </Pressable>
@@ -561,7 +561,7 @@ function Row({
                   disabled={pending}
                   aria-label={`Move ${item.title} down`}
                   onClick={() => start(() => moveItem(item.id, "down").then(() => {}))}
-                  className="py-2 underline underline-offset-4 hover:text-accent disabled:opacity-50"
+                  className="-mx-2 px-2 py-2 underline underline-offset-4 hover:text-accent disabled:opacity-50"
                 >
                   Down
                 </Pressable>
@@ -593,7 +593,7 @@ function Row({
         <ul className="mt-3 grid grid-cols-1 gap-1 border-t border-border/70 pt-2.5 sm:grid-cols-2">
           {item.rota.map((d) => (
             <li key={d.iso} className="flex items-baseline gap-2 prose-serif-xs">
-              <span className="w-24 shrink-0 font-mono text-[0.66rem] text-muted">
+              <span className="w-24 shrink-0 font-mono text-xs text-muted">
                 {rotaDayLabel(d.iso)}
               </span>
               {d.taken ? (
@@ -602,7 +602,7 @@ function Row({
                   {d.note ? <span className="text-muted"> — {d.note}</span> : null}
                 </span>
               ) : (
-                <span className="text-muted/80 italic">nobody yet</span>
+                <span className="text-muted italic">nobody yet</span>
               )}
             </li>
           ))}

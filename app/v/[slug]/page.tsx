@@ -76,7 +76,7 @@ export default async function SharedVerse({
           <p className="mt-5 font-mono text-sm uppercase tracking-widest text-accent">
             {verse.ref}
           </p>
-          <p className="mt-2 font-mono text-[0.7rem] text-muted">
+          <p className="mt-2 font-mono text-xs text-muted">
             World English Bible (public domain)
           </p>
         </div>

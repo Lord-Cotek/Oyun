@@ -35,7 +35,7 @@ export function TaggedPosts({ name, posts }: { name: string; posts: TaggedPost[]
                   <img src={p.photo} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
                 )}
                 <span className="min-w-0">
-                  <span className="block font-mono text-[0.62rem] text-muted">
+                  <span className="block font-mono text-[0.6875rem] text-muted">
                     {fmt(p.at)} · {p.author}
                   </span>
                   <span className="mt-0.5 line-clamp-2 block prose-serif-xs text-ink">

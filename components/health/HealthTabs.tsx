@@ -61,7 +61,7 @@ export function HealthTabs({ active }: { active: HealthTab }) {
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 font-mono text-[0.58rem] uppercase tracking-widest text-muted">Guides</span>
+        <span className="mr-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">Guides</span>
         {GUIDES.map((t) => (
           <Link key={t.key} href={t.href} aria-current={active === t.key ? "page" : undefined} className={pillClass(t.key, active === t.key)}>
             {t.label}

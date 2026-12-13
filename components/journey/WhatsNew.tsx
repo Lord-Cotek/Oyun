@@ -29,7 +29,7 @@ export function WhatsNew({
 
       {diff.then && (
         <div className="mb-4 border-l-2 border-border pl-4">
-          <p className="mb-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+          <p className="mb-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
             {diff.thenLabel}
           </p>
           <p className="prose-serif-sm text-muted">{diff.then}</p>
@@ -38,7 +38,7 @@ export function WhatsNew({
 
       <div className={diff.then ? "border-l-2 border-accent pl-4" : ""}>
         {diff.then && (
-          <p className="mb-1 font-mono text-[0.62rem] uppercase tracking-widest text-accent">
+          <p className="mb-1 font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
             Now
           </p>
         )}

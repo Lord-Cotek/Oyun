@@ -149,7 +149,7 @@ export function PushToggle() {
             {busy ? "Enabling…" : "Enable notifications"}
           </button>
         )}
-        {msg && <span className="font-mono text-[0.7rem] text-muted">{msg}</span>}
+        {msg && <span className="font-mono text-xs text-muted">{msg}</span>}
       </div>
     </div>
   );

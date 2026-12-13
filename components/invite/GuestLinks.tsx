@@ -45,7 +45,7 @@ export function GuestLinks({
                 <span className="block truncate font-serif text-base text-ink">
                   {linkLabel(l.kind, l.label)}
                 </span>
-                <span className="block truncate font-mono text-[0.62rem] text-muted">
+                <span className="block truncate font-mono text-[0.6875rem] text-muted">
                   {linkHost(l.href)}
                 </span>
               </span>

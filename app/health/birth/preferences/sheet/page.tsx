@@ -34,7 +34,7 @@ export default async function PreferenceSheetPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 pb-12 pt-8 print:max-w-none print:px-0 print:pt-0">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 print:hidden">
-        <Link href="/health/birth/preferences" className="font-mono text-xs text-muted underline underline-offset-4 hover:text-accent">
+        <Link href="/health/birth/preferences" className="tap font-mono text-xs text-muted underline underline-offset-4 hover:text-accent">
           ← Back
         </Link>
         <PrintButton />

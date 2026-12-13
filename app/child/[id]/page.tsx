@@ -140,7 +140,7 @@ export default async function OneChild({ params }: { params: { id: string } }) {
                   {firsts.map((f) => (
                     <li key={f.id} className="rounded-lg border border-border bg-bg/50 p-3">
                       <p className="font-serif text-base text-ink">{milestoneTitle(f.kind, f.title)}</p>
-                      <p className="mt-0.5 font-mono text-[0.68rem] text-muted">
+                      <p className="mt-0.5 font-mono text-xs text-muted">
                         {fmt(f.occurredAt)}
                         {born && exactAge(born, f.occurredAt) ? ` · at ${exactAge(born, f.occurredAt)}` : ""}
                       </p>
@@ -185,7 +185,7 @@ export default async function OneChild({ params }: { params: { id: string } }) {
                     <li key={l.id}>
                       <Link href={letterHref(l.id)} className="block rounded-lg border border-border bg-bg/50 p-3 transition-colors hover:border-accent">
                         <p className="line-clamp-2 prose-serif-sm text-ink">{l.body}</p>
-                        <p className="mt-1 font-mono text-[0.62rem] uppercase tracking-widest text-muted">
+                        <p className="mt-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                           {l.author?.name?.split(" ")[0] ?? "A parent"} · {fmt(l.createdAt)}
                         </p>
                       </Link>

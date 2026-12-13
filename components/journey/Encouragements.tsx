@@ -35,7 +35,7 @@ export function Encouragements({
               <p className="font-serif text-base leading-relaxed text-ink">
                 &ldquo;{e.body}&rdquo;
               </p>
-              <p className="mt-2 font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+              <p className="mt-2 font-mono text-xs uppercase tracking-widest text-muted">
                 {e.authorName ?? "Your companion"}
                 {e.verseRef ? ` · ${e.verseRef}` : ""} ·{" "}
                 {e.createdAt.toLocaleDateString(undefined, {

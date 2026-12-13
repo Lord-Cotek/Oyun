@@ -84,7 +84,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: { e
               You brought the family to Ìdílé on {fmt(lastPass.claimedAt)}.
             </p>
             {base && (
-              <a href={base} className="mt-2 inline-block font-mono text-xs text-accent underline underline-offset-4">
+              <a href={base} className="tap mt-2 font-mono text-xs text-accent underline underline-offset-4">
                 Open Ìdílé →
               </a>
             )}
@@ -111,7 +111,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: { e
                   children.map((c, i) => (
                     <li key={i} className="font-serif text-base text-ink">
                       {c.name}
-                      <span className="ml-2 font-mono text-[0.68rem] text-muted">
+                      <span className="ml-2 font-mono text-xs text-muted">
                         {c.birthDate ? `born ${fmt(c.birthDate)}` : "birthday to add in Ìdílé"}
                       </span>
                     </li>
@@ -123,7 +123,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: { e
                   </li>
                 )}
               </ul>
-              <p className="mt-3 font-mono text-[0.65rem] text-muted">
+              <p className="mt-3 font-mono text-[0.6875rem] text-muted">
                 They join your family tree in Ìdílé with their real birthdays.
               </p>
             </Card>
@@ -168,7 +168,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: { e
                 )}
               </div>
               {others > 0 && (
-                <p className="mt-3 font-mono text-[0.65rem] text-muted">
+                <p className="mt-3 font-mono text-[0.6875rem] text-muted">
                   Letters others wrote to them stay here, where they can always be read — they are theirs to move.
                 </p>
               )}
@@ -199,7 +199,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: { e
                 defaultValue={me?.email ?? ""}
                 className="w-full rounded-lg border border-border bg-bg px-3 py-2 font-mono text-sm text-ink focus:border-accent focus:outline-none"
               />
-              <p className="mt-1.5 font-mono text-[0.65rem] text-muted">
+              <p className="mt-1.5 font-mono text-[0.6875rem] text-muted">
                 Only an Ìdílé account with this email, confirmed, can receive the family. The link works once, for seven days.
               </p>
               {searchParams.error === "email" && (

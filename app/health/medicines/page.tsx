@@ -49,7 +49,7 @@ export default async function MedicinesPage() {
           lede="What the doctor prescribed and when — every dose taken, late or skipped, kept for the next appointment. Reminders arrive at each dose and never name the medicine."
         />
         <HealthTabs active="medicines" />
-        <p className="mt-4 font-mono text-[0.66rem] text-muted">Times are in {m.tz.replace(/_/g, " ")}.</p>
+        <p className="mt-4 font-mono text-xs text-muted">Times are in {m.tz.replace(/_/g, " ")}.</p>
         <MedicinesHome journeyId={a.journeyId} todays={m.todays} earlier={m.earlier} asNeededLog={m.asNeededLog} plans={m.plans} />
         <p className="mt-10 border-t border-border pt-4 prose-serif-xs text-muted">
           A record kept at home, not medical advice. Never change or stop a medicine without speaking to your doctor.

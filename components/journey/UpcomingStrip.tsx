@@ -27,14 +27,14 @@ export function UpcomingStrip({ items }: { items: UpcomingItem[] }) {
             className="flex w-44 shrink-0 flex-col rounded-xl border border-border bg-bg/50 p-4"
           >
             <span
-              className="font-mono text-[0.58rem] uppercase tracking-widest text-accent"
+              className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent"
             >
               {awayLabel(u.daysAway)}
             </span>
             <span className="mt-1.5 line-clamp-2 font-serif text-base leading-snug text-ink">
               {u.label}
             </span>
-            <span className="mt-auto pt-2 font-mono text-[0.6rem] uppercase tracking-widest text-muted">
+            <span className="mt-auto pt-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
               {u.dateLabel}
               {u.detail ? ` · ${u.detail}` : ""}
             </span>

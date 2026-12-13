@@ -40,12 +40,12 @@ export function ConfirmEmailNote({
             setSaid({ ok: r.ok, text: r.ok ? r.message ?? "Sent." : r.error ?? "That did not send." });
           })
         }
-        className="mt-2 font-mono text-[0.7rem] text-accent underline underline-offset-4 disabled:opacity-60"
+        className="tap mt-2 font-mono text-xs text-accent underline underline-offset-4 disabled:opacity-60"
       >
         {busy ? "Sending…" : "Send the link again"}
       </button>
       {said && (
-        <p role="status" className={`mt-1 font-mono text-[0.66rem] ${said.ok ? "text-positive" : "text-negative"}`}>
+        <p role="status" className={`mt-1 font-mono text-xs ${said.ok ? "text-positive" : "text-negative"}`}>
           {said.text}
         </p>
       )}

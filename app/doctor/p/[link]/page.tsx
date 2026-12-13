@@ -86,7 +86,7 @@ export default async function DoctorPatient({
         <p className="mt-4 prose-serif-sm text-muted">
           She may have stopped sharing, or the link belongs to another clinician. Nothing is shown.
         </p>
-        <Link href="/doctor" className="mt-6 inline-block font-mono text-xs text-accent underline underline-offset-4">
+        <Link href="/doctor" className="tap mt-6 font-mono text-xs text-accent underline underline-offset-4">
           Back to your patients
         </Link>
       </main>
@@ -109,7 +109,7 @@ export default async function DoctorPatient({
   return (
     <main className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6 print:max-w-none print:p-0">
       <div className="print:hidden">
-        <Link href="/doctor" className="font-mono text-xs text-muted hover:text-ink">
+        <Link href="/doctor" className="tap font-mono text-xs text-muted hover:text-ink">
           ← Your patients
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
@@ -202,7 +202,7 @@ async function ReportTab({
               key={x.key}
               href={href({ tab: "report", p: x.key })}
               aria-current={preset === x.key ? "true" : undefined}
-              className={`inline-flex min-h-9 items-center rounded-full px-3 font-mono text-[0.7rem] ${
+              className={`inline-flex min-h-9 items-center rounded-full px-3 font-mono text-xs ${
                 preset === x.key ? "bg-ink text-bg" : "border border-border text-muted hover:text-ink"
               }`}
             >
@@ -328,7 +328,7 @@ async function MoodTab({ journeyId }: { journeyId: string }) {
       <ul className="space-y-3">
         {rows.map((r) => (
           <li key={r.id} className={`rounded-xl border p-4 ${r.selfHarm > 0 ? "border-negative/60 bg-negative/[0.05]" : "border-border bg-surface"}`}>
-            <p className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+            <p className="font-mono text-xs uppercase tracking-widest text-muted">
               {r.takenAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}
             </p>
             <p className="mt-1 font-serif text-lg text-ink">
@@ -495,7 +495,7 @@ async function PostsTab({ journeyId, tz }: { journeyId: string; tz: string }) {
     <ul className="space-y-3">
       {posts.map((p) => (
         <li key={p.id} className="rounded-xl border border-border bg-surface p-4">
-          <p className="font-mono text-[0.68rem] uppercase tracking-widest text-muted">
+          <p className="font-mono text-xs uppercase tracking-widest text-muted">
             {(PLAIN_KIND_LABEL[p.kind] ?? KIND_LABEL[p.kind] ?? "Update")} · {p.author.name ?? "Family"} · {fmt(p.createdAt, tz)}
           </p>
           {p.body?.trim() && <p className="mt-2 whitespace-pre-wrap prose-serif-sm text-ink">{p.body}</p>}
