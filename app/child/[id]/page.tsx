@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ageLabel, earlyArrival, weeksLabel } from "@/lib/birth";
 import { TaggedPosts } from "@/components/feed/TaggedPosts";
 import { postScope } from "@/lib/post-visibility";
 import { mediaTypeFromUrl } from "@/lib/feed-query";
@@ -101,6 +102,18 @@ export default async function OneChild({ params }: { params: { id: string } }) {
   const earlyLate =
     offset > 0 ? `${offset} day${offset === 1 ? "" : "s"} early` : offset < 0 ? `${-offset} day${offset === -1 ? "" : "s"} late` : born && due ? "on the day" : null;
   const age = born ? exactAge(born, new Date()) : null;
+  // An early baby (before 37 weeks): weeks at birth, and the corrected age
+  // counted from the due date, for the first two years. See lib/birth.ts.
+  const early = born ? earlyArrival(due, born) : null;
+  const earlyLine = early
+    ? `Born at ${weeksLabel(early.gestation.weeks, early.gestation.days)}${
+        early.showCorrected
+          ? early.correctedDays < 0
+            ? " · corrected age starts on the due date"
+            : ` · corrected age ${ageLabel(early.correctedDays)}`
+          : ""
+      }`
+    : null;
   const photoPosts = firsts
     .filter((f) => f.photoUrls.length > 0)
     .map((f) => ({
@@ -124,6 +137,7 @@ export default async function OneChild({ params }: { params: { id: string } }) {
             <p className="mt-1 font-mono text-xs text-muted">
               {born ? `Born ${fmt(born)}${earlyLate ? ` · ${earlyLate}` : ""}${age ? ` · ${age} old` : ""}` : "On the way"}
             </p>
+            {earlyLine && <p className="mt-0.5 font-mono text-xs text-muted">{earlyLine}</p>}
           </div>
         </div>
 

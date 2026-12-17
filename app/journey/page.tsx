@@ -64,9 +64,12 @@ import { Reactions } from "@/components/Reactions";
 import { DailyVerse } from "@/components/journey/DailyVerse";
 import { FamilyWorship } from "@/components/journey/FamilyWorship";
 import { BirthMoment } from "@/components/journey/BirthMoment";
+import { EarlyArrival } from "@/components/journey/EarlyArrival";
+import { birthPrompt, toDateInput } from "@/lib/birth";
 import { AccountabilityView } from "@/components/journey/AccountabilityView";
 import { LamentView } from "@/components/lament/LamentView";
 import { LamentPartnerView } from "@/components/lament/LamentPartnerView";
+import { linkedDoulaName } from "@/lib/doula-birth";
 
 // Static so Tailwind can extract these classes.
 const MOOD_TONE_TEXT: Record<string, string> = {
@@ -278,10 +281,16 @@ export default async function JourneyPage() {
       session.user.id,
     );
 
-    // Offer the birth moment once she's near/past due and hasn't recorded the
-    // birth yet — recording it corrects the timeline and starts the nursery.
-    const showBirth =
-      birthRecorded === 0 && (position.born || position.daysToGo <= 21);
+    // Offer the birth moment from 20 weeks, quietly at first: babies do not
+    // all wait for the due date. Recording it corrects the timeline and
+    // starts the nursery. See lib/birth.ts.
+    const birthAsk = birthPrompt({
+      born: position.born,
+      week: position.week,
+      daysToGo: position.daysToGo,
+      birthRecorded: birthRecorded > 0,
+    });
+    const birthDoula = birthAsk === "none" ? null : await linkedDoulaName(journey.id, false);
 
     // Once the little one has arrived, offer to carry the family on to Ìdílé
     // — the sibling app for family discipleship. The handover page decides
@@ -323,9 +332,25 @@ export default async function JourneyPage() {
       <>
         <SiteHeader active="journey" />
         <main className="mx-auto max-w-shell px-6 pb-10">
-          {showBirth && (
+          {birthAsk !== "none" && (
             <div className="mb-6 animate-fade-up">
-              <BirthMoment babyCount={journey.babyCount} overdue={position.born} />
+              <BirthMoment
+                babyCount={journey.babyCount}
+                variant={birthAsk}
+                dueDate={toDateInput(journey.dueDate)}
+                viewer="MOTHER"
+                doulaName={birthDoula}
+              />
+            </div>
+          )}
+          {birthRecorded > 0 && position.born && !complete && (
+            <div className="mb-6 animate-fade-up">
+              <EarlyArrival
+                originalDueDate={journey.originalDueDate}
+                birthDate={journey.dueDate}
+                specialCare={journey.specialCare}
+                plural={journey.babyCount > 1}
+              />
             </div>
           )}
           {announce && (
@@ -668,11 +693,18 @@ export default async function JourneyPage() {
   );
   const partnerFirst = firstName(session.user.name);
 
-  const partnerShowBirth =
-    active.role === "PARTNER" &&
-    journey.status === "ACTIVE" &&
-    (position.born || position.daysToGo <= 21) &&
-    (await prisma.milestone.count({ where: { journeyId: journey.id, kind: "BIRTH" } })) === 0;
+  const partnerBirthRecorded =
+    (await prisma.milestone.count({ where: { journeyId: journey.id, kind: "BIRTH" } })) > 0;
+  const partnerBirthAsk =
+    active.role === "PARTNER" && journey.status === "ACTIVE"
+      ? birthPrompt({
+          born: position.born,
+          week: position.week,
+          daysToGo: position.daysToGo,
+          birthRecorded: partnerBirthRecorded,
+        })
+      : "none";
+  const partnerDoula = partnerBirthAsk === "none" ? null : await linkedDoulaName(journey.id, true);
 
   return (
     <>
@@ -680,9 +712,26 @@ export default async function JourneyPage() {
       <main className="mx-auto max-w-shell px-6 pb-10">
         {/* He can record the birth too — on the day he is often the one
             holding the phone. The same moment, the same once-only rule. */}
-        {partnerShowBirth && (
+        {partnerBirthAsk !== "none" && (
           <div className="mb-6 animate-fade-up">
-            <BirthMoment babyCount={journey.babyCount} overdue={position.born} />
+            <BirthMoment
+              babyCount={journey.babyCount}
+              variant={partnerBirthAsk}
+              dueDate={toDateInput(journey.dueDate)}
+              viewer="PARTNER"
+              motherName={firstName(journey.owner.name)}
+              doulaName={partnerDoula}
+            />
+          </div>
+        )}
+        {active.role === "PARTNER" && partnerBirthRecorded && position.born && !journey.completedAt && (
+          <div className="mb-6 animate-fade-up">
+            <EarlyArrival
+              originalDueDate={journey.originalDueDate}
+              birthDate={journey.dueDate}
+              specialCare={journey.specialCare}
+              plural={journey.babyCount > 1}
+            />
           </div>
         )}
         {announce && (
