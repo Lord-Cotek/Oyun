@@ -40,6 +40,17 @@ export function NativePush() {
       try {
         const perm = await FM.requestPermissions();
         if (perm?.receive && perm.receive !== "granted") return;
+        // The server sends Android notifications on the "default" channel
+        // (lib/fcm.ts). Android 8+ only rings for a channel that exists, so
+        // make it before the first notification arrives. iOS has no channels.
+        if (platform === "android") {
+          await FM.createChannel?.({
+            id: "default",
+            name: "Notifications",
+            importance: 4,
+            visibility: 1,
+          }).catch?.(() => {});
+        }
         const { token } = await FM.getToken();
         if (!cancelled && token) await sendToken(token);
       } catch {

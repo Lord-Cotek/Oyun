@@ -44,37 +44,34 @@ FIREBASE_SERVICE_ACCOUNT = { ...the service-account JSON... }
 Then run the database migration (Neon SQL editor) — the delta is in
 `mobile/NATIVE_PUSH.sql`. Additive and safe to run before deploy.
 
-### 3. Codemagic — two secrets
+### 3. Firebase app files (in the repo)
 
-Add a variable group **`oyun_firebase`** (already referenced in
-`codemagic.yaml`) with, base64-encoded:
+Put `google-services.json` and `GoogleService-Info.plist` in `mobile/firebase/`.
+They are not secrets (they only name the Firebase app), so they are committed,
+and Codemagic copies them into place on every build. No Codemagic variables
+are needed. (The old `GOOGLE_SERVICES_JSON` / `GOOGLE_SERVICE_INFO_PLIST`
+base64 variables still work as a fallback.)
 
-```
-GOOGLE_SERVICES_JSON        = base64 of google-services.json
-GOOGLE_SERVICE_INFO_PLIST   = base64 of GoogleService-Info.plist
-```
+The iOS build **fails on purpose** if `GoogleService-Info.plist` is missing:
+the push plugin starts Firebase when the app opens, and Firebase closes the
+app without that file.
 
-(`base64 -i google-services.json | pbcopy`). The build writes them into place
-before compiling. Leave them unset and the apps still build — just without push.
+### 4. iOS push capability (automatic in CI)
 
-### 4. iOS capability (one-time, on a Mac)
+The iOS project is generated fresh on every build, so
+`mobile/scripts/ios_enable_push.py` switches push on each time: the
+`aps-environment` entitlement, the remote-notification background mode, and
+the AppDelegate hooks that hand the device token to Firebase. Nothing to do in
+Xcode.
 
-Android push works entirely from CI. **iOS needs the Push Notifications
-capability**, which lives in the Xcode project. Once, on a Mac:
+What Apple needs from you, once:
 
-```bash
-cd mobile
-npm ci
-npx cap add ios
-npx cap sync ios
-npx cap open ios
-```
-
-In Xcode → target **App** → **Signing & Capabilities** → **+ Capability** →
-add **Push Notifications** and **Background Modes → Remote notifications**. Also
-make sure the App ID in the Apple Developer portal has **Push Notifications**
-enabled. Commit the resulting `ios/` project (remove it from `mobile/.gitignore`
-first) so Codemagic builds it with the capability.
+1. Apple Developer → Identifiers → the App ID → tick **Push Notifications** → Save.
+2. Make a **new** App Store provisioning profile for the App ID (the old one
+   doesn't include push) and upload it to Codemagic under the same reference
+   name (`oyun_app_store`), replacing the old one.
+3. Upload your APNs auth key (`.p8`) to Firebase → Project settings → Cloud
+   Messaging → this iOS app. One key works for every app on your Apple team.
 
 ## Testing
 
