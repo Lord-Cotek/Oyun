@@ -311,6 +311,10 @@ model Journey {
   /// The due date as it was before the birth was recorded, so "twelve days
   /// early" is never lost when `dueDate` becomes the day they arrived.
   originalDueDate DateTime?
+  /// The baby is being looked after in a neonatal unit. Set when the birth is
+  /// logged, or later; either parent can change it. Household only: the
+  /// circle hears about the arrival, not about the ward. See lib/birth.ts.
+  specialCare     Boolean       @default(false)
   /// The child's second birthday: the journey is complete. The morning note
   /// and weekly email stop (month 24 would otherwise repeat for ever); the
   /// journey itself stays readable for good. Not a status — every non-ACTIVE
