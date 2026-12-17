@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "996516344814",
+    "project_id": "pexp-push-1507",
+    "storage_bucket": "pexp-push-1507.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:996516344814:android:f307f638fd181b739e94ff",
+        "android_client_info": {
+          "package_name": "app.cotek.idile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqSZtCN3lVGdYRsKThvhHRs0a01Rm9gZ0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:996516344814:android:448bb8524d3e14519e94ff",
+        "android_client_info": {
+          "package_name": "app.cotek.oyun"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqSZtCN3lVGdYRsKThvhHRs0a01Rm9gZ0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:996516344814:android:20a283c70bd997b49e94ff",
+        "android_client_info": {
+          "package_name": "live.cotek.pexp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqSZtCN3lVGdYRsKThvhHRs0a01Rm9gZ0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
