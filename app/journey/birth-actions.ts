@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { getActiveMembership } from "@/lib/data";
 import { notify } from "@/lib/notify";
+import { tellDoulasBirth } from "@/lib/doula-birth";
 import { MilestoneKind } from "@prisma/client";
 import { isHousehold } from "@/lib/roles";
 import { earliestBirthDate } from "@/lib/birth";
@@ -127,22 +128,7 @@ export async function recordBirth(formData: FormData) {
 
   // Her doula, if she has one and the box was left ticked.
   if (tellDoula) {
-    const links = await prisma.doulaLink.findMany({
-      where: { journeyId, endedAt: null },
-      select: { doula: { select: { userId: true } } },
-    });
-    const mother = active.journey.owner.name?.trim().split(/\s+/)[0] || "A family you walk with";
-    await Promise.all(
-      links.map((l) =>
-        notify({
-          userId: l.doula.userId,
-          type: "doula",
-          title: `${mother}'s ${babyCount > 1 ? "babies have" : "baby has"} arrived`,
-          body: "The birth has been logged on Oyun.",
-          href: "/doula",
-        }).catch(() => {}),
-      ),
-    );
+    await tellDoulasBirth(journeyId, active.journey.owner.name, babyCount);
   }
 
   revalidatePath("/journey");

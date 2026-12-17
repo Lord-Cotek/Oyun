@@ -69,6 +69,7 @@ import { birthPrompt, toDateInput } from "@/lib/birth";
 import { AccountabilityView } from "@/components/journey/AccountabilityView";
 import { LamentView } from "@/components/lament/LamentView";
 import { LamentPartnerView } from "@/components/lament/LamentPartnerView";
+import { linkedDoulaName } from "@/lib/doula-birth";
 
 // Static so Tailwind can extract these classes.
 const MOOD_TONE_TEXT: Record<string, string> = {
@@ -1040,18 +1041,4 @@ function PlayChip() {
       <span aria-hidden>▶</span> Play
     </Link>
   );
-}
-
-/**
- * The name of her doula, for the "tell my doula" box on the birth form, or
- * null when no doula is linked. For the partner, only when she has chosen to
- * let him see the doula (DoulaLink.partnerSees).
- */
-async function linkedDoulaName(journeyId: string, forPartner: boolean): Promise<string | null> {
-  const link = await prisma.doulaLink.findFirst({
-    where: { journeyId, endedAt: null, ...(forPartner ? { partnerSees: true } : {}) },
-    orderBy: { createdAt: "desc" },
-    select: { doula: { select: { displayName: true } } },
-  });
-  return link?.doula.displayName ?? null;
 }
