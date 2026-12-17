@@ -277,6 +277,21 @@ model Journey {
   status    JourneyStatus @default(ACTIVE)
   lossAt    DateTime?
   createdAt DateTime      @default(now())
+
+  // ── The birth, once it is logged ─────────────────────────────────────────
+  // `dueDate` becomes the birth date when the birth is logged (it is the
+  // pivot — see lib/stage.ts). These keep what that overwrites, and what an
+  // early arrival needs. See lib/birth.ts.
+  /// The due date as it stood when the birth was logged. Weeks at birth and
+  /// corrected age are counted from it. Null until a birth is logged.
+  estimatedDueDate DateTime?
+  /// The clock time of the birth as it was typed ("14:30"), if given.
+  birthTime        String?
+  /// Who logged the birth — the mother or her partner.
+  birthLoggedById  String?
+  /// The baby is being looked after in a neonatal unit. Household only: the
+  /// circle hears about the arrival, not about the ward.
+  specialCare      Boolean   @default(false)
   /// The photograph at the top of the home screen.
   ///
   /// Null means "whatever was shared most recently", which is what this did

@@ -52,6 +52,8 @@ import { Reactions } from "@/components/Reactions";
 import { DailyVerse } from "@/components/journey/DailyVerse";
 import { FamilyWorship } from "@/components/journey/FamilyWorship";
 import { BirthMoment } from "@/components/journey/BirthMoment";
+import { EarlyArrival } from "@/components/journey/EarlyArrival";
+import { birthPrompt, toDateInput } from "@/lib/birth";
 import { AccountabilityView } from "@/components/journey/AccountabilityView";
 import { LamentView } from "@/components/lament/LamentView";
 import { LamentPartnerView } from "@/components/lament/LamentPartnerView";
@@ -221,10 +223,15 @@ export default async function JourneyPage() {
       session.user.id,
     );
 
-    // Offer the birth moment once she's near/past due and hasn't recorded the
-    // birth yet — recording it corrects the timeline and starts the nursery.
-    const showBirth =
-      birthRecorded === 0 && (position.born || position.daysToGo <= 21);
+    // Offer the birth moment from 20 weeks, quietly at first — babies do not
+    // all wait for the due date. Recording it corrects the timeline and starts
+    // the nursery. See lib/birth.ts.
+    const birthAsk = birthPrompt({
+      born: position.born,
+      week: position.week,
+      daysToGo: position.daysToGo,
+      birthRecorded: birthRecorded > 0,
+    });
 
     // Once the little one has arrived, offer to continue in Ìdílé — the sibling
     // app for family discipleship. Loose link only (no shared data); pre-fills
@@ -265,9 +272,24 @@ export default async function JourneyPage() {
       <>
         <SiteHeader active="journey" />
         <main className="mx-auto max-w-shell px-6 pb-10">
-          {showBirth && (
+          {birthAsk !== "none" && (
             <div className="mb-6 animate-fade-up">
-              <BirthMoment babyCount={journey.babyCount} overdue={position.born} />
+              <BirthMoment
+                babyCount={journey.babyCount}
+                variant={birthAsk}
+                dueDate={toDateInput(journey.dueDate)}
+                viewer="MOTHER"
+              />
+            </div>
+          )}
+          {birthRecorded > 0 && position.born && (
+            <div className="mb-6 animate-fade-up">
+              <EarlyArrival
+                estimatedDueDate={journey.estimatedDueDate}
+                birthDate={journey.dueDate}
+                specialCare={journey.specialCare}
+                plural={journey.babyCount > 1}
+              />
             </div>
           )}
           {/* ── The way in ──────────────────────────────────────────────
@@ -551,7 +573,7 @@ export default async function JourneyPage() {
   }
 
   // ── Husband / Partner view ─────────────────────────────────────────────
-  const [latest, nudges, support, coupleLetters, babyLetters] = await Promise.all([
+  const [latest, nudges, support, coupleLetters, babyLetters, partnerBirthRecorded] = await Promise.all([
     getLatestMotherCheckIn(journey.id),
     getOpenNudges(journey.id, session.user.id),
     getSupportSummary(journey.id, session.user.id),
@@ -562,7 +584,17 @@ export default async function JourneyPage() {
       take: 20,
       include: { author: { select: { id: true, name: true } } },
     }),
+    prisma.milestone.count({
+      where: { journeyId: journey.id, kind: "BIRTH" },
+    }),
   ]);
+  // He can log the birth too — she may be in theatre, or in no state to type.
+  const partnerBirthAsk = birthPrompt({
+    born: position.born,
+    week: position.week,
+    daysToGo: position.daysToGo,
+    birthRecorded: partnerBirthRecorded > 0,
+  });
   const motherName = journey.owner.name ?? "her";
   // The partner's view needs the same grammar the mother's does — see
   // lib/babies.ts. Declared again here because the mother's branch above has
@@ -583,6 +615,27 @@ export default async function JourneyPage() {
     <>
       <SiteHeader active="journey" showCare={false} />
       <main className="mx-auto max-w-shell px-6 pb-10">
+        {partnerBirthAsk !== "none" && (
+          <div className="mb-6 animate-fade-up">
+            <BirthMoment
+              babyCount={journey.babyCount}
+              variant={partnerBirthAsk}
+              dueDate={toDateInput(journey.dueDate)}
+              viewer="PARTNER"
+              motherName={journey.owner.name?.trim().split(/\s+/)[0] ?? null}
+            />
+          </div>
+        )}
+        {partnerBirthRecorded > 0 && position.born && (
+          <div className="mb-6 animate-fade-up">
+            <EarlyArrival
+              estimatedDueDate={journey.estimatedDueDate}
+              birthDate={journey.dueDate}
+              specialCare={journey.specialCare}
+              plural={journey.babyCount > 1}
+            />
+          </div>
+        )}
         {/* The same way in as the mother sees, from the other side of it.
             A partner opens this app as often as she does, and leaving this
             view on the old surface-coloured card would have meant half the
