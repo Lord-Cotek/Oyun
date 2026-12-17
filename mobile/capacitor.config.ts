@@ -27,6 +27,11 @@ const config: CapacitorConfig = {
     backgroundColor: "#0B0E14",
   },
   plugins: {
+    // Native push (Firebase Cloud Messaging). On iOS, also show a notification
+    // that arrives while the app is open, not only when it is in the background.
+    FirebaseMessaging: {
+      presentationOptions: ["badge", "sound", "alert"],
+    },
     SplashScreen: {
       launchShowDuration: 1000,
       launchAutoHide: true,

@@ -20,14 +20,19 @@ workflows:
         script: cd mobile && npm ci
       - name: Sync web assets and native plugins
         script: cd mobile && npx cap sync android
-      - name: Write Firebase config (native push, optional)
+      - name: Write Firebase config (native push)
         script: |
-          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
-            echo "$GOOGLE_SERVICES_JSON" | base64 --decode \
-              > "$CM_BUILD_DIR/mobile/android/app/google-services.json"
-            echo "Wrote google-services.json"
+          # The Firebase app config lives in the repo (mobile/firebase/). It is
+          # not a secret: it only names the Firebase app this build talks to.
+          DEST="$CM_BUILD_DIR/mobile/android/app/google-services.json"
+          if [ -f "$CM_BUILD_DIR/mobile/firebase/google-services.json" ]; then
+            cp "$CM_BUILD_DIR/mobile/firebase/google-services.json" "$DEST"
+            echo "Copied google-services.json from mobile/firebase/"
+          elif [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            echo "$GOOGLE_SERVICES_JSON" | base64 --decode > "$DEST"
+            echo "Wrote google-services.json from GOOGLE_SERVICES_JSON"
           else
-            echo "GOOGLE_SERVICES_JSON not set — building without native push."
+            echo "No google-services.json — building without native push."
           fi
       - name: Wire icons and splash (no placeholders)
         script: cd mobile && npx capacitor-assets generate --android
@@ -84,7 +89,10 @@ workflows:
         BUNDLE_ID: "app.cotek.oyun"
         XCODE_SCHEME: "App"
       node: 20
-      xcode: latest
+      # Pinned, not latest: Xcode 27 (iOS 27 SDK) closes an app without UIScene
+      # support the moment it opens, and Capacitor 6 has none. PExP hit this.
+      # Move to 27 only after upgrading the shell to Capacitor 8.
+      xcode: 26.4
       cocoapods: default
     scripts:
       - name: Install JS dependencies
@@ -107,15 +115,26 @@ workflows:
           echo "── Deployment target now ──"
           grep -m1 IPHONEOS_DEPLOYMENT_TARGET App.xcodeproj/project.pbxproj || true
           grep -m1 "platform :ios" Podfile || true
-      - name: Write Firebase config (native push, optional)
+      - name: Write Firebase config (native push)
         script: |
-          if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
-            echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode \
-              > "$CM_BUILD_DIR/mobile/ios/App/App/GoogleService-Info.plist"
-            echo "Wrote GoogleService-Info.plist"
-          else
-            echo "GOOGLE_SERVICE_INFO_PLIST not set — building without native push."
+          # Required on iOS: the push plugin starts Firebase when the app opens,
+          # and Firebase closes the app if this file is missing. The next step
+          # fails the build instead, so a broken app never reaches TestFlight.
+          DEST="$CM_BUILD_DIR/mobile/ios/App/App/GoogleService-Info.plist"
+          if [ -f "$CM_BUILD_DIR/mobile/firebase/GoogleService-Info.plist" ]; then
+            cp "$CM_BUILD_DIR/mobile/firebase/GoogleService-Info.plist" "$DEST"
+            echo "Copied GoogleService-Info.plist from mobile/firebase/"
+          elif [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
+            echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > "$DEST"
+            echo "Wrote GoogleService-Info.plist from GOOGLE_SERVICE_INFO_PLIST"
           fi
+      # The iOS project is regenerated every build, so push has to be switched
+      # on every build too: the aps-environment entitlement, the background
+      # mode, and the AppDelegate hooks that hand the device token to Firebase.
+      # The App ID needs Push Notifications ticked in Apple Developer, and the
+      # provisioning profile has to be made AFTER that, or signing fails here.
+      - name: Turn on push notifications
+        script: cd mobile && python3 scripts/ios_enable_push.py
       - name: Wire icons and splash (no placeholders)
         script: cd mobile && npx capacitor-assets generate --ios
       - name: Declare no non-exempt encryption (skips export compliance)

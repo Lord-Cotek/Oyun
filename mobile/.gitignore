@@ -14,5 +14,8 @@ android/keystore.properties
 *.mobileprovision
 GoogleService-Info.plist
 google-services.json
+# …except the Firebase app config kept in firebase/ (not a secret).
+!firebase/GoogleService-Info.plist
+!firebase/google-services.json
 
 .DS_Store
