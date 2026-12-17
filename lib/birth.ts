@@ -62,7 +62,8 @@ export function gestationAtBirth(dueDate: Date, birthDate: Date): Gestation {
 
 /** "30 weeks and 2 days" — the same reading the pregnancy weeks use. */
 export function weeksLabel(weeks: number, days: number): string {
-  return `${weeks} week${weeks === 1 ? "" : "s"} and ${days} day${days === 1 ? "" : "s"}`;
+  const w = `${weeks} week${weeks === 1 ? "" : "s"}`;
+  return days === 0 ? w : `${w} and ${days} day${days === 1 ? "" : "s"}`;
 }
 
 /** The earliest date that can be logged as the birth: 20 weeks. */
