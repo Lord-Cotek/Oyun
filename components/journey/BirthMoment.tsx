@@ -118,7 +118,7 @@ export function BirthMoment({
       </p>
 
       <form action={recordBirth} className="mt-6 space-y-4">
-        <div className="grid max-w-md gap-3 sm:grid-cols-2">
+        <div className="max-w-xs">
           <label className="block">
             <span className="eyebrow mb-2 block text-muted">Birth date</span>
             <input
@@ -131,10 +131,6 @@ export function BirthMoment({
               onChange={(e) => setBirthDate(e.target.value)}
               className={inputClass}
             />
-          </label>
-          <label className="block">
-            <span className="eyebrow mb-2 block text-muted">Time (optional)</span>
-            <input type="time" name="birthTime" className={inputClass} />
           </label>
         </div>
 
