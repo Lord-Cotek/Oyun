@@ -233,6 +233,51 @@ const STALL_MS = 45_000;
 const MULTIPART_OVER = 8 * 1024 * 1024;
 
 /**
+ * ── Why there are two ways to send ───────────────────────────────────────
+ * Asking the SDK for progress changes HOW it sends. On Safari it uses an XHR,
+ * which is fine. On Chrome, and so inside the Android app, it streams the
+ * body through `fetch` with `duplex: "half"`, and on some phones and some
+ * networks that request never gets a single byte out. The SDK sees a network
+ * error and retries it by itself, so from outside the bar sits at 0% until
+ * the stall clock gives up. Three photographs from an Android phone failed
+ * exactly like that, all three, both tries.
+ *
+ * So the first try still asks for progress, but it has to move a first byte
+ * soon. If it does not, the second try sends the file the plain way: no
+ * progress events, one ordinary `fetch` with the file as its body. The bar
+ * then moves a file at a time instead of byte by byte, and the photograph
+ * arrives.
+ *
+ * Once the plain way has rescued a file on a phone, that phone goes plain
+ * from the start for two weeks, so the next post does not wait out the first
+ * clock again.
+ */
+const FIRST_BYTE_MS = 15_000;
+const PLAIN_KEY = "oyun.upload.plain";
+const PLAIN_FOR_MS = 14 * 24 * 60 * 60_000;
+let plainHere: boolean | null = null;
+
+function plainRemembered(): boolean {
+  if (plainHere !== null) return plainHere;
+  try {
+    const at = Number(localStorage.getItem(PLAIN_KEY) || 0);
+    plainHere = at > 0 && Date.now() - at < PLAIN_FOR_MS;
+  } catch {
+    plainHere = false;
+  }
+  return plainHere;
+}
+
+function rememberPlain() {
+  plainHere = true;
+  try {
+    localStorage.setItem(PLAIN_KEY, String(Date.now()));
+  } catch {
+    // Private mode: remembered for this visit only.
+  }
+}
+
+/**
  * One file, with a deadline, a stall clock, a second try — and a way out.
  *
  * Throws once both attempts are spent; the caller counts it as lost and moves
@@ -254,16 +299,23 @@ async function sendOne(
 ): Promise<string> {
   const ext = f.name.includes(".") ? f.name.slice(f.name.lastIndexOf(".")) : "";
   let last: unknown;
+  let movedAtAll = false;
   for (const [attempt, ms] of attemptsFor(f.size).entries()) {
     if (opts.signal?.aborted) throw new UploadCancelled();
     if (attempt > 0) opts.onRetry?.();
+
+    // Plain on the second try, or from the start on a phone that has needed
+    // it before. Videos too: their parts are sent the same streaming way.
+    const plain = attempt > 0 || plainRemembered();
 
     const control = new AbortController();
     const stop = () => control.abort();
     opts.signal?.addEventListener("abort", stop);
     let moved = false;
     const ceiling = setTimeout(stop, ms);
-    let stall = setTimeout(stop, STALL_MS);
+    // With progress: a first byte soon, then never silent for long. A plain
+    // send reports nothing until it finishes, so only the ceiling applies.
+    let stall = plain ? undefined : setTimeout(stop, FIRST_BYTE_MS);
 
     try {
       // ── Why the SDK is raced, not trusted to stop ─────────────────────
@@ -285,15 +337,23 @@ async function sendOne(
         contentType: f.type || undefined,
         multipart: f.size > MULTIPART_OVER,
         abortSignal: control.signal,
-        onUploadProgress: ({ loaded }) => {
-          clearTimeout(stall);
-          stall = setTimeout(stop, STALL_MS);
-          if (loaded > 0) moved = true;
-          opts.onBytes?.(loaded);
-        },
+        onUploadProgress: plain
+          ? undefined
+          : ({ loaded }) => {
+              if (loaded > 0) {
+                moved = true;
+                movedAtAll = true;
+              }
+              // Until a first byte has moved, the short first-byte clock stands.
+              if (!moved) return;
+              clearTimeout(stall);
+              stall = setTimeout(stop, STALL_MS);
+              opts.onBytes?.(loaded);
+            },
       });
       sending.catch(() => {}); // it may settle after we have stopped listening
       const res = await Promise.race([sending, gaveUp]);
+      if (plain && attempt > 0 && !movedAtAll) rememberPlain();
       return res.url;
     } catch (err) {
       // Somebody pressed the X. That is an answer, not a failure, and it must
@@ -387,7 +447,7 @@ export async function uploadToBlob(
           },
           onRetry: () => {
             sent[i] = 0;
-            note = `${real.length > 1 ? `Item ${i + 1} is` : "It is"} taking its time — trying once more…`;
+            note = `${real.length > 1 ? `Item ${i + 1} is` : "It is"} taking its time — sending it another way…`;
             watch();
             opts.onProgress?.(done, real.length, note);
           },
