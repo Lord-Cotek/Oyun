@@ -88,6 +88,10 @@ workflows:
       vars:
         BUNDLE_ID: "app.cotek.oyun"
         XCODE_SCHEME: "App"
+        # The version people see on the App Store. It must be higher than the
+        # last approved one (1.0 is approved), so raise it here for each release;
+        # the build number below goes up by itself.
+        APP_VERSION: "1.1"
       node: 20
       # Pinned, not latest: Xcode 27 (iOS 27 SDK) closes an app without UIScene
       # support the moment it opens, and Capacitor 6 has none. PExP hit this.
@@ -171,10 +175,19 @@ workflows:
           /usr/libexec/PlistBuddy -c "Print :NSPhotoLibraryUsageDescription" "$PLIST"
       - name: Install CocoaPods
         script: cd mobile/ios/App && pod install
-      - name: Set build number
+      - name: Set version and build number
         script: |
+          set -e
           cd mobile/ios/App
+          if [ -z "$APP_VERSION" ]; then echo "APP_VERSION is empty"; exit 1; fi
+          # The generated project always starts at 1.0, which App Store Connect
+          # refuses once 1.0 is approved. Info.plist reads MARKETING_VERSION.
+          sed -i '' -E "s/MARKETING_VERSION = [^;]+;/MARKETING_VERSION = $APP_VERSION;/g" \
+            App.xcodeproj/project.pbxproj
           agvtool new-version -all "$BUILD_NUMBER" || true
+          echo "── Version now ──"
+          grep -m1 MARKETING_VERSION App.xcodeproj/project.pbxproj
+          grep -m1 CURRENT_PROJECT_VERSION App.xcodeproj/project.pbxproj
       - name: Set up code signing
         script: |
           # The ios_signing block above already fetched your stored distribution
