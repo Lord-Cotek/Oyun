@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalShell title="Privacy Policy" updated="23 November 2026">
+    <LegalShell title="Privacy Policy" updated="18 December 2026">
       <p className="prose-serif-sm text-muted">
         Oyun (&ldquo;Oyun&rdquo;, the &ldquo;app&rdquo;) is owned and operated by{" "}
         <span className="text-ink">cotek app FZ-LLC</span> (&ldquo;we&rdquo;,
@@ -32,13 +32,28 @@ export default function PrivacyPage() {
           choose to enter about your pregnancy and children.
         </p>
         <p>
+          <span className="text-ink">Your health log</span> — if you keep one:
+          readings, symptoms and notes, medicines and the doses you mark, tests
+          and vaccines, appointments and scans, and your baby&rsquo;s birth
+          details, including an early arrival if you log one.
+        </p>
+        <p>
           <span className="text-ink">Your circle</span> — the people you invite
           (partner, accountability partner) and the roles you give them.
         </p>
         <p>
-          <span className="text-ink">Technical data</span> — device push tokens
-          (if you enable notifications) and basic logs needed to run the service
-          securely.
+          <span className="text-ink">Photos and camera</span> — when you
+          add a photo or video, the app opens your camera or photo library only
+          at that moment and only with your permission. We receive just the
+          photos you choose; we never read the rest of your library.
+        </p>
+        <p>
+          <span className="text-ink">Technical data</span> — if you turn on
+          notifications, a push token for your device and the kind of device
+          (iPhone, Android or browser), used only to send the notifications you
+          chose; and basic logs needed to run the service securely. You can turn
+          notifications off at any time in Settings or in your phone&rsquo;s
+          settings, and the token is deleted with your account.
         </p>
         <p>
           Because Oyun accompanies pregnancy and a child&rsquo;s earliest years,
@@ -92,7 +107,7 @@ export default function PrivacyPage() {
       <LegalSection heading="Service providers">
         <p>
           We use trusted providers to run the app, who process data on our
-          behalf: hosting (Vercel), database (Neon), transactional email
+          behalf: hosting (Vercel), database (Neon), file storage (Vercel Blob, for photos), transactional email
           (Resend), and push notifications (web push and, in the installed apps,
           Google Firebase Cloud Messaging). When you talk with the Agbebi guide,
           your messages are sent to Anthropic to generate a reply — please
@@ -112,7 +127,9 @@ export default function PrivacyPage() {
       <LegalSection heading="Retention and deletion">
         <p>
           We keep your information for as long as your account is active. You can
-          ask us to delete your account and associated data at any time by
+          delete your account and its data at any time in the app, under{" "}
+          <span className="text-ink">Settings → Delete account</span>; this also
+          removes your device&rsquo;s push token. You can also ask us to do it by
           emailing{" "}
           <a href="mailto:support@cotek.live" className="text-accent underline underline-offset-4">
             support@cotek.live
