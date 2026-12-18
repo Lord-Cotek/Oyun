@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function ContactPage() {
   return (
-    <LegalShell title="Contact &amp; Support" updated="1 August 2026">
+    <LegalShell title="Contact &amp; Support" updated="18 December 2026">
       <p className="prose-serif-sm text-muted">
         We&rsquo;d love to hear from you — a question, a problem, a word of
         thanks, or a request to delete your account.
@@ -30,8 +30,10 @@ export default function ContactPage() {
 
       <LegalSection heading="Account deletion">
         <p>
-          To delete your account and associated data, email us from your account
-          address and we&rsquo;ll take care of it.
+          You can delete your account and its data yourself at any time: open{" "}
+          <span className="text-ink">Settings → Delete account</span> in the
+          app. If you can&rsquo;t sign in, email us from your account address
+          and we&rsquo;ll take care of it.
         </p>
       </LegalSection>
 

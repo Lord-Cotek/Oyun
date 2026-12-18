@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <LegalShell title="Terms &amp; Conditions" updated="23 November 2026">
+    <LegalShell title="Terms &amp; Conditions" updated="18 December 2026">
       <p className="prose-serif-sm text-muted">
         These terms govern your use of Oyun (the &ldquo;app&rdquo;), owned and
         operated by <span className="text-ink">cotek app FZ-LLC</span>{" "}
@@ -94,8 +94,8 @@ export default function TermsPage() {
 
       <LegalSection heading="Termination">
         <p>
-          You may stop using Oyun and request deletion of your account at any
-          time by emailing{" "}
+          You may stop using Oyun and delete your account at any time in Settings → Delete account,
+          or ask us to by emailing{" "}
           <a href="mailto:support@cotek.live" className="text-accent underline underline-offset-4">
             support@cotek.live
           </a>
