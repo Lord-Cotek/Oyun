@@ -201,6 +201,18 @@ workflows:
           xcode-project build-ipa \
             --workspace "App.xcworkspace" \
             --scheme "$XCODE_SCHEME"
+      - name: Check Firebase config is inside the app
+        script: |
+          # Without GoogleService-Info.plist in the app, Firebase closes it the
+          # moment it opens. Stop here, before anything goes to App Store Connect.
+          set -e
+          IPA=$(ls mobile/ios/App/build/ios/ipa/*.ipa | head -1)
+          if unzip -l "$IPA" | grep -q "Payload/App.app/GoogleService-Info.plist"; then
+            echo "✓ GoogleService-Info.plist is in $IPA"
+          else
+            echo "GoogleService-Info.plist is missing from $IPA: the app would crash on launch"
+            exit 1
+          fi
     artifacts:
       - mobile/ios/App/build/ios/ipa/*.ipa
       - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.app

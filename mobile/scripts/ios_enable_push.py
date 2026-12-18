@@ -12,6 +12,10 @@ here, on every build, or it is silently missing from the app Apple receives:
    that arrives while the app is closed is still handed to it.
 3. The three AppDelegate methods the FirebaseMessaging plugin listens for.
    Without them the token never reaches Firebase.
+4. GoogleService-Info.plist added to the App target's resources. Copying the
+   file into the folder is not enough: Capacitor's template lists every file
+   it bundles, so an unlisted file never reaches the app and Firebase closes
+   the app on launch (Oyun 1.1 (16) crashed this way in TestFlight).
 
 Run from the mobile/ folder after `npx cap sync ios`. Safe to run twice.
 """
@@ -105,6 +109,66 @@ def patch_app_delegate() -> None:
     print("✓ AppDelegate forwards push tokens to FirebaseMessaging")
 
 
+# Fixed ids for the two project entries this script adds. Any 24 hex digits
+# work as long as they are unique in the project; fixed ones keep reruns safe.
+PLIST_FILE_REF = "C07E4F1A0000000000000001"
+PLIST_BUILD_FILE = "C07E4F1A0000000000000002"
+
+
+def add_firebase_plist_to_project() -> None:
+    text = PBXPROJ.read_text()
+    if "GoogleService-Info.plist in Resources" in text:
+        print("✓ GoogleService-Info.plist already in the App target's resources")
+        return
+
+    def insert_after(marker: str, line: str, what: str) -> None:
+        nonlocal text
+        if marker not in text:
+            fail(f"could not find {what} in project.pbxproj")
+        text = text.replace(marker, marker + line, 1)
+
+    insert_after(
+        "/* Begin PBXBuildFile section */\n",
+        f"\t\t{PLIST_BUILD_FILE} /* GoogleService-Info.plist in Resources */ = "
+        f"{{isa = PBXBuildFile; fileRef = {PLIST_FILE_REF} /* GoogleService-Info.plist */; }};\n",
+        "the build file list",
+    )
+    insert_after(
+        "/* Begin PBXFileReference section */\n",
+        f"\t\t{PLIST_FILE_REF} /* GoogleService-Info.plist */ = "
+        f"{{isa = PBXFileReference; lastKnownFileType = text.plist.xml; "
+        f'path = "GoogleService-Info.plist"; sourceTree = "<group>"; }};\n',
+        "the file reference list",
+    )
+
+    # The App group (path = App) and the App target's Resources phase each
+    # appear once in Capacitor's template.
+    group = re.search(
+        r"(/\* App \*/ = \{\s*isa = PBXGroup;\s*children = \(\n)", text
+    )
+    if not group:
+        fail("could not find the App group in project.pbxproj")
+    text = (
+        text[: group.end()]
+        + f"\t\t\t\t{PLIST_FILE_REF} /* GoogleService-Info.plist */,\n"
+        + text[group.end():]
+    )
+    phases = list(
+        re.finditer(r"/\* Resources \*/ = \{\s*isa = PBXResourcesBuildPhase;\s*"
+                    r"buildActionMask = \d+;\s*files = \(\n", text)
+    )
+    if len(phases) != 1:
+        fail(f"expected one Resources build phase, found {len(phases)}")
+    end = phases[0].end()
+    text = (
+        text[:end]
+        + f"\t\t\t\t{PLIST_BUILD_FILE} /* GoogleService-Info.plist in Resources */,\n"
+        + text[end:]
+    )
+    PBXPROJ.write_text(text)
+    print("✓ GoogleService-Info.plist added to the App target's resources")
+
+
 def check_firebase_config() -> None:
     # The FirebaseMessaging plugin calls FirebaseApp.configure() when it loads,
     # and that crashes the app on launch if this file is missing. Better a red
@@ -123,3 +187,4 @@ if __name__ == "__main__":
     add_background_mode()
     patch_app_delegate()
     check_firebase_config()
+    add_firebase_plist_to_project()
