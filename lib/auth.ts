@@ -103,7 +103,20 @@ export const authOptions: NextAuthOptions = {
   ],
   callbacks: {
     async jwt({ token, user }) {
-      if (user) token.id = user.id;
+      if (user) {
+        token.id = user.id;
+        // ── Which "generation" of sign-ins this token belongs to ──────────
+        // A password reset bumps User.sessionVersion, and the session
+        // callback below turns away any token from an older generation — so
+        // a reset signs out every other phone, which is the point of
+        // resetting a password you think somebody else knows. Read once, at
+        // sign-in; never on the hot path. Fails to 0, which every account
+        // that has never reset is anyway.
+        const row = await prisma.user
+          .findUnique({ where: { id: user.id }, select: { sessionVersion: true } })
+          .catch(() => null);
+        token.sv = row?.sessionVersion ?? 0;
+      }
       return token;
     },
     async session({ session, token }) {
@@ -137,18 +150,28 @@ export const authOptions: NextAuthOptions = {
         // everybody losing their place. A row that comes back NULL is a
         // different thing — that account is genuinely gone — and still ends
         // the session.
-        let live: { suspendedAt: Date | null; voice: "FAITH" | "GENERAL"; lastSeenAt: Date | null } | null = null;
+        let live: {
+          suspendedAt: Date | null;
+          voice: "FAITH" | "GENERAL";
+          lastSeenAt: Date | null;
+          sessionVersion: number | null;
+        } | null = null;
         try {
           live = await prisma.user.findUnique({
             where: { id: token.id as string },
-            select: { suspendedAt: true, voice: true, lastSeenAt: true },
+            select: { suspendedAt: true, voice: true, lastSeenAt: true, sessionVersion: true },
           });
         } catch (err) {
           console.error("[auth] could not check the account; keeping the session", err);
           session.user.id = token.id as string;
           return session;
         }
-        if (!live || live.suspendedAt) {
+        // A token minted before the last password reset is from an older
+        // generation (see the jwt callback): treated exactly like a
+        // suspension, in the same single read. Tokens from before this check
+        // existed carry no version and count as 0.
+        const stale = ((token.sv as number | undefined) ?? 0) < (live?.sessionVersion ?? 0);
+        if (!live || live.suspendedAt || stale) {
           // Removed rather than blanked: NextAuth types `user` as always
           // present, and a user object with an empty id is a thing a future
           // guard could mistake for somebody.

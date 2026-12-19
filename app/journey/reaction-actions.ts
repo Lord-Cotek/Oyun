@@ -10,6 +10,7 @@ import { letterAccess, letterHref } from "@/lib/letter-access";
 import { isReactionEmoji } from "@/lib/reaction-emojis";
 import { type ReactionTarget } from "@/lib/reactions";
 import { prayerPath, wordPath, checkInPath } from "@/lib/open-item";
+import { REMEMBRANCE_EMOJIS } from "@/lib/remembrance";
 
 const PLAIN_EMOJI_WORD: Record<string, string> = { "🙏": "thanks", "🙌": "a cheer" };
 
@@ -68,6 +69,15 @@ export async function toggleReaction(
       select: { journeyId: true, authorId: true },
     });
     if (!r) return { ok: false };
+    journeyId = r.journeyId;
+    authorId = r.authorId;
+  } else if (targetType === "REMEMBRANCE") {
+    const r = await prisma.remembrance.findUnique({
+      where: { id: targetId },
+      select: { journeyId: true, authorId: true },
+    });
+    // Only the gentle ones under a word written in grief.
+    if (!r || !REMEMBRANCE_EMOJIS.includes(emoji)) return { ok: false };
     journeyId = r.journeyId;
     authorId = r.authorId;
   } else {
@@ -160,6 +170,14 @@ export async function toggleReaction(
         title: `${who} responded with ${word} ${emoji} to your encouragement.`,
         plain: { title: `${who} responded with ${plainWord} ${emoji} to your encouragement.` },
         href: wordPath(targetId),
+      });
+    } else if (targetType === "REMEMBRANCE" && authorId && authorId !== userId) {
+      await notify({
+        userId: authorId,
+        type: "remembrance",
+        title: `${who} responded with ${word} ${emoji} to your word of remembrance.`,
+        plain: { title: `${who} responded with ${plainWord} ${emoji} to your word of remembrance.` },
+        href: "/journey#remembrance",
       });
     } else if (targetType === "CHECKIN" && journeyId) {
       const journey = await prisma.journey.findUnique({

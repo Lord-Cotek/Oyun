@@ -8,12 +8,14 @@ import { getActiveMembership } from "@/lib/data";
 import { notify } from "@/lib/notify";
 import { NUDGE_CAP, NUDGE_TEXT_MAX, parseWhen } from "@/lib/nudges";
 import { wordPath } from "@/lib/open-item";
-
-/** Midnight UTC for "today" — matches Prisma's @db.Date storage. */
-function utcToday(): Date {
-  const now = new Date();
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-}
+import { onceNotice } from "@/lib/once-notice";
+import {
+  localDayOf,
+  startOfLocalDay,
+  supportRecipients,
+  SUPPORT_WORD_MAX,
+  type SupportKind,
+} from "@/lib/support-notes";
 
 async function requireMember() {
   const session = await auth();
@@ -23,57 +25,132 @@ async function requireMember() {
   return { userId: session.user.id, journeyId: active.journey.id, role: active.role };
 }
 
-/** Supporter marks that they prayed for / reached out to her today. Idempotent. */
-export async function markSupport(kind: "prayed" | "reachedOut") {
-  const { userId, journeyId } = await requireMember();
-  const day = utcToday();
+export type SupportTo = "her" | "him" | "both";
+export type SupportResult = { ok: true; done: boolean } | { ok: false; error: string };
 
-  const existing = await prisma.supportDay.findUnique({
-    where: { journeyId_userId_day: { journeyId, userId, day } },
+/**
+ * "I prayed for her" / "I reached out", for one person or both.
+ *
+ * Each tap ON writes a SupportNote per recipient (one per giver, recipient,
+ * kind and the giver's local day) and keeps SupportDay for the streak. The
+ * recipient is told only the first time that note exists that day: the old
+ * toggle pushed again every time somebody tapped off and on, so a slip of the
+ * thumb sent her "Ada prayed for you today" three times. OnceNotice remembers
+ * the notice even after an undo deletes the note.
+ *
+ * Who it can go to depends on who is giving: the circle chooses her, her
+ * husband, or both; her husband gives to her; she gives to him.
+ */
+export async function markSupport(
+  kind: "prayed" | "reachedOut",
+  opts: { to?: SupportTo; text?: string; undo?: boolean } = {},
+): Promise<SupportResult> {
+  const { userId, journeyId, role } = await requireMember();
+  const me = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { name: true, voice: true, timeZone: true },
   });
-  const alreadyDone = kind === "prayed" ? existing?.prayed : existing?.reachedOut;
-  // Toggle: tapping an already-marked action clears it (fixes accidental taps).
-  const next = !alreadyDone;
-  const flag = kind === "prayed" ? { prayed: next } : { reachedOut: next };
+  const day = localDayOf(me?.timeZone);
+  const noteKind: SupportKind = kind === "prayed" ? "PRAYED" : "REACHED_OUT";
+  const flagOff = kind === "prayed" ? { prayed: false } : { reachedOut: false };
+  const flagOn = kind === "prayed" ? { prayed: true } : { reachedOut: true };
 
-  await prisma.supportDay.upsert({
-    where: { journeyId_userId_day: { journeyId, userId, day } },
-    create: { journeyId, userId, day, ...flag },
-    update: flag,
-  });
+  if (opts.undo) {
+    await prisma.supportNote.deleteMany({ where: { journeyId, fromId: userId, kind: noteKind, day } }).catch(() => {});
+    await prisma.supportDay.updateMany({ where: { journeyId, userId, day }, data: flagOff });
+    revalidatePath("/journey");
+    return { ok: true, done: false };
+  }
 
-  // Notify her only when turning an action ON — never on toggling off.
-  if (next) {
-    const [journey, actor] = await Promise.all([
-      prisma.journey.findUnique({ where: { id: journeyId }, select: { ownerId: true } }),
-      prisma.user.findUnique({ where: { id: userId }, select: { name: true, voice: true } }),
-    ]);
-    if (journey && journey.ownerId !== userId) {
-      const who = actor?.name?.trim() || "Someone in your circle";
-      // Say what they actually did. Someone who chose Oyun without religious
-      // content tapped "I held her in mind", not "I prayed" — so she is told
-      // that, whichever voice she reads in (lib/voice.ts).
-      const held = actor?.voice === "GENERAL";
-      await notify({
-        userId: journey.ownerId,
-        type: kind === "prayed" ? "prayer" : "reached_out",
-        title:
-          kind === "prayed"
-            ? held
-              ? `${who} is holding you in mind today.`
-              : `${who} prayed for you today.`
-            : `${who} is reaching out to you today.`,
-        // In her own voice — lib/voice.ts. The same act, plainly named.
-        plain:
-          kind === "prayed"
-            ? { title: `${who} is holding you in mind today.` }
-            : undefined,
-        href: "/journey",
-      });
+  const text = (opts.text ?? "").trim().slice(0, SUPPORT_WORD_MAX) || null;
+  const { mother, partners } = await supportRecipients(journeyId);
+  let toIds: string[] = [];
+  if (role === "MOTHER") toIds = partners.map((p) => p.id);
+  else if (role === "PARTNER") toIds = mother ? [mother.id] : [];
+  else {
+    const to = opts.to ?? "her";
+    if ((to === "her" || to === "both") && mother) toIds.push(mother.id);
+    if (to === "him" || to === "both") toIds.push(...partners.map((p) => p.id));
+  }
+  toIds = [...new Set(toIds)].filter((id) => id !== userId);
+  if (toIds.length === 0) return { ok: false, error: "There's nobody to send this to yet." };
+
+  // The streak and the weekly "prayed for her" count are about her; her own
+  // prayers for him are kept as notes only, or she would count towards them.
+  if (role !== "MOTHER") {
+    await prisma.supportDay.upsert({
+      where: { journeyId_userId_day: { journeyId, userId, day } },
+      create: { journeyId, userId, day, ...flagOn },
+      update: flagOn,
+    });
+  }
+
+  const who = me?.name?.trim().split(/\s+/)[0] || "Someone in your circle";
+  // Say what they actually did. Someone who chose Oyun without religious
+  // content tapped "I held her in mind", not "I prayed" — so she is told
+  // that, whichever voice she reads in (lib/voice.ts).
+  const held = me?.voice === "GENERAL";
+  for (const toId of toIds) {
+    const where = { journeyId_fromId_toId_kind_day: { journeyId, fromId: userId, toId, kind: noteKind, day } };
+    const existing = await prisma.supportNote.findUnique({ where, select: { id: true } });
+    if (existing) {
+      // A word added later is kept, but she is not told twice in a day.
+      if (text) await prisma.supportNote.update({ where, data: { text } });
+      continue;
     }
+    await prisma.supportNote.create({ data: { journeyId, fromId: userId, toId, kind: noteKind, text, day } });
+    const dayKey = day.toISOString().slice(0, 10);
+    if (!(await onceNotice(toId, `support:${journeyId}:${userId}:${noteKind}:${dayKey}`))) continue;
+    const title =
+      kind === "prayed"
+        ? held
+          ? `${who} is holding you in mind today.`
+          : `${who} prayed for you today.`
+        : `${who} reached out to you today.`;
+    await notify({
+      userId: toId,
+      type: kind === "prayed" ? "prayer" : "reached_out",
+      title,
+      body: text ?? undefined,
+      // In the reader's own voice — lib/voice.ts. The same act, plainly named.
+      plain: kind === "prayed" ? { title: `${who} is holding you in mind today.`, body: text ?? undefined } : undefined,
+      href: "/journey#support-today",
+    });
   }
 
   revalidatePath("/journey");
+  return { ok: true, done: true };
+}
+
+/**
+ * "Thank you" to somebody who prayed for you or reached out today: every
+ * note from them to you today is marked thanked, and they are told once.
+ */
+export async function thankSupport(fromId: string): Promise<{ ok: boolean }> {
+  const { userId, journeyId } = await requireMember();
+  const me = await prisma.user.findUnique({ where: { id: userId }, select: { name: true, timeZone: true } });
+  const since = startOfLocalDay(me?.timeZone);
+  const giver = String(fromId).slice(0, 40);
+  const notes = await prisma.supportNote.findMany({
+    where: { journeyId, toId: userId, fromId: giver, createdAt: { gte: since }, thankedAt: null },
+    select: { id: true, kind: true },
+  });
+  if (notes.length === 0) return { ok: true };
+  await prisma.supportNote.updateMany({
+    where: { id: { in: notes.map((n) => n.id) } },
+    data: { thankedAt: new Date() },
+  });
+  const who = me?.name?.trim().split(/\s+/)[0] || "She";
+  const prayed = notes.some((n) => n.kind === "PRAYED");
+  await notify({
+    userId: giver,
+    type: "support_thanks",
+    title: prayed ? `${who} says thank you for praying.` : `${who} says thank you for reaching out.`,
+    plain: { title: prayed ? `${who} says thank you for thinking of them.` : `${who} says thank you for reaching out.` },
+    href: "/journey",
+  });
+  revalidatePath("/journey");
+  return { ok: true };
 }
 
 /** Mark one of this week's nudges as done. */

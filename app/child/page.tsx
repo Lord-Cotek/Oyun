@@ -13,6 +13,9 @@ import { PageHero } from "@/components/ui/PageHero";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ChildForm } from "@/components/child/ChildForm";
 import { ChildCard } from "@/components/child/ChildCard";
+import Link from "next/link";
+import { Avatar } from "@/components/ui/Avatar";
+import { childViewer } from "@/lib/child-access";
 
 export const metadata: Metadata = {
   title: "Nursery",
@@ -39,8 +42,11 @@ export default async function ChildPage() {
   const active = await getActiveMembership(session.user.id);
   if (!active) redirect("/onboarding");
   // The nursery belongs to both parents: he adds, edits and names his own
-  // children. Gate on the household, never on one role.
-  if (!isHousehold(active.role)) redirect("/journey");
+  // children. Gate on the household, never on one role. The circle may look
+  // — and only look — once the parents open it to them (lib/child-access.ts).
+  const viewer = await childViewer(session.user.id);
+  if (!viewer) redirect("/journey");
+  const household = isHousehold(active.role);
 
   const children = await prisma.child.findMany({
     where: { journeyId: active.journey.id },
@@ -57,9 +63,11 @@ export default async function ChildPage() {
       <main className="mx-auto max-w-shell px-6 pb-10">
         <PageHero
           eyebrow="The nursery"
-          title={children.length > 0 ? "Your little ones." : "Meet your little one."}
+          title={!household ? "The little ones." : children.length > 0 ? "Your little ones." : "Meet your little one."}
           lede={
-            expecting > 1
+            !household
+              ? "Their names, their firsts and the photographs the family has kept — shared with you to look at and add a memory to."
+              : expecting > 1
               ? `You told us you're expecting ${expecting}. Add a profile for each — their name, their firsts, a photo to hold onto.`
               : "Keep their profile here — name, birth day, a photo, and the firsts you don't want to forget."
           }
@@ -74,7 +82,7 @@ export default async function ChildPage() {
               <StatPill label="Firsts kept" value={firstsKept} hint="across them all" />
             </Reveal>
             <Reveal delay={140}>
-              <StatPill label="Expecting" value={expecting} hint="on your journey" />
+              <StatPill label="Expecting" value={expecting} hint={household ? "on your journey" : "on this journey"} />
             </Reveal>
           </div>
         )}
@@ -93,15 +101,32 @@ export default async function ChildPage() {
                       }
                 }
                 action={
-                  <p className="font-mono text-xs uppercase tracking-widest text-accent">
-                    Add their profile &rarr;
-                  </p>
+                  household ? (
+                    <p className="font-mono text-xs uppercase tracking-widest text-accent">
+                      Add their profile &rarr;
+                    </p>
+                  ) : undefined
                 }
               >
-                Add your first little one alongside — name, a photo, their firsts.
-                You can always come back and add another (twins and multiples
-                welcome).
+                {household
+                  ? "Add your first little one alongside — name, a photo, their firsts. You can always come back and add another (twins and multiples welcome)."
+                  : "The family has not added a profile yet. Their page will be here when they do."}
               </EmptyState>
+            ) : !household ? (
+              // The circle's view: a way in to each child, nothing to change.
+              children.map((c) => (
+                <Card key={c.id} className="p-6">
+                  <Link href={`/child/${c.id}`} className="flex items-center gap-4">
+                    <Avatar name={c.name} photoUrl={c.photoUrl} tone="accent2" size={56} />
+                    <span className="min-w-0">
+                      <span className="block font-serif text-2xl leading-tight text-ink hover:text-accent">{c.name}</span>
+                      <span className="mt-1 block font-mono text-xs uppercase tracking-widest text-muted">
+                        {ageLabel(c.birthDate) ?? "Little one"} · {c._count.milestones} {c._count.milestones === 1 ? "first" : "firsts"}
+                      </span>
+                    </span>
+                  </Link>
+                </Card>
+              ))
             ) : (
               children.map((c) => (
                 <ChildCard
@@ -121,10 +146,24 @@ export default async function ChildPage() {
             )}
           </div>
 
-          <Card className="h-fit min-w-0 p-8">
-            <Eyebrow className="mb-4">Add a child</Eyebrow>
-            <ChildForm />
-          </Card>
+          {household ? (
+            <Card className="h-fit min-w-0 p-8">
+              <Eyebrow className="mb-4">Add a child</Eyebrow>
+              <ChildForm />
+            </Card>
+          ) : (
+            <Card className="h-fit min-w-0 p-8">
+              <Eyebrow className="mb-4">Shared with you</Eyebrow>
+              <p className="prose-serif-sm text-muted">
+                {active.journey.owner.name?.split(" ")[0] ?? "The family"} has opened the children&rsquo;s pages to the
+                circle. You can look at their firsts and the year book, add a memory to a first, and{" "}
+                <Link href="/letters" className="text-accent underline underline-offset-4">write a letter to them</Link>.
+              </p>
+              <p className="mt-3 font-mono text-xs">
+                <Link href="/firsts" className="text-accent underline underline-offset-4">See the firsts →</Link>
+              </p>
+            </Card>
+          )}
         </div>
       </main>
     </>

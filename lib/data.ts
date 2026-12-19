@@ -353,6 +353,14 @@ const MILESTONE_MEMORY_LABEL: Record<string, string> = {
   FIRST_SMILE: "A first smile",
   FIRST_WORD: "A first word",
   FIRST_STEPS: "First steps",
+  ROLLED_OVER: "Rolling over",
+  SAT_UP: "Sitting up",
+  CRAWLED: "Crawling",
+  FIRST_TOOTH: "A first tooth",
+  FIRST_FOOD: "A first taste of food",
+  DEDICATION: "A dedication or naming day",
+  FIRST_BIRTHDAY: "A first birthday",
+  SLEPT_THROUGH: "A night slept through",
   CUSTOM: "A first",
 };
 

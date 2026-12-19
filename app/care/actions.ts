@@ -4,7 +4,9 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { getActiveMembership } from "@/lib/data";
+import { getActiveMembership, moodVisibleTo } from "@/lib/data";
+import { MOOD_META } from "@/lib/moods";
+import { checkInPath } from "@/lib/open-item";
 import { notify } from "@/lib/notify";
 import { letterHref } from "@/lib/letter-access";
 import { MAX_PHOTOS } from "@/lib/photos";
@@ -41,9 +43,45 @@ export async function addCheckIn(formData: FormData) {
   // Only meaningful with a note to share; an empty note shares nothing.
   const shareNote = !!note && formData.get("shareNote") === "on";
 
-  await prisma.checkIn.create({
+  const made = await prisma.checkIn.create({
     data: { journeyId, userId, mood: moodRaw as Mood, note, shareNote },
   });
+
+  // The switch on the Care page promises the one beside her (and, if she
+  // chose, the circle) will know how she is. Until now nobody was told; this
+  // keeps the promise, and only as far as she opened it. Her note travels
+  // only when she ticked it.
+  const [journey, me, members] = await Promise.all([
+    prisma.journey.findUnique({ where: { id: journeyId }, select: { moodAudience: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { name: true } }),
+    prisma.membership.findMany({
+      where: { journeyId, userId: { not: userId } },
+      select: { userId: true, role: true },
+    }),
+  ]);
+  const audience = journey?.moodAudience ?? "HOUSEHOLD";
+  if (audience !== "ME") {
+    const who = me?.name?.trim().split(/\s+/)[0] || "She";
+    const mood = MOOD_META[moodRaw as Mood];
+    const said = shareNote && note ? (note.length > 140 ? `${note.slice(0, 140)}…` : note) : mood.blurb;
+    const told = members.filter((m) =>
+      moodVisibleTo(audience, m.role === "PARTNER" ? "PARTNER" : "CIRCLE"),
+    );
+    await Promise.all(
+      told.map((m) =>
+        notify({
+          userId: m.userId,
+          type: "checkin",
+          title: `${who} checked in: ${mood.label.toLowerCase()}.`,
+          body: said,
+          // The check-in page is hers alone (app/care/checkin/[id]); the
+          // partner and circle answer how she is from the home screen.
+          href: m.role === "MOTHER" ? checkInPath(made.id) : "/journey#how-she-is",
+        }),
+      ),
+    );
+  }
+
   revalidatePath("/care");
   revalidatePath("/journey");
 }
@@ -61,10 +99,27 @@ export async function setMoodAudience(audience: string) {
   return { ok: true as const };
 }
 
+/**
+ * Letters to the baby are the parents' — and, once they have opened the
+ * children's pages to the circle, a grandmother's or a friend's too
+ * (lib/child-access.ts). The circle writes only to the baby, never between
+ * the couple; their letters are read by the two of them and the writer.
+ */
+async function requireLetterWriter() {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/sign-in?callbackUrl=/letters");
+  const active = await getActiveMembership(session.user.id);
+  if (!active) redirect("/journey");
+  const household = active.role === "MOTHER" || active.role === "PARTNER";
+  if (!household && !active.journey.circleSeesChild) redirect("/journey");
+  return { userId: session.user.id, journeyId: active.journey.id, household };
+}
+
 export async function addLetter(formData: FormData) {
-  const { userId, journeyId } = await requireParent();
+  const { userId, journeyId, household } = await requireLetterWriter();
   const body = String(formData.get("body") ?? "").trim();
-  const toBaby = String(formData.get("toBaby") ?? "true") === "true";
+  // The circle's letters are always to the baby, whatever the form says.
+  const toBaby = !household || String(formData.get("toBaby") ?? "true") === "true";
   if (!body) throw new Error("A letter needs a few words.");
 
   /**
@@ -122,7 +177,9 @@ export async function addLetter(formData: FormData) {
     for (const o of others) {
       await notify({
         userId: o.userId,
-        type: "encouragement",
+        // From the circle it is news of its own kind; between the two of
+        // them it stays what it always was.
+        type: household ? "encouragement" : "letter",
         title: openOn
           ? `${who} wrote a sealed letter to ${toWhom} — it opens on ${openOnWords(openOn)}.`
           : `${who} wrote a letter to ${toWhom}.`,
@@ -220,6 +277,7 @@ export async function updateMilestone(formData: FormData) {
       photoUrls,
     },
   });
+  await syncSharedFirst(journeyId, id);
   revalidatePath("/firsts");
   revalidatePath("/journey");
 }
@@ -227,9 +285,67 @@ export async function updateMilestone(formData: FormData) {
 export async function deleteMilestone(formData: FormData) {
   const { journeyId } = await requireParent();
   const id = String(formData.get("id") ?? "");
+  const m = await prisma.milestone.findFirst({ where: { id, journeyId }, select: { postId: true } });
   await prisma.milestone.deleteMany({ where: { id, journeyId } });
+  // A first shared to Life goes from Life with it: a post the circle can
+  // still read about a first the parents took back would say what they
+  // chose to unsay.
+  if (m?.postId) {
+    await prisma.post.deleteMany({ where: { id: m.postId, journeyId } }).catch(() => {});
+    revalidatePath("/life");
+  }
   revalidatePath("/firsts");
   revalidatePath("/journey");
+}
+
+/**
+ * Keep a first's Life post saying what the first now says.
+ *
+ * Its words are rebuilt the way shareMilestone built them, and its photos
+ * follow the first's — held to Life's own rule (this app's storage, ten at
+ * most). Best-effort: a post somebody already deleted is simply left alone,
+ * and a failure here never undoes the edit to the first itself.
+ */
+async function syncSharedFirst(journeyId: string, milestoneId: string): Promise<void> {
+  try {
+    const m = await prisma.milestone.findFirst({
+      where: { id: milestoneId, journeyId },
+      select: {
+        kind: true,
+        title: true,
+        note: true,
+        occurredAt: true,
+        photoUrls: true,
+        postId: true,
+        child: { select: { name: true } },
+      },
+    });
+    if (!m?.postId) return;
+    const mediaUrls = m.photoUrls
+      .filter((u) => u.startsWith("https://") && u.includes("vercel-storage.com"))
+      .slice(0, 10);
+    await prisma.post.updateMany({
+      where: { id: m.postId, journeyId },
+      data: {
+        body: firstPostBody({
+          kind: m.kind,
+          title: m.title,
+          note: m.note,
+          childName: m.child?.name,
+          occurredAt: m.occurredAt,
+        }).slice(0, 4000),
+        mediaUrls,
+        // Photos only on a first, so no poster frames to carry over.
+        posterUrls: mediaUrls.map(() => ""),
+        imageUrl: null,
+        editedAt: new Date(),
+      },
+    });
+    revalidatePath("/life");
+    revalidatePath(`/life/${m.postId}`);
+  } catch {
+    /* the first is saved; the post catches up on the next edit */
+  }
 }
 
 /**

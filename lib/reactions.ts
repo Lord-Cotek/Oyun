@@ -5,7 +5,10 @@ export type ReactionTarget =
   | "ENCOURAGEMENT"
   | "CHECKIN"
   | "LETTER"
-  | "PRAYER";
+  | "PRAYER"
+  // A word of remembrance after a loss: a heart or a hug, so a word left in
+  // grief is answered rather than only read.
+  | "REMEMBRANCE";
 
 /** Aggregated reactions for a set of targets, plus which ones the viewer made. */
 export async function getReactionsFor(

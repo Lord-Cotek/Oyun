@@ -2,24 +2,10 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { notify } from "@/lib/notify";
 import { letterHref } from "@/lib/letter-access";
-import { CATEGORY_FIELDS, shouldInterrupt } from "@/lib/notify-prefs";
-
-/** The notification switches, so an email can respect them as the push does. */
-const PREF_SELECT = Object.fromEntries(CATEGORY_FIELDS.map((f) => [f, true])) as Record<
-  (typeof CATEGORY_FIELDS)[number],
-  true
->;
-import { sendNotificationEmail, sendGuestDayEmail } from "@/lib/email";
-import {
-  dueStage,
-  reminderLead,
-  appointmentTitle,
-  whenLabel,
-  type ReminderStage,
-} from "@/lib/appointments";
+import { sendGuestDayEmail } from "@/lib/email";
 import { inviteAudience, inviteUrl } from "@/lib/invitations-db";
 import { countForHost, headCount, whenWords } from "@/lib/invitations";
-import { appointmentPath, dayPath } from "@/lib/open-item";
+import { dayPath } from "@/lib/open-item";
 import { isOn } from "@/lib/flags";
 import { recordRun, type Budget } from "@/lib/cron-run";
 import { tidyLogs } from "@/lib/health";
@@ -38,18 +24,15 @@ export const maxDuration = 60;
  * $CRON_SECRET`; anything else is refused.
  *
  * ── Why this can be run twice without harm ───────────────────────────────
- * Every send first CLAIMS its own column on the appointment (an update that
- * only succeeds while the column is empty), and `dueStage` returns null for
- * a stage already stamped. So a retry, a double-schedule, or a
- * manual poke sends nothing a second time. That matters more here than in
- * most jobs: the failure mode of a reminder system is not silence, it is
+ * Every send first CLAIMS its own column (an update that only succeeds
+ * while the column is empty), so a retry, a double-schedule, or a manual
+ * poke sends nothing a second time. That matters more here than in most
+ * jobs: the failure mode of a reminder system is not silence, it is
  * pestering somebody until they turn it off — and then they get nothing at
  * all, including the one that mattered.
  *
- * ── Who is told ──────────────────────────────────────────────────────────
- * The mother and whoever walks beside her, and nobody else. A scan date is
- * health information; the wider circle sees it only if she puts it on the
- * prayer wall herself.
+ * Appointment reminders moved to each person's own morning — see
+ * lib/family-notices.ts and lib/own-morning.ts.
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
@@ -68,125 +51,15 @@ export async function GET(req: Request) {
  */
 async function runDaily(budget: Budget) {
   const off: string[] = [];
-  const apptsOn = await isOn("appointment-reminders");
-  if (!apptsOn) off.push("appointment-reminders");
   const now = new Date();
-  // A generous window either side of today, then `dueStage` decides precisely.
-  const from = new Date(now.getTime() - 2 * 86_400_000);
-  const to = new Date(now.getTime() + 9 * 86_400_000);
 
-  const appointments = !apptsOn ? [] : await prisma.appointment.findMany({
-    where: {
-      at: { gte: from, lte: to },
-      attendedAt: null,
-      cancelledAt: null,
-    },
-    select: {
-      id: true,
-      kind: true,
-      title: true,
-      at: true,
-      hasTime: true,
-      where: true,
-      attendedAt: true,
-      cancelledAt: true,
-      remindedWeekAt: true,
-      remindedDayAt: true,
-      remindedMorningAt: true,
-      journey: {
-        select: {
-          id: true,
-          status: true,
-          memberships: {
-            where: { role: { in: ["MOTHER", "PARTNER"] } },
-            select: {
-              user: {
-                select: {
-                  id: true,
-                  name: true,
-                  email: true,
-                  notifyByEmail: true,
-                  ...PREF_SELECT,
-                },
-              },
-            },
-          },
-        },
-      },
-    },
-  });
-
-  const STAMP: Record<ReminderStage, "remindedWeekAt" | "remindedDayAt" | "remindedMorningAt"> =
-    {
-      week: "remindedWeekAt",
-      day: "remindedDayAt",
-      morning: "remindedMorningAt",
-    };
-
-  let sent = 0;
-  let people = 0;
-
-  for (const a of appointments) {
-    if (budget.out()) { budget.stopped(); break; }
-    // A journey that ended in loss is left entirely alone. Reminding a
-    // grieving mother about next Tuesday's antenatal check would be a cruelty
-    // no feature is worth.
-    if (a.journey.status !== "ACTIVE") continue;
-
-    const stage = dueStage(a, now);
-    if (!stage) continue;
-    // "This morning" is sent by the hourly run at each person's own morning,
-    // in their own time zone — see lib/own-morning.ts. At 07:00 UTC it
-    // arrived after a nine o'clock scan in Dubai.
-    if (stage === "morning") continue;
-
-    // Claimed before anything is sent: only the run that fills this stage's
-    // stamp sends it, so a retry or a second sweep never repeats it.
-    const claimed = await prisma.appointment.updateMany({
-      where: { id: a.id, [STAMP[stage]]: null },
-      data: { [STAMP[stage]]: new Date() },
-    });
-    if (claimed.count === 0) continue;
-
-    const name = appointmentTitle(a.kind, a.title);
-    const when = whenLabel(a.at, a.hasTime, now);
-    const title = `${reminderLead(stage)}: ${name}, ${when}.`;
-    const body = a.where ? `At ${a.where}.` : undefined;
-
-    for (const m of a.journey.memberships) {
-      await notify({
-        userId: m.user.id,
-        type: "appointment_reminder",
-        title,
-        body,
-        href: appointmentPath(a.id),
-      });
-      people += 1;
-
-      // Email only where somebody asked for email, and only for the two
-      // stages where an email is genuinely useful. A "this morning" email
-      // arrives after they have already left the house.
-      // And only if they have not switched these reminders off — the email
-      // used to skip the check notify() makes for the push.
-      if (
-        m.user.email &&
-        m.user.notifyByEmail &&
-        shouldInterrupt("appointment_reminder", m.user)
-      ) {
-        await sendNotificationEmail({
-          to: m.user.email,
-          userId: m.user.id,
-          name: m.user.name,
-          title,
-          body,
-          href: appointmentPath(a.id),
-        }).catch(() => {});
-      }
-    }
-
-    sent += 1;
-  }
-
+  // ── Appointment reminders ──────────────────────────────────────────────
+  // Not here any more. Every stage is sent at each person's own morning, in
+  // their own time zone: "this morning" by the hourly run
+  // (lib/own-morning.ts), the week ahead and the day before by the
+  // fifteen-minute run (lib/family-notices.ts). At 07:00 UTC on London's
+  // calendar, "tomorrow" was a day wrong for families far enough east or
+  // west. Each send is still claimed once, per person, before it goes.
   // ── Reminders people set for themselves ─────────────────────────────────
   // Told at each person's own morning, in their own time zone, by the hourly
   // run — see lib/own-morning.ts. Not here any more.
@@ -215,8 +88,6 @@ async function runDaily(budget: Budget) {
     tidied,
     healthOrphans,
     doulaCourses,
-    reminders: sent,
-    notified: people,
     ...guests,
     hostDigests: hosts,
     lettersOpened,

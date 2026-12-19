@@ -8,6 +8,9 @@ import { OyunMark } from "@/components/ui/OyunMark";
 import { Verse } from "@/components/ui/Verse";
 import { Button } from "@/components/ui/Button";
 import { RemembranceForm } from "@/components/lament/RemembranceForm";
+import { Reactions } from "@/components/Reactions";
+import { getReactionsFor } from "@/lib/reactions";
+import { REMEMBRANCE_EMOJIS } from "@/lib/remembrance";
 import { BeginAgain } from "@/components/lament/BeginAgain";
 
 /** The mother's grief companion — memorial, lament, the circle drawn near. */
@@ -17,6 +20,7 @@ export async function LamentView({
   lossAt,
   viewerName,
   voice,
+  viewerId,
 }: {
   journeyId: string;
   babyName: string | null;
@@ -25,6 +29,8 @@ export async function LamentView({
   /** How Oyun speaks to her — see lib/voice.ts. Without religious content
    *  the memorial says the same true things without claiming God for them. */
   voice?: string | null;
+  /** Whoever is reading, for their own reactions under each word. */
+  viewerId?: string;
 }) {
   const general = isGeneral(voice);
   const lament = griefWordIn(voice);
@@ -38,6 +44,9 @@ export async function LamentView({
     }),
   ]);
   const supporters = members.filter((m) => m.role !== "MOTHER");
+
+  // A heart or a hug under each word, so a word left in grief is answered.
+  const remReactions = await getReactionsFor("REMEMBRANCE", remembrances.map((r) => r.id), viewerId ?? "");
 
   return (
     <main className="mx-auto max-w-shell px-6 py-10">
@@ -86,7 +95,7 @@ export async function LamentView({
               {general ? "a name spoken, a memory, a hope held." : "a name spoken, a prayer, a hope held."} These are yours to keep.
             </p>
             <RemembranceForm />
-            <div className="mt-6 space-y-3 border-t border-border pt-5">
+            <div id="remembrance" className="notif-target mt-6 space-y-3 border-t border-border pt-5">
               {remembrances.length === 0 ? (
                 <p className="prose-serif-xs text-muted">
                   Nothing written yet. When you or your circle are ready, a first
@@ -105,6 +114,14 @@ export async function LamentView({
                         day: "numeric",
                       })}
                     </p>
+                    <div className="mt-3">
+                      <Reactions
+                        targetType="REMEMBRANCE"
+                        targetId={r.id}
+                        initial={remReactions[r.id] ?? { counts: {}, mine: [] }}
+                        only={REMEMBRANCE_EMOJIS}
+                      />
+                    </div>
                   </div>
                 ))
               )}

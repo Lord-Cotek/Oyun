@@ -6,17 +6,18 @@ import { getActiveMembership } from "@/lib/data";
 import { prisma } from "@/lib/prisma";
 import { computePosition } from "@/lib/stage";
 import { createPass, handoverReady, idileBase } from "@/lib/handover";
+import { isHousehold } from "@/lib/roles";
 
 /**
- * Make a pass and go to Ìdílé with it. Only the mother whose journey it is:
- * the family is hers to move, and the Ìdílé household will be hers to keep.
+ * Make a pass and go to Ìdílé with it. Either parent: the children are both
+ * of theirs, and whoever moves first invites the other in as a parent.
  */
 export async function startHandover(formData: FormData) {
   const session = await auth();
   if (!session?.user?.id) redirect("/sign-in?callbackUrl=/handover");
   const userId = session.user.id;
   const active = await getActiveMembership(userId);
-  if (!active || active.journey.ownerId !== userId || active.journey.status !== "ACTIVE") redirect("/journey");
+  if (!active || !isHousehold(active.role) || active.journey.status !== "ACTIVE") redirect("/journey");
   if (!computePosition(active.journey.dueDate).born) redirect("/journey");
   const base = idileBase();
   if (!handoverReady() || !base) redirect("/handover");

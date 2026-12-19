@@ -14,7 +14,8 @@ import { YearBook } from "@/components/book/YearBook";
 export const metadata: Metadata = { title: "Our year", robots: { index: false } };
 
 /**
- * A year of the journey as a book — the two who keep it only. Entries come
+ * A year of the journey as a book — the two who keep it, and the circle once
+ * the parents allow it (read-only; it is a book). Entries come
  * through the diary's own visibility rule; firsts are the year's milestones.
  * Nothing else: no appointments, moods, letters or check-ins.
  */
@@ -25,7 +26,10 @@ export default async function BookPage({ params }: { params: { year: string } })
   if (!session?.user?.id) redirect(`/sign-in?callbackUrl=/book/${year}`);
   const active = await getActiveMembership(session.user.id);
   if (!active) redirect("/onboarding");
-  if (!isHousehold(active.role)) redirect("/life");
+  // The two who keep it; the circle too, once the parents open the
+  // children's pages to them (lib/child-access.ts). The diary's own rule
+  // (postScope) still keeps their "just us" posts out of the circle's copy.
+  if (!isHousehold(active.role) && !active.journey.circleSeesChild) redirect("/life");
   const j = active.journey;
 
   const [posts, firsts] = await Promise.all([

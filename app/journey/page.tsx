@@ -56,6 +56,8 @@ import { babyWords } from "@/lib/babies";
 import { stageDiff } from "@/lib/stage-diff";
 import { WhatsNew } from "@/components/journey/WhatsNew";
 import { SupportActions } from "@/components/journey/SupportActions";
+import { SupportReceived } from "@/components/journey/SupportReceived";
+import { mySupportToday, supportReceived, supportRecipients } from "@/lib/support-notes";
 import { NudgeList } from "@/components/journey/NudgeList";
 import { EncouragementBox } from "@/components/journey/EncouragementBox";
 import { LettersSummary } from "@/components/care/LettersSummary";
@@ -180,12 +182,14 @@ export default async function JourneyPage() {
             lossAt={journey.lossAt}
             viewerName={me?.name ?? null}
             voice={session.user.voice}
+            viewerId={session.user.id}
           />
         ) : (
           <LamentPartnerView
             journeyId={journey.id}
             motherName={journey.owner.name ?? "She"}
             voice={session.user.voice}
+            viewerId={session.user.id}
           />
         )}
       </>
@@ -273,6 +277,17 @@ export default async function JourneyPage() {
           where: { journeyId: journey.id, kind: "BIRTH" },
         }),
       ]);
+
+    // Who stood with her today, and whom she can stand with: her husband.
+    const myZone = (
+      await prisma.user.findUnique({ where: { id: session.user.id }, select: { timeZone: true } })
+    )?.timeZone ?? null;
+    const [received, recipients, mineToday] = await Promise.all([
+      supportReceived(journey.id, session.user.id, myZone),
+      supportRecipients(journey.id),
+      mySupportToday(journey.id, session.user.id, myZone),
+    ]);
+    const husband = recipients.partners[0] ?? null;
 
     // Reactions the mother (or others) have left on the words sent to her.
     const encReactions = await getReactionsFor(
@@ -483,6 +498,11 @@ export default async function JourneyPage() {
           {/* The health log, one tap from home. */}
           <div className="mt-4">
             <HealthLogStrip userId={session.user.id} journeyId={journey.id} />
+            {!position.born && (position.week ?? 0) >= 24 && (
+              <Link href="/health/kicks" className="mt-3 inline-block font-mono text-xs uppercase tracking-widest text-accent underline-offset-4 hover:underline">
+                Count the baby&rsquo;s movements →
+              </Link>
+            )}
           </div>
 
           {/* Colorful launcher — the journey's app grid */}
@@ -506,7 +526,7 @@ export default async function JourneyPage() {
               <ActionTile tone={3}
                 href="/child"
                 label="Nursery"
-                hint={journey.babyCount > 1 ? `${journey.babyCount} profiles` : "Profile"}
+                hint={position.born ? "Growth and jabs" : journey.babyCount > 1 ? `${journey.babyCount} profiles` : "Profile"}
                 icon="star"
               />
             </Reveal>
@@ -563,6 +583,29 @@ export default async function JourneyPage() {
             </Card>
 
             <div className="space-y-4">
+              {(received.today.length > 0 || received.week > 0) && (
+                <Card className="border-accent2/30 bg-accent2/[0.05]">
+                  <SupportReceived today={received.today} week={received.week} voice={voice} />
+                </Card>
+              )}
+
+              {/* She carries him too: the same two taps, the other way. */}
+              {husband && (
+                <Card>
+                  <SupportActions
+                    giver="MOTHER"
+                    partnerName={husband.name}
+                    prayedToday={mineToday.prayed.toIds.length > 0}
+                    reachedOutToday={mineToday.reachedOut.toIds.length > 0}
+                    myWord={mineToday.prayed.text ?? mineToday.reachedOut.text}
+                    prayedLast7={0}
+                    motherName={motherName ?? "her"}
+                    voice={voice}
+                    showStats={false}
+                  />
+                </Card>
+              )}
+
               {(encouragements.length > 0 || supporterCount > 0) && (
                 <Card className="border-accent2/30 bg-accent2/[0.05]">
                   <Encouragements
@@ -643,6 +686,7 @@ export default async function JourneyPage() {
         )}
         <AccountabilityView
           journeyId={journey.id}
+          circleSeesChild={journey.circleSeesChild}
           userId={session.user.id}
           role={role}
           motherName={journey.owner.name ?? "her"}
@@ -661,7 +705,10 @@ export default async function JourneyPage() {
   }
 
   // ── Husband / Partner view ─────────────────────────────────────────────
-  const [herMood, nudges, support, coupleLetters, babyLetters] = await Promise.all([
+  const partnerZone = (
+    await prisma.user.findUnique({ where: { id: session.user.id }, select: { timeZone: true } })
+  )?.timeZone ?? null;
+  const [herMood, nudges, support, coupleLetters, babyLetters, received, mineToday] = await Promise.all([
     getLatestMotherCheckIn(journey.id, "PARTNER"),
     getOpenNudges(journey.id, session.user.id),
     getSupportSummary(journey.id, session.user.id),
@@ -673,6 +720,9 @@ export default async function JourneyPage() {
       take: 20,
       include: { author: { select: { id: true, name: true } } },
     }),
+    // Who prayed for him today (the circle, and her), and what he marked.
+    supportReceived(journey.id, session.user.id, partnerZone),
+    mySupportToday(journey.id, session.user.id, partnerZone),
   ]);
   const motherName = journey.owner.name ?? "her";
   // The partner's view needs the same grammar the mother's does — see
@@ -790,7 +840,7 @@ export default async function JourneyPage() {
 
         <section className="mt-4 overflow-hidden sm:mt-0 sm:rounded-2xl sm:border sm:border-border sm:bg-surface sm:p-6 md:p-8">
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-border bg-surface p-5 sm:bg-bg/50 sm:p-6">
+            <div id="how-she-is" className="notif-target rounded-xl border border-border bg-surface p-5 sm:bg-bg/50 sm:p-6">
               <Eyebrow className="mb-3">How she is</Eyebrow>
               {mood ? (
                 <>
@@ -945,14 +995,22 @@ export default async function JourneyPage() {
           <div className="space-y-4">
             <Card className="p-6 sm:p-8">
               <SupportActions
-                prayedToday={support.prayedToday}
-                reachedOutToday={support.reachedOutToday}
+                giver="PARTNER"
+                prayedToday={mineToday.prayed.toIds.length > 0}
+                reachedOutToday={mineToday.reachedOut.toIds.length > 0}
+                myWord={mineToday.prayed.text ?? mineToday.reachedOut.text}
                 streak={support.streak}
                 prayedLast7={support.prayedLast7}
                 motherName={motherName}
                 voice={voice}
               />
             </Card>
+
+            {(received.today.length > 0 || received.week > 0) && (
+              <Card className="border-accent2/30 bg-accent2/[0.05]">
+                <SupportReceived today={received.today} week={received.week} voice={voice} />
+              </Card>
+            )}
 
             <Card>
               <Eyebrow className="mb-3">Your reminders</Eyebrow>

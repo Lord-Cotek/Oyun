@@ -123,6 +123,9 @@ export default async function RegistryPage() {
               forDate: true,
               createdAt: true,
               thankedAt: true,
+              receivedAt: true,
+              thankNote: true,
+              contact: true,
             },
           },
         },
@@ -240,6 +243,10 @@ export default async function RegistryPage() {
           item: i.title,
           when: when(c.createdAt),
           thanked: c.thankedAt !== null,
+          received: c.receivedAt !== null,
+          thankNote: c.thankNote,
+          // Whether, never what: the address stays on the server.
+          canEmail: !!c.contact,
         })),
       )
     : [];

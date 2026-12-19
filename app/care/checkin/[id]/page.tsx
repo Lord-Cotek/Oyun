@@ -3,6 +3,7 @@ import { CheckInOwnerTools } from "@/components/care/CheckInOwnerTools";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getActiveMembership, getOneCheckIn } from "@/lib/data";
+import { followToItsJourney } from "@/lib/journey-hop";
 import { MOOD_META } from "@/lib/moods";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Card } from "@/components/ui/Card";
@@ -44,6 +45,14 @@ export default async function OneCheckIn({
   }
   const active = await getActiveMembership(session.user.id);
   if (!active) redirect("/onboarding");
+  // A notice from another of their journeys opens that journey first.
+  await followToItsJourney({
+    kind: "checkin",
+    id: params.id,
+    userId: session.user.id,
+    activeJourneyId: active.journey.id,
+    path: `/care/checkin/${params.id}`,
+  });
 
   const c = await getOneCheckIn(
     params.id,

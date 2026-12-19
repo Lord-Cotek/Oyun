@@ -144,11 +144,38 @@ export const STAGE_DAYS: Record<ReminderStage, number> = {
   morning: 0,
 };
 
-/** Whole days between two instants, by calendar day in UTC. */
-export function daysUntil(at: Date, now: Date): number {
-  const d = (x: Date) =>
-    Date.UTC(x.getUTCFullYear(), x.getUTCMonth(), x.getUTCDate());
-  return Math.round((d(at) - d(now)) / 86_400_000);
+/**
+ * The calendar day it is now in a time zone, as midnight UTC of that date —
+ * the same shape an appointment's day is kept in. An unknown zone reads as
+ * UTC rather than throwing: an hour off is a smaller fault than no reminder.
+ */
+export function todayIn(now: Date, timeZone?: string | null): number {
+  if (timeZone) {
+    try {
+      const p = Object.fromEntries(
+        new Intl.DateTimeFormat("en-GB", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" })
+          .formatToParts(now)
+          .map((x) => [x.type, x.value]),
+      ) as Record<string, string>;
+      return Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day));
+    } catch {
+      // fall through to UTC
+    }
+  }
+  return Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+}
+
+/**
+ * Whole days between two instants, by calendar day.
+ *
+ * The appointment's day is the date on the letter, kept in UTC; "now" is
+ * read in the reader's own time zone when it is given. Without one it is
+ * UTC — which was every reminder's day before, and was a day wrong for
+ * anybody far enough east or west at the hour the reminders went.
+ */
+export function daysUntil(at: Date, now: Date, timeZone?: string | null): number {
+  const atDay = Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate());
+  return Math.round((atDay - todayIn(now, timeZone)) / 86_400_000);
 }
 
 /**
@@ -171,9 +198,11 @@ export function dueStage(
     remindedMorningAt: Date | null;
   },
   now: Date,
+  /** The reader's own zone — their today, not London's. */
+  timeZone?: string | null,
 ): ReminderStage | null {
   if (a.attendedAt || a.cancelledAt) return null;
-  const days = daysUntil(a.at, now);
+  const days = daysUntil(a.at, now, timeZone);
   if (days < 0) return null;
 
   if (days === 0) {
@@ -208,8 +237,8 @@ export function timeLabel(at: Date, hasTime: boolean): string | null {
 }
 
 /** The day, said the way a person would say it. */
-export function dayLabel(at: Date, now = new Date()): string {
-  const days = daysUntil(at, now);
+export function dayLabel(at: Date, now = new Date(), timeZone?: string | null): string {
+  const days = daysUntil(at, now, timeZone);
   if (days === 0) return "today";
   if (days === 1) return "tomorrow";
   if (days === -1) return "yesterday";
@@ -227,9 +256,9 @@ export function dayLabel(at: Date, now = new Date()): string {
 }
 
 /** The whole thing, for a notification: "Scan — tomorrow at 09:30". */
-export function whenLabel(at: Date, hasTime: boolean, now = new Date()): string {
+export function whenLabel(at: Date, hasTime: boolean, now = new Date(), timeZone?: string | null): string {
   const t = timeLabel(at, hasTime);
-  const d = dayLabel(at, now);
+  const d = dayLabel(at, now, timeZone);
   return t ? `${d} at ${t}` : d;
 }
 

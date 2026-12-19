@@ -17,6 +17,7 @@ import { InvitePanel } from "@/components/InvitePanel";
 import { revokeInvite, removeMember } from "./actions";
 import { welcomeRequest, declineRequest } from "./join-actions";
 import { JoinRequests } from "@/components/circle/JoinRequests";
+import { CircleSeesChild } from "@/components/circle/CircleSeesChild";
 import { ConfirmAction } from "@/components/ui/Confirm";
 
 export const metadata: Metadata = {
@@ -253,9 +254,15 @@ export default async function CirclePage() {
             )}
           </div>
 
-          <Card className="min-w-0">
-            <InvitePanel hasSupporter={supporters.length > 0} isMother={isMother} general={general} />
-          </Card>
+          <div className="min-w-0 space-y-4">
+            <Card className="min-w-0">
+              <InvitePanel hasSupporter={supporters.length > 0} isMother={isMother} general={general} />
+            </Card>
+            <Card className="min-w-0">
+              <Eyebrow className="mb-4">The children&rsquo;s pages</Eyebrow>
+              <CircleSeesChild initial={active.journey.circleSeesChild} />
+            </Card>
+          </div>
         </div>
       </main>
     </>

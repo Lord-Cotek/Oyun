@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { addCheckIn } from "@/app/care/actions";
 import { MOOD_ORDER, MOOD_META } from "@/lib/moods";
@@ -9,14 +9,28 @@ import { DraftTextarea } from "@/components/ui/DraftTextarea";
 export function CheckInForm({ shareable = true }: { shareable?: boolean }) {
   const [mood, setMood] = useState<string>("STEADY");
   const formRef = useRef<HTMLFormElement>(null);
+  // Said in place, briefly (see EncouragementBox): saved, or not — and on a
+  // failure her mood and words stay as she left them.
+  const [said, setSaid] = useState<"sent" | "failed" | null>(null);
+  useEffect(() => {
+    if (said !== "sent") return;
+    const t = setTimeout(() => setSaid(null), 4000);
+    return () => clearTimeout(t);
+  }, [said]);
 
   return (
     <form
       ref={formRef}
       action={async (fd) => {
-        await addCheckIn(fd);
-        formRef.current?.reset();
-        setMood("STEADY");
+        setSaid(null);
+        try {
+          await addCheckIn(fd);
+          formRef.current?.reset();
+          setMood("STEADY");
+          setSaid("sent");
+        } catch {
+          setSaid("failed");
+        }
       }}
       className="space-y-4"
     >
@@ -70,7 +84,10 @@ export function CheckInForm({ shareable = true }: { shareable?: boolean }) {
           </span>
         </label>
       )}
-      <Submit label="Save today" />
+      <div className="flex flex-wrap items-center gap-3">
+        <Submit label="Save today" />
+        <Said said={said} sent="Saved." />
+      </div>
     </form>
   );
 }
@@ -85,5 +102,17 @@ function Submit({ label }: { label: string }) {
     >
       {pending ? "Saving…" : label}
     </button>
+  );
+}
+
+/** The one-line answer beside the button: sent, or not, and nothing lost. */
+function Said({ said, sent }: { said: "sent" | "failed" | null; sent: string }) {
+  return (
+    <span role="status" aria-live="polite" className="font-mono text-xs">
+      {said === "sent" && <span className="text-accent">{sent}</span>}
+      {said === "failed" && (
+        <span className="text-negative">That didn&rsquo;t go through. Your words are still here — try again?</span>
+      )}
+    </span>
   );
 }

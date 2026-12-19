@@ -30,7 +30,10 @@ import {
   QUANTITY_MAX,
   TITLE_MAX,
   readRota,
+  THANK_NOTE_MAX,
 } from "@/lib/registry";
+import { sendRegistryThanksEmail } from "@/lib/email";
+import { HOUR, allowAll } from "@/lib/rate-limit";
 import { cleanCategory, essentialsFor } from "@/lib/registry-essentials";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -679,6 +682,76 @@ export async function setThanked(
   });
   refresh();
   return { ok: true };
+}
+
+/**
+ * The gift arrived (a thing) or the day was done (a rota). Hers to tick, for
+ * her own list; a guest is never told either way.
+ */
+export async function setReceived(claimId: string, received: boolean): Promise<Result> {
+  const { journeyId } = await keeper();
+  const r = await mine(journeyId);
+  if (!r) return { ok: false, error: "There is no registry yet." };
+  await prisma.registryClaim.updateMany({
+    where: { id: String(claimId).slice(0, 64), item: { registryId: r.id } },
+    data: { receivedAt: received ? new Date() : null },
+  });
+  refresh();
+  return { ok: true };
+}
+
+/**
+ * A thank-you for one gift.
+ *
+ * Saved, it shows to that guest on their own registry link — nobody else's,
+ * because the link knows each guest only by the token their browser holds.
+ * `send` also emails it, but only when the guest left an address for exactly
+ * this and only because one of the two of them pressed Send: never on save,
+ * never in bulk. Sending ticks the gift off as thanked.
+ */
+export async function saveThankNote(
+  claimId: string,
+  note: string,
+  send = false,
+): Promise<Result & { emailed?: boolean }> {
+  const { userId, journeyId } = await keeper();
+  const r = await prisma.registry.findUnique({
+    where: { journeyId },
+    select: { id: true, slug: true, hostName: true, title: true },
+  });
+  if (!r) return { ok: false, error: "There is no registry yet." };
+  const c = await prisma.registryClaim.findFirst({
+    where: { id: String(claimId).slice(0, 64), item: { registryId: r.id } },
+    select: { id: true, name: true, contact: true, item: { select: { title: true } } },
+  });
+  if (!c) return { ok: false, error: "That gift is no longer on the list." };
+  const text = clean(note, THANK_NOTE_MAX);
+  if (send && !text) return { ok: false, error: "Write the thank-you first." };
+  if (send && !c.contact) return { ok: false, error: "They did not leave an email address. It shows on their link instead." };
+
+  await prisma.registryClaim.update({ where: { id: c.id }, data: { thankNote: text || null } });
+  if (!send) {
+    refresh();
+    return { ok: true };
+  }
+  if (!(await allowAll([[`reg-thanks:${userId}`, 30, HOUR], [`reg-thanks-day:${userId}`, 100, 24 * HOUR]]))) {
+    return { ok: false, error: "That is a lot of emails in a short while. It is saved; send it again later." };
+  }
+  const me = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://oyun.cotek.app";
+  const emailed = await sendRegistryThanksEmail({
+    to: c.contact!,
+    guestName: c.name,
+    hostName: r.hostName.trim() || r.title,
+    itemTitle: c.item.title,
+    note: text,
+    url: `${site}/r/${r.slug}`,
+    replyTo: me?.email ?? null,
+  }).catch(() => false);
+  if (!emailed) return { ok: false, error: "It is saved and shows on their link, but the email could not be sent just now. Try Send again in a moment." };
+  await prisma.registryClaim.update({ where: { id: c.id }, data: { thankedAt: new Date() } });
+  refresh();
+  return { ok: true, emailed: true };
 }
 
 // ── Small guards ──────────────────────────────────────────────────────────

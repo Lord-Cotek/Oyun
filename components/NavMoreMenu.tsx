@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { sayIn, type Words } from "@/lib/i18n";
 import Link from "next/link";
-import { signOut } from "next-auth/react";
+import { signOutHere } from "@/lib/sign-out";
 import { InstallButton } from "@/components/InstallButton";
 
 /**
@@ -86,7 +86,7 @@ export function NavMoreMenu({
             <InstallButton className="mb-1 w-full" />
             <button
               type="button"
-              onClick={() => signOut({ callbackUrl: "/" })}
+              onClick={() => signOutHere("/")}
               className="w-full rounded-lg px-2 py-2 text-left tracking-wide text-muted transition-colors hover:bg-bg hover:text-ink"
             >
               {sayIn(words, "Sign out")}

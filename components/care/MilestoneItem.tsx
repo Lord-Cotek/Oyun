@@ -7,9 +7,11 @@ import { updateMilestone, deleteMilestone, shareMilestone } from "@/app/care/act
 import Link from "next/link";
 import { postPath } from "@/lib/open-item";
 import { MilestoneFields, milestoneTitle } from "@/components/care/MilestoneFields";
+import { milestoneIcon } from "@/lib/firsts";
 import { PhotoGallery } from "@/components/ui/PhotoGallery";
 import { sendPhotos } from "@/components/care/send-photos";
 import { ConfirmDialog } from "@/components/ui/Confirm";
+import { MilestoneMemories, type MemoryData } from "@/components/care/MilestoneMemories";
 
 export type MilestoneData = {
   id: string;
@@ -22,14 +24,24 @@ export type MilestoneData = {
   childName: string | null;
   /** The Life post this was shared as, if it was and the post still exists. */
   postId: string | null;
+  /** Memories added to it — app/firsts/actions.ts. */
+  memories: MemoryData[];
 };
 
 export function MilestoneItem({
   m,
   children,
+  viewerId,
+  readOnly = false,
 }: {
   m: MilestoneData;
   children: { id: string; name: string }[];
+  viewerId: string;
+  /**
+   * The circle's view (lib/child-access.ts): to look and add a memory, never
+   * to edit, delete or share on. The server refuses those regardless.
+   */
+  readOnly?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -113,6 +125,7 @@ export function MilestoneItem({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-mono text-sm text-ink">
+            <span aria-hidden className="mr-1.5">{milestoneIcon(m.kind)}</span>
             {milestoneTitle(m.kind, m.title)}
             {m.childName && (
               <span className="ml-2 rounded-full bg-accent/15 px-2 py-0.5 font-mono text-[0.6875rem] text-accent">
@@ -137,10 +150,17 @@ export function MilestoneItem({
               kind: "milestone",
             })}
           />
+          <MilestoneMemories
+            milestoneId={m.id}
+            memories={m.memories}
+            viewerId={viewerId}
+            canRemoveAny={!readOnly}
+          />
           {/* ── Telling the circle ───────────────────────────────────────
               A first is the household's until a parent chooses otherwise —
               so it is a button, it asks first, and it says what will be
               seen. Afterwards the card says so, and links to the post. */}
+          {!readOnly && (
           <div className="mt-2">
             {sharedId ? (
               <p className="font-mono text-xs text-muted">
@@ -165,6 +185,8 @@ export function MilestoneItem({
               <p className="mt-1 font-mono text-xs text-negative">{shareError}</p>
             )}
           </div>
+          )}
+          {!readOnly && (
           <ConfirmDialog
             open={sharing !== "no"}
             title={`Share “${milestoneTitle(m.kind, m.title)}” with the circle?`}
@@ -187,7 +209,9 @@ export function MilestoneItem({
               else setShareError(res.error);
             }}
           />
+          )}
         </div>
+        {!readOnly && (
         <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
@@ -225,6 +249,7 @@ export function MilestoneItem({
             }}
           />
         </div>
+        )}
       </div>
     </li>
   );

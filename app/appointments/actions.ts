@@ -34,6 +34,28 @@ async function requireHousehold() {
   return { userId: session.user.id, active };
 }
 
+/**
+ * Tell the other half of the household about a change, once. Whoever made
+ * it already knows. Only the name and the day go in the words — never the
+ * outcome itself, because a lock screen is read over shoulders; the
+ * appointment opens on a tap.
+ */
+async function tellTheOther(journeyId: string, userId: string, title: string, href: string) {
+  const others = await prisma.membership.findMany({
+    where: { journeyId, userId: { not: userId }, role: { in: ["MOTHER", "PARTNER"] } },
+    select: { userId: true },
+  });
+  for (const o of others) {
+    await notify({ userId: o.userId, type: "appointment", title, href });
+  }
+}
+
+/** "Sam" — the first name of whoever made the change, for the other's notice. */
+async function firstName(userId: string): Promise<string> {
+  const u = await prisma.user.findUnique({ where: { id: userId }, select: { name: true } });
+  return u?.name?.trim().split(/\s+/)[0] || "Your partner";
+}
+
 function refresh() {
   revalidatePath("/appointments");
   revalidatePath("/journey");
@@ -119,10 +141,10 @@ export async function editAppointment(
   id: string,
   formData: FormData,
 ): Promise<AppointmentResult> {
-  const { active } = await requireHousehold();
+  const { userId, active } = await requireHousehold();
   const existing = await prisma.appointment.findFirst({
     where: { id, journeyId: active.journey.id },
-    select: { id: true, at: true },
+    select: { id: true, at: true, hasTime: true, where: true },
   });
   if (!existing) return { ok: false, error: "That appointment is gone." };
 
@@ -141,8 +163,9 @@ export async function editAppointment(
   // the date actually changes.
   const moved = when.at.getTime() !== existing.at.getTime();
 
-  await prisma.appointment.update({
+  const updated = await prisma.appointment.update({
     where: { id },
+    select: { kind: true, title: true, at: true, hasTime: true, where: true },
     data: {
       kind: toKind(formData.get("kind")),
       title: text("title", TITLE_MAX),
@@ -161,6 +184,17 @@ export async function editAppointment(
         : {}),
     },
   });
+  // The other one is told when the day, the hour or the place changed —
+  // the things that change their plans. A corrected spelling is not news.
+  if (moved || updated.hasTime !== existing.hasTime || (updated.where ?? "") !== (existing.where ?? "")) {
+    const name = appointmentTitle(updated.kind, updated.title);
+    await tellTheOther(
+      active.journey.id,
+      userId,
+      `${await firstName(userId)} changed ${name}: now ${whenLabel(updated.at, updated.hasTime)}${updated.where ? `, at ${updated.where}` : ""}.`,
+      appointmentPath(id),
+    );
+  }
   refresh();
   return { ok: true };
 }
@@ -170,21 +204,30 @@ export async function markAttended(
   id: string,
   rawOutcome?: string,
 ): Promise<AppointmentResult> {
-  const { active } = await requireHousehold();
+  const { userId, active } = await requireHousehold();
   const appt = await prisma.appointment.findFirst({
     where: { id, journeyId: active.journey.id },
-    select: { id: true },
+    select: { id: true, kind: true, title: true },
   });
   if (!appt) return { ok: false, error: "That appointment is gone." };
 
+  const outcome = (rawOutcome ?? "").trim().slice(0, TEXT_MAX) || null;
   await prisma.appointment.update({
     where: { id },
     data: {
       attendedAt: new Date(),
       cancelledAt: null,
-      outcome: (rawOutcome ?? "").trim().slice(0, TEXT_MAX) || null,
+      outcome,
     },
   });
+  // Whoever was not in the room wants to know how it went.
+  const name = appointmentTitle(appt.kind, appt.title);
+  await tellTheOther(
+    active.journey.id,
+    userId,
+    outcome ? `${await firstName(userId)} wrote down how ${name} went.` : `${await firstName(userId)} marked ${name} as done.`,
+    appointmentPath(id),
+  );
   refresh();
   return { ok: true };
 }
@@ -205,16 +248,24 @@ export async function reopenAppointment(id: string): Promise<AppointmentResult> 
 }
 
 export async function cancelAppointment(id: string): Promise<AppointmentResult> {
-  const { active } = await requireHousehold();
+  const { userId, active } = await requireHousehold();
   const appt = await prisma.appointment.findFirst({
     where: { id, journeyId: active.journey.id },
-    select: { id: true },
+    select: { id: true, kind: true, title: true, at: true, hasTime: true, cancelledAt: true },
   });
   if (!appt) return { ok: true };
   await prisma.appointment.update({
     where: { id },
     data: { cancelledAt: new Date() },
   });
+  if (!appt.cancelledAt) {
+    await tellTheOther(
+      active.journey.id,
+      userId,
+      `${appointmentTitle(appt.kind, appt.title)} (${whenLabel(appt.at, appt.hasTime)}) was cancelled.`,
+      appointmentPath(id),
+    );
+  }
   refresh();
   return { ok: true };
 }

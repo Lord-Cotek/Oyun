@@ -13,6 +13,7 @@ import {
   type MoodResult,
 } from "@/lib/mood-check";
 import { MoodResultView } from "@/components/health/mood/MoodResultView";
+import { MoodFollowUp } from "@/components/health/mood/MoodFollowUp";
 
 /**
  * The mood check, to answer — lib/mood-check.ts.
@@ -54,6 +55,7 @@ export function MoodCheckForm({ phase, voice }: { phase: MoodPhase; voice: strin
     return (
       <div id="mood-result-top" className="scroll-mt-24">
         <MoodResultView r={result} />
+        <MoodFollowUp level={result.level} />
         <div className="mt-4 rounded-xl border border-border bg-bg/40 p-4">
           {kept ? (
             <p className="prose-serif-sm text-ink" role="status">

@@ -207,6 +207,17 @@ export const MESSAGE_MAX = 800;
 export const HOST_MAX = 80;
 export const GUEST_NAME_MAX = 60;
 export const GUEST_NOTE_MAX = 300;
+/** The address a guest may leave for a thank-you; never required. */
+export const GUEST_CONTACT_MAX = 254;
+/** The family's thank-you for one gift. A note, not a letter. */
+export const THANK_NOTE_MAX = 1000;
+
+/** A plausible email address, lower-cased, or null. Checked, never trusted. */
+export function cleanContact(raw: unknown): string | null {
+  const v = String(raw ?? "").trim().toLowerCase();
+  if (!v || v.length > GUEST_CONTACT_MAX) return null;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? v : null;
+}
 export const QUANTITY_MAX = 20;
 /**
  * A cap on the list itself. Not a business rule — a floor under the page: a

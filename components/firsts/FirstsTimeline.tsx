@@ -11,9 +11,14 @@ import { MilestoneItem, type MilestoneData } from "@/components/care/MilestoneIt
 export function FirstsTimeline({
   milestones,
   children,
+  viewerId,
+  readOnly = false,
 }: {
   milestones: MilestoneData[];
   children: { id: string; name: string }[];
+  viewerId: string;
+  /** The circle's view — see MilestoneItem. */
+  readOnly?: boolean;
 }) {
   const [childId, setChildId] = useState<string>("all");
   const filtered =
@@ -38,7 +43,11 @@ export function FirstsTimeline({
         </div>
       )}
 
-      {filtered.length === 0 ? (
+      {filtered.length === 0 && readOnly ? (
+        <p className="prose-serif-sm text-muted">
+          No firsts kept yet. When the family keeps one, it will be here for you to see.
+        </p>
+      ) : filtered.length === 0 ? (
         <FirstStep
           action={
             <FirstStepFocus htmlFor="first-kind">
@@ -55,7 +64,7 @@ export function FirstsTimeline({
       ) : (
         <ol className="relative space-y-5 border-l border-border pl-5">
           {filtered.map((m) => (
-            <MilestoneItem key={m.id} m={m} children={children} />
+            <MilestoneItem key={m.id} m={m} children={children} viewerId={viewerId} readOnly={readOnly} />
           ))}
         </ol>
       )}

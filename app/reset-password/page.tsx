@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { resetTokenKeys } from "@/lib/reset-token";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { OyunMark } from "@/components/ui/OyunMark";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -19,7 +20,7 @@ export default async function ResetPasswordPage({
 }) {
   const token = searchParams.token?.trim();
   const record = token
-    ? await prisma.passwordResetToken.findUnique({ where: { token } })
+    ? await prisma.passwordResetToken.findFirst({ where: { token: { in: resetTokenKeys(token) } } })
     : null;
   const valid = !!record && record.expires >= new Date();
 

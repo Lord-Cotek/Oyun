@@ -18,6 +18,7 @@ import { mediaOfPost, mediaSummary } from "@/lib/post-media";
 import { loadThreads } from "@/lib/clinician-notes";
 import { logAccess } from "@/lib/health-log-db";
 import { NoteThreadView } from "@/components/doctor/NoteThread";
+import { WriteToDoctor } from "./WriteToDoctor";
 
 export const metadata: Metadata = { title: "Your doctor", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -103,9 +104,17 @@ export default async function YourDoctor({ searchParams }: { searchParams: { cod
           </p>
         )}
 
+        {/* She can start a note too, not only answer one. Her partner reads. */}
+        {isMother && links.length > 0 && (
+          <Card className="mt-8 p-6">
+            <Eyebrow className="mb-4">Write to your doctor</Eyebrow>
+            <WriteToDoctor doctors={links.map((l) => ({ linkId: l.id, name: clinicianLine(l.clinician) }))} />
+          </Card>
+        )}
+
         {threads.length > 0 && (
           <section id="notes" className="mt-8 scroll-mt-20 space-y-3" aria-labelledby="notes-h">
-            <h2 id="notes-h" className="font-serif text-2xl text-ink">Notes from your doctor</h2>
+            <h2 id="notes-h" className="font-serif text-2xl text-ink">Notes with your doctor</h2>
             <p className="prose-serif-xs text-muted">
               {isMother
                 ? "Only you can reply. Notes are not watched around the clock — for anything urgent, call your maternity unit or emergency services."

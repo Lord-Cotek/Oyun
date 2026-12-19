@@ -25,6 +25,7 @@ import { type FeedPost } from "@/lib/feed-query";
 import { LatestFromFamily } from "@/components/feed/LatestFromFamily";
 import { JourneyProgress } from "@/components/JourneyProgress";
 import { SupportActions } from "@/components/journey/SupportActions";
+import { mySupportToday, supportRecipients } from "@/lib/support-notes";
 import { NudgeList } from "@/components/journey/NudgeList";
 import { EncouragementBox } from "@/components/journey/EncouragementBox";
 
@@ -48,6 +49,7 @@ const MOOD_TONE_TEXT: Record<string, string> = {
  */
 export async function AccountabilityView({
   journeyId,
+  circleSeesChild = false,
   userId,
   role,
   motherName,
@@ -62,6 +64,7 @@ export async function AccountabilityView({
   voice,
 }: {
   journeyId: string;
+  circleSeesChild?: boolean;
   userId: string;
   role: Role;
   motherName: string;
@@ -78,13 +81,18 @@ export async function AccountabilityView({
   voice?: string | null;
 }) {
   const general = isGeneral(voice);
-  const [herMood, nudges, support, me, hasOwnJourney] = await Promise.all([
+  const [herMood, nudges, support, me, hasOwnJourney, recipients] = await Promise.all([
     getLatestMotherCheckIn(journeyId, "CIRCLE"),
     getOpenNudges(journeyId, userId),
     getSupportSummary(journeyId, userId),
-    prisma.user.findUnique({ where: { id: userId }, select: { name: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { name: true, timeZone: true } }),
     ownsJourney(userId),
+    supportRecipients(journeyId),
   ]);
+  // What they have already marked today, in their own day — and her husband,
+  // whom the circle may pray for too.
+  const mineToday = await mySupportToday(journeyId, userId, me?.timeZone ?? null);
+  const husband = recipients.partners[0] ?? null;
   const idileUrl = process.env.NEXT_PUBLIC_IDILE_URL;
   // Only when she has opened her mood to the circle — see Journey.moodAudience.
   const latest = herMood.checkIn;
@@ -107,7 +115,7 @@ export async function AccountabilityView({
         title={framing.title}
       >
         <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border bg-bg/50 p-6">
+          <div id="how-she-is" className="notif-target rounded-xl border border-border bg-bg/50 p-6">
             <Eyebrow className="mb-3">How {motherName} is</Eyebrow>
             {mood ? (
               <>
@@ -211,6 +219,38 @@ export async function AccountabilityView({
           </div>
           <span className="font-mono text-accent">→</span>
         </Pressable>
+        {/* Only when she has opened the children's pages to the circle —
+            see lib/child-access.ts. */}
+        {circleSeesChild && (
+          <>
+            <Pressable
+              href="/child"
+              press="row"
+              className="surface-premium flex items-center justify-between rounded-2xl border border-border p-5 hover:border-accent/50"
+            >
+              <div>
+                <p className="font-serif text-lg text-ink">The little ones</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-muted">
+                  Firsts, and memories to add
+                </p>
+              </div>
+              <span className="font-mono text-accent">→</span>
+            </Pressable>
+            <Pressable
+              href="/letters"
+              press="row"
+              className="surface-premium flex items-center justify-between rounded-2xl border border-border p-5 hover:border-accent/50"
+            >
+              <div>
+                <p className="font-serif text-lg text-ink">Write to the baby</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-muted">
+                  A letter they will keep
+                </p>
+              </div>
+              <span className="font-mono text-accent">→</span>
+            </Pressable>
+          </>
+        )}
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
@@ -239,8 +279,11 @@ export async function AccountabilityView({
         <div className="space-y-4">
           <Card className="p-8">
             <SupportActions
-              prayedToday={support.prayedToday}
-              reachedOutToday={support.reachedOutToday}
+              giver="CIRCLE"
+              partnerName={husband?.name ?? null}
+              prayedToday={mineToday.prayed.toIds.length > 0}
+              reachedOutToday={mineToday.reachedOut.toIds.length > 0}
+              myWord={mineToday.prayed.text ?? mineToday.reachedOut.text}
               streak={support.streak}
               prayedLast7={support.prayedLast7}
               motherName={motherName}

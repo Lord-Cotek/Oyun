@@ -6,6 +6,7 @@ import { getActiveMembership } from "@/lib/data";
 import { computePosition } from "@/lib/stage";
 import { bornOn } from "@/lib/journey-complete";
 import { handoverReady, idileBase } from "@/lib/handover";
+import { isHousehold } from "@/lib/roles";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BackLink } from "@/components/ui/BackLink";
 import { Card } from "@/components/ui/Card";
@@ -22,27 +23,32 @@ export default async function HandoverPage({ searchParams }: { searchParams: { e
   if (!session?.user?.id) redirect("/sign-in?callbackUrl=/handover");
   const userId = session.user.id;
   const active = await getActiveMembership(userId);
-  if (!active || active.journey.ownerId !== userId || active.journey.status !== "ACTIVE") redirect("/journey");
+  // Either parent may move the family on — see startHandover.
+  if (!active || !isHousehold(active.role) || active.journey.status !== "ACTIVE") redirect("/journey");
   const j = active.journey;
   if (!computePosition(j.dueDate).born) redirect("/journey");
 
   const [children, members, myLetters, firsts, lastPass, me, healthCards] = await Promise.all([
     prisma.child.findMany({ where: { journeyId: j.id }, orderBy: { createdAt: "asc" }, select: { name: true, birthDate: true } }),
     prisma.membership.findMany({
-      where: { journeyId: j.id, role: { not: "MOTHER" } },
+      where: { journeyId: j.id, userId: { not: userId } },
       orderBy: { createdAt: "asc" },
       select: { role: true, userId: true, user: { select: { name: true, email: true } } },
     }),
-    prisma.letter.count({ where: { journeyId: j.id, authorId: userId, toBaby: true } }),
+    // Both parents' letters travel (lib/handover.ts); the circle's stay.
+    prisma.letter.count({
+      where: { journeyId: j.id, toBaby: true, author: { memberships: { some: { journeyId: j.id, role: { in: ["MOTHER", "PARTNER"] } } } } },
+    }),
     prisma.milestone.count({ where: { journeyId: j.id, kind: { not: "BIRTH" } } }),
     prisma.handover.findFirst({ where: { journeyId: j.id, claimedAt: { not: null } }, orderBy: { claimedAt: "desc" }, select: { claimedAt: true } }),
     prisma.user.findUnique({ where: { id: userId }, select: { email: true } }),
     // Her own card and the children's — what a pass can carry.
     prisma.healthRecord.count({ where: { journeyId: j.id, OR: [{ userId }, { childId: { not: null } }] } }),
   ]);
-  const partner = members.find((m) => m.role === "PARTNER" && m.user.email);
-  const circle = members.filter((m) => m.role !== "PARTNER" && m.user.email);
-  const others = await prisma.letter.count({ where: { journeyId: j.id, authorId: { not: userId }, toBaby: true } });
+  // The other parent, whichever of the two is reading.
+  const partner = members.find((m) => (m.role === "PARTNER" || m.role === "MOTHER") && m.user.email);
+  const circle = members.filter((m) => m.role !== "PARTNER" && m.role !== "MOTHER" && m.user.email);
+  const others = await prisma.letter.count({ where: { journeyId: j.id, toBaby: true } }).then((n) => n - myLetters);
 
   const base = idileBase();
   const ready = handoverReady();
@@ -135,7 +141,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: { e
                   <label className={row}>
                     <input type="checkbox" name="withPartner" defaultChecked className={box} />
                     <span className="prose-serif-xs text-ink">
-                      Invite {partner.user.name ?? "your partner"} to the family as a parent
+                      Invite {partner.user.name ?? (partner.role === "MOTHER" ? "her" : "your partner")} to the family as a parent
                     </span>
                   </label>
                 )}
@@ -151,7 +157,8 @@ export default async function HandoverPage({ searchParams }: { searchParams: { e
                   <label className={row}>
                     <input type="checkbox" name="withLetters" defaultChecked className={box} />
                     <span className="prose-serif-xs text-ink">
-                      Your letters to them ({myLetters}) — a sealed one stays sealed until its day
+                      Letters to them from you both ({myLetters}) — a sealed one stays sealed until its day,
+                      and the other parent’s carry their name at the foot
                     </span>
                   </label>
                 )}
@@ -169,7 +176,7 @@ export default async function HandoverPage({ searchParams }: { searchParams: { e
               </div>
               {others > 0 && (
                 <p className="mt-3 font-mono text-[0.6875rem] text-muted">
-                  Letters others wrote to them stay here, where they can always be read — they are theirs to move.
+                  Letters the circle wrote to them stay here, where they can always be read — they are theirs to move.
                 </p>
               )}
             </Card>

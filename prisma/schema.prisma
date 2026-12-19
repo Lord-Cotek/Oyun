@@ -26,15 +26,21 @@ model User {
   /// defaults to true so nobody who was already being told stops being told.
   /// Switching one off silences the push and the email; the notification is
   /// still written down and still appears in the bell.
-  notifyCircle  Boolean @default(true)
-  notifyHer     Boolean @default(true)
-  notifyDates   Boolean @default(true)
-  notifyDiary   Boolean @default(true)
-  notifyHouse   Boolean @default(true)
+  notifyCircle   Boolean @default(true)
+  notifyHer      Boolean @default(true)
+  notifyDates    Boolean @default(true)
+  notifyDiary    Boolean @default(true)
+  notifyHouse    Boolean @default(true)
   /// The one note each morning, written for the seat this person sits in.
   /// Its own switch so that turning off a daily devotional does not also turn
   /// off the reminder about Tuesday's scan.
-  notifyMorning Boolean @default(true)
+  notifyMorning  Boolean @default(true)
+  /// Medicine and reading reminders, apart from appointment dates, so that
+  /// turning off date reminders no longer silences a dose.
+  notifyDoses    Boolean @default(true)
+  /// Raised when the password is reset: every session signed before it stops
+  /// working, so a lost or shared phone is signed out with the old password.
+  sessionVersion Int     @default(0)
 
   /// Where this person actually is, as an IANA name ("Asia/Dubai"). Learned
   /// from the browser rather than asked for, because nobody wants a dropdown
@@ -89,6 +95,13 @@ model User {
   joinRequests       JoinRequest[]
   nativePushTokens   NativePushToken[]
   remembrances       Remembrance[]
+  supportNotesFrom   SupportNote[]         @relation("SupportNoteFrom")
+  supportNotesTo     SupportNote[]         @relation("SupportNoteTo")
+  prayerUpdates      PrayerUpdate[]
+  onceNotices        OnceNotice[]
+  agbebiMessages     AgbebiMessage[]
+  milestoneMemories  MilestoneMemory[]
+  growthEntries      GrowthEntry[]
   reactions          Reaction[]
   readingNotes       ReadingNote[]
   posts              Post[]
@@ -149,16 +162,17 @@ model Remembrance {
 
 /// A specific prayer request the circle can pray against and mark answered.
 model PrayerRequest {
-  id         String       @id @default(cuid())
+  id         String         @id @default(cuid())
   journeyId  String
-  journey    Journey      @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  journey    Journey        @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   authorId   String
-  author     User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  author     User           @relation(fields: [authorId], references: [id], onDelete: Cascade)
   title      String
   body       String?
   answeredAt DateTime?
-  createdAt  DateTime     @default(now())
+  createdAt  DateTime       @default(now())
   prayers    PrayerPray[]
+  updates    PrayerUpdate[]
 
   @@index([journeyId, createdAt])
 }
@@ -299,6 +313,14 @@ enum MilestoneKind {
   FIRST_SMILE
   FIRST_WORD
   FIRST_STEPS
+  ROLLED_OVER
+  SAT_UP
+  CRAWLED
+  FIRST_TOOTH
+  FIRST_FOOD
+  DEDICATION
+  FIRST_BIRTHDAY
+  SLEPT_THROUGH
   CUSTOM
 }
 
@@ -327,6 +349,10 @@ model Journey {
   skinTone        String?
   status          JourneyStatus @default(ACTIVE)
   lossAt          DateTime?
+  /// Her say-so for the wider circle (grandparents, friends) to see the
+  /// children's pages, the firsts and the year book, write letters to the
+  /// baby and add memories to a first. Off until she turns it on.
+  circleSeesChild Boolean       @default(false)
   createdAt       DateTime      @default(now())
   /// The photograph at the top of the home screen.
   ///
@@ -351,6 +377,8 @@ model Journey {
   nudges            Nudge[]
   encouragements    Encouragement[]
   supportDays       SupportDay[]
+  supportNotes      SupportNote[]
+  agbebiMessages    AgbebiMessage[]
   children          Child[]
   prayerRequests    PrayerRequest[]
   remembrances      Remembrance[]
@@ -732,6 +760,8 @@ model Child {
   letters    Letter[]
   postTags   PostTag[]
   health     HealthRecord?
+  growth     GrowthEntry[]
+  jabs       ChildJab[]
 
   @@index([journeyId])
 }
@@ -1043,21 +1073,28 @@ model RegistryItem {
 /// person changes their mind rather than adding a second claim, and why one
 /// guest cannot release another's.
 model RegistryClaim {
-  id        String       @id @default(cuid())
-  itemId    String
-  item      RegistryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
-  token     String
+  id         String       @id @default(cuid())
+  itemId     String
+  item       RegistryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  token      String
   /// Optional: somebody may give anonymously, and a mother writing thank-you
   /// notes would rather have a name than a blank — so it is asked for and
   /// never required.
-  name      String?
-  note      String?
-  quantity  Int          @default(1)
+  name       String?
+  note       String?
+  quantity   Int          @default(1)
   /// On a rota, the day this person is coming. Null on everything else.
-  forDate   DateTime?    @db.Date
-  createdAt DateTime     @default(now())
+  forDate    DateTime?    @db.Date
+  createdAt  DateTime     @default(now())
   /// Ticked off by her when the thank-you has been said.
-  thankedAt DateTime?
+  thankedAt  DateTime?
+  /// She marked the gift as arrived (a thing) or done (a rota day).
+  receivedAt DateTime?
+  /// An email the guest chose to leave so a thank-you can reach them.
+  contact    String?
+  /// The thank-you she wrote, kept with the gift and shown to the guest
+  /// on their own registry link.
+  thankNote  String?
 
   @@unique([itemId, token])
   @@index([itemId])
@@ -1065,22 +1102,23 @@ model RegistryClaim {
 
 /// Capturing the firsts.
 model Milestone {
-  id         String        @id @default(cuid())
+  id         String            @id @default(cuid())
   journeyId  String
-  journey    Journey       @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  journey    Journey           @relation(fields: [journeyId], references: [id], onDelete: Cascade)
   childId    String?
-  child      Child?        @relation(fields: [childId], references: [id], onDelete: SetNull)
+  child      Child?            @relation(fields: [childId], references: [id], onDelete: SetNull)
   kind       MilestoneKind
   title      String? // custom label, especially when kind is CUSTOM
   note       String?
   occurredAt DateTime
-  photoUrls  String[]      @default([])
+  photoUrls  String[]          @default([])
   /// The Life post this first was shared to the circle as, if it was. A
   /// first is the household's until a parent chooses to tell the circle —
   /// grandparents used to never see one at all. Kept so the card can say it
   /// has been shared, and link to it, rather than offering to share twice.
   postId     String?
-  createdAt  DateTime      @default(now())
+  createdAt  DateTime          @default(now())
+  memories   MilestoneMemory[]
 
   @@index([journeyId, occurredAt])
 }
@@ -2047,11 +2085,15 @@ model BabyLog {
   /// Which baby, where there is more than one. Not a relation: a line is
   /// kept even if a child's record is later changed.
   childId      String?
-  /// FEED | WET | DIRTY
+  /// FEED | WET | DIRTY | SLEEP
   kind         String
   /// For a feed: LEFT | RIGHT | BOTH | BOTTLE. Null on a nappy.
   how          String?
   at           DateTime
+  /// A bottle's amount in millilitres, when they want to note it.
+  amountMl     Int?
+  /// How long a feed or a sleep lasted, in minutes.
+  minutes      Int?
   recordedById String?
   createdAt    DateTime @default(now())
 
@@ -2789,4 +2831,118 @@ model ClinicianNote {
   @@index([journeyId, createdAt])
   @@index([linkId, createdAt])
   @@index([rootId])
+}
+
+/// "I prayed for you" or "I reached out", with an optional short word, and
+/// the thank-you that answers it. To one person: her, her husband, or both
+/// (one row each). SupportDay still keeps the days for the streak.
+model SupportNote {
+  id        String    @id @default(cuid())
+  journeyId String
+  journey   Journey   @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  fromId    String
+  from      User      @relation("SupportNoteFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId      String
+  to        User      @relation("SupportNoteTo", fields: [toId], references: [id], onDelete: Cascade)
+  /// PRAYED | REACHED_OUT
+  kind      String
+  text      String?
+  /// The giver's local day, so one notice a day is one notice a day.
+  day       DateTime  @db.Date
+  thankedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([journeyId, fromId, toId, kind, day])
+  @@index([journeyId, toId, createdAt])
+}
+
+/// A word of encouragement (WORD) or news from the asker (UPDATE) on a
+/// prayer request, so the wall can hold a conversation.
+model PrayerUpdate {
+  id        String        @id @default(cuid())
+  requestId String
+  request   PrayerRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String        @default("WORD")
+  text      String
+  createdAt DateTime      @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+/// A notice that should be sent once to one person, named by a key
+/// ("loss-due:2027-02-10", "wellbeing-2w:<childId>"), so a cron that runs
+/// again never sends it twice.
+model OnceNotice {
+  id     String   @id @default(cuid())
+  userId String
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key    String
+  sentAt DateTime @default(now())
+
+  @@unique([userId, key])
+}
+
+/// Agbebi's conversation, kept so it is still there after a reload.
+model AgbebiMessage {
+  id        String   @id @default(cuid())
+  journeyId String
+  journey   Journey  @relation(fields: [journeyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// user | assistant
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([userId, journeyId, createdAt])
+}
+
+/// A memory, photo or word added to a first by anyone who may see it.
+model MilestoneMemory {
+  id          String    @id @default(cuid())
+  milestoneId String
+  milestone   Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  text        String?
+  photoUrl    String?
+  createdAt   DateTime  @default(now())
+
+  @@index([milestoneId, createdAt])
+}
+
+/// One measurement of a child: weight, length, head. Any may be missing.
+model GrowthEntry {
+  id         String   @id @default(cuid())
+  childId    String
+  child      Child    @relation(fields: [childId], references: [id], onDelete: Cascade)
+  measuredOn DateTime @db.Date
+  weightG    Int?
+  lengthMm   Int?
+  headMm     Int?
+  note       String?
+  byId       String?
+  by         User?    @relation(fields: [byId], references: [id], onDelete: SetNull)
+  createdAt  DateTime @default(now())
+
+  @@index([childId, measuredOn])
+}
+
+/// A jab on a child's own schedule: added from a starting list or by hand,
+/// due on a day the family sets from their clinic's card, ticked when given.
+model ChildJab {
+  id         String    @id @default(cuid())
+  childId    String
+  child      Child     @relation(fields: [childId], references: [id], onDelete: Cascade)
+  name       String
+  dueOn      DateTime? @db.Date
+  givenOn    DateTime? @db.Date
+  note       String?
+  /// When the household was reminded about it, so the reminder is said once.
+  remindedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([childId, dueOn])
 }

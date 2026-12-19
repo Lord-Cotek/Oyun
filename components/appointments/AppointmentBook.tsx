@@ -396,6 +396,16 @@ function Row({
           </div>
 
           <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+            {/* Into the calendar on the phone — app/appointments/[id]/ics. */}
+            {!past && (
+              <a
+                href={`/appointments/${a.id}/ics`}
+                download
+                className="tap font-mono text-[0.6875rem] text-muted underline underline-offset-4 hover:text-accent"
+              >
+                Add to calendar
+              </a>
+            )}
             <button
               type="button"
               onClick={() => setEditing(true)}

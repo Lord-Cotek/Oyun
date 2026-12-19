@@ -119,3 +119,24 @@ export async function removeMoodCheck(id: string): Promise<Result> {
   revalidatePath("/health/mood");
   return { ok: true };
 }
+
+/**
+ * "Remind me to take it again in a week" — offered under a result at the
+ * level where health services ask to hear about it. One of her own
+ * reminders, told at her own morning (lib/own-morning.ts); the words say
+ * nothing about mood, because a lock screen is read by whoever is nearby.
+ * Only one waiting at a time.
+ */
+export async function remindMoodRecheck(): Promise<Result<{ on: string }>> {
+  const a = await her();
+  if (!a) return NOPE;
+  const text = "Take the check from the Health room again";
+  const now = new Date();
+  // Noon UTC on the day a week from now: a calendar day, like every reminder.
+  const dueAt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 7, 12));
+  const waiting = await prisma.nudge.findFirst({ where: { journeyId: a.journeyId, userId: a.userId, text, doneAt: null, remindedAt: null } });
+  if (waiting) await prisma.nudge.update({ where: { id: waiting.id }, data: { dueAt } });
+  else await prisma.nudge.create({ data: { journeyId: a.journeyId, userId: a.userId, text, dueAt } });
+  revalidatePath("/journey");
+  return { ok: true, on: dueAt.toISOString().slice(0, 10) };
+}

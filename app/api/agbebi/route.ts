@@ -7,6 +7,7 @@ import { checkAssistantLimit, recordAssistantUse } from "@/lib/assistant-limit";
 import { getActiveMembership } from "@/lib/data";
 import { computePosition } from "@/lib/stage";
 import { prisma } from "@/lib/prisma";
+import { agbebiFamilyContext } from "@/lib/agbebi-context";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -41,8 +42,9 @@ export async function POST(req: Request) {
   }
 
   if (!process.env.ANTHROPIC_API_KEY) {
+    console.error("[agbebi] ANTHROPIC_API_KEY is not set");
     return NextResponse.json(
-      { error: "Agbebi is not configured yet (missing ANTHROPIC_API_KEY)." },
+      { error: "Agbebi isn't available just now. Please try again later." },
       { status: 503 },
     );
   }
@@ -79,12 +81,19 @@ export async function POST(req: Request) {
     where: { id: session.user.id },
     select: { name: true },
   });
+  // Children, what is coming, the latest growth, recent moods — only what
+  // this person may already see in Oyun. A failed read means a reply
+  // without it, never no reply. See lib/agbebi-context.ts.
+  const family = active
+    ? await agbebiFamilyContext({ userId: session.user.id, role: active.role, journey: active.journey }).catch(() => [])
+    : [];
   if (active) {
     const position = computePosition(active.journey.dueDate);
     system = buildAgbebiSystem({
       name: me?.name ?? session.user.name,
       role: active.role,
       stage: stageIn(position.stage, voice),
+      born: position.born,
       voice,
       babyName: active.journey.babyName,
       babyCount: active.journey.babyCount,
@@ -92,7 +101,19 @@ export async function POST(req: Request) {
       // The mother is the journey owner. Only a real, set name is passed; if
       // it's null, Agbebi is told never to guess it.
       motherName: active.role === "MOTHER" ? null : active.journey.owner.name,
+      family,
     });
+  }
+
+  // The conversation is kept, per person and journey, so it is still there
+  // tomorrow (AgbebiMessage; read back by /api/agbebi/history). The newest
+  // question now; the answer once it has finished streaming.
+  const asked = messages[messages.length - 1];
+  const keep = active && asked.role === "user";
+  if (keep) {
+    await prisma.agbebiMessage
+      .create({ data: { journeyId: active.journey.id, userId: session.user.id, role: "user", content: asked.content } })
+      .catch(() => {});
   }
 
   const encoder = new TextEncoder();
@@ -101,6 +122,7 @@ export async function POST(req: Request) {
       const models = modelChain("default");
       let started = false;
       let lastErr: unknown = null;
+      let reply = "";
 
       // Walk the model chain: if a model id is misconfigured (404 / not_found),
       // fall through to a known-good model so the user still gets a reply.
@@ -116,6 +138,7 @@ export async function POST(req: Request) {
 
           anthropicStream.on("text", (text) => {
             started = true;
+            reply += text;
             controller.enqueue(encoder.encode(text));
           });
 
@@ -130,11 +153,20 @@ export async function POST(req: Request) {
       }
 
       if (lastErr && !started) {
-        const message =
-          lastErr instanceof Error ? lastErr.message : "Agbebi is unavailable right now.";
+        // The real error (model id, key, quota) is for us, in the logs — not
+        // for a tired mother at 3am, who gets a kind line instead.
+        console.error("[agbebi] no reply", lastErr);
         controller.enqueue(
-          encoder.encode(`\n\n[Agbebi could not respond: ${message}]`),
+          encoder.encode(
+            "I'm sorry, I can't answer just now. Please try again in a little while. If something feels urgent, please contact your midwife, doctor or emergency services.",
+          ),
         );
+      }
+      // Only a whole answer is kept: never a half-streamed one or an apology.
+      if (keep && started && !lastErr && reply.trim()) {
+        await prisma.agbebiMessage
+          .create({ data: { journeyId: active.journey.id, userId: session.user.id, role: "assistant", content: reply.slice(0, 20_000) } })
+          .catch(() => {});
       }
       controller.close();
     },

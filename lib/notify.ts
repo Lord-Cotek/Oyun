@@ -23,7 +23,21 @@ export type NotificationType =
   | "dose_reminder"
   | "health_check"
   | "health_shared"
-  | "doula";
+  | "doula"
+  // Added with the full upgrade (Dec 2026)
+  | "support_thanks"
+  | "prayer_update"
+  | "prayer_answered"
+  | "labour"
+  | "urgent_reading"
+  | "remembrance"
+  | "jab_due"
+  | "month_day"
+  | "wellbeing"
+  | "test_window"
+  | "milestone_memory"
+  | "letter"
+  | "registry_thanks";
 
 interface NotifyInput {
   userId: string;

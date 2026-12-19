@@ -4,10 +4,12 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getActiveMembership, getOneLetter } from "@/lib/data";
+import { followToItsJourney } from "@/lib/journey-hop";
 import { isHousehold } from "@/lib/roles";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Reactions } from "@/components/Reactions";
 import { LetterReplies } from "@/components/letters/LetterReplies";
+import { letterAccess } from "@/lib/letter-access";
 
 /**
  * One letter, on a page of its own.
@@ -49,7 +51,17 @@ export default async function OneLetter({
   }
   const active = await getActiveMembership(session.user.id);
   if (!active) redirect("/onboarding");
-  if (!isHousehold(active.role)) redirect("/journey");
+  // A notice from another of their journeys opens that journey first.
+  await followToItsJourney({
+    kind: "letter",
+    id: params.id,
+    userId: session.user.id,
+    activeJourneyId: active.journey.id,
+    path: `/letters/${params.id}`,
+  });
+  // The two of them; somebody in the circle only for a letter of their own
+  // to the baby, while the parents allow it — lib/letter-access.ts decides.
+  if (!isHousehold(active.role) && !(await letterAccess(session.user.id, params.id)).ok) redirect("/journey");
 
   const letter = await getOneLetter(
     params.id,

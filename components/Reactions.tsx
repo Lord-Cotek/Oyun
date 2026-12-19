@@ -21,11 +21,15 @@ export function Reactions({
   targetId,
   initial,
   align = "start",
+  only,
 }: {
   targetType: ReactionTarget;
   targetId: string;
   initial: ReactionData;
   align?: "start" | "end";
+  /** A narrower set where the full one would be wrong — no laughter under a
+   *  word of remembrance. */
+  only?: readonly string[];
 }) {
   const [counts, setCounts] = useState<Record<string, number>>(
     () => ({ ...initial.counts }),
@@ -59,7 +63,7 @@ export function Reactions({
         align === "end" ? "justify-end" : ""
       }`}
     >
-      {REACTION_EMOJIS.map((emoji) => {
+      {(only ?? REACTION_EMOJIS).map((emoji) => {
         const count = counts[emoji] ?? 0;
         const active = mine.includes(emoji);
         return (

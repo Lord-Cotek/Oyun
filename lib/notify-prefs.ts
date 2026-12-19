@@ -37,6 +37,7 @@ export type NotifyCategory =
   | "circle"
   | "her"
   | "dates"
+  | "doses"
   | "diary"
   | "house"
   | "morning";
@@ -47,9 +48,19 @@ export const CATEGORY_OF: Record<NotificationType, NotifyCategory> = {
   prayer: "circle",
   encouragement: "circle",
   reached_out: "circle",
+  support_thanks: "circle",
+  prayer_update: "circle",
+  prayer_answered: "circle",
+  // Labour has started: the call to pray. Its own reason to interrupt, but
+  // governed with the circle's other calls so one switch silences them all.
+  labour: "circle",
 
   // How she is — the one the husband asked for
   checkin: "her",
+  // A reading she logged that needs care now, sent to her husband only when
+  // her log is shared with him.
+  urgent_reading: "her",
+  wellbeing: "her",
 
   // Dates that are coming
   appointment: "dates",
@@ -57,8 +68,10 @@ export const CATEGORY_OF: Record<NotificationType, NotifyCategory> = {
   nudge: "dates",
   // A dose due, a reading time she chose: reminders of things that are
   // coming, governed by the same switch as an appointment.
-  dose_reminder: "dates",
-  health_check: "dates",
+  dose_reminder: "doses",
+  health_check: "doses",
+  jab_due: "dates",
+  test_window: "dates",
 
   // The family diary
   post: "diary",
@@ -68,6 +81,10 @@ export const CATEGORY_OF: Record<NotificationType, NotifyCategory> = {
   // circle because a reaction to that same letter already does, and the two
   // notifications are about one thing — one switch should govern both.
   letter_reply: "diary",
+  letter: "diary",
+  milestone_memory: "diary",
+  month_day: "diary",
+  remembrance: "diary",
 
   // The one note each morning
   morning: "morning",
@@ -83,6 +100,7 @@ export const CATEGORY_OF: Record<NotificationType, NotifyCategory> = {
   // diary: it is an arrangement being made, the same shape as an invitation
   // being accepted, and it is only ever sent to the two who keep the journey.
   registry: "house",
+  registry_thanks: "house",
 };
 
 export interface CategoryRow {
@@ -92,6 +110,7 @@ export interface CategoryRow {
     | "notifyCircle"
     | "notifyHer"
     | "notifyDates"
+    | "notifyDoses"
     | "notifyDiary"
     | "notifyHouse"
     | "notifyMorning";
@@ -102,7 +121,7 @@ export interface CategoryRow {
 }
 
 /**
- * The five rows, in the order they matter to a family rather than the order
+ * The seven rows, in the order they matter to a family rather than the order
  * they were built in.
  */
 export const CATEGORIES: CategoryRow[] = [
@@ -122,7 +141,13 @@ export const CATEGORIES: CategoryRow[] = [
     id: "dates",
     field: "notifyDates",
     label: "Appointments and reminders",
-    hint: "A scan or check going in the book, the day before, the morning itself, and anything you asked to be reminded of.",
+    hint: "A scan or check going in the book, the day before, the morning itself, jabs coming up, and anything you asked to be reminded of.",
+  },
+  {
+    id: "doses",
+    field: "notifyDoses",
+    label: "Medicines and readings",
+    hint: "A dose that is due, and a reading at the time you chose. Medicine names never show on a locked screen.",
   },
   {
     id: "diary",
@@ -140,7 +165,7 @@ export const CATEGORIES: CategoryRow[] = [
     id: "house",
     field: "notifyHouse",
     label: "Housekeeping",
-    hint: "Somebody accepting an invitation to the circle, and gifts taken from your registry.",
+    hint: "Somebody joining or leaving the circle, a doula or doctor link, a health report shared, and gifts taken from or thanked for on your registry.",
   },
 ];
 

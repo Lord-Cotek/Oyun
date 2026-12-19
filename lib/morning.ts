@@ -101,7 +101,9 @@ export function morningNote(input: MorningInput): MorningNote | null {
     return {
       title: `This morning · ${lament.ref}`,
       body: trim(lament.text),
-      href: "/lament",
+      // The lament view is drawn by /journey when the journey is a loss;
+      // there is no /lament page (next.config redirects old links).
+      href: "/journey",
     };
   }
 

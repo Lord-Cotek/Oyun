@@ -9,7 +9,8 @@ const nextConfig = {
    * - nosniff: a file is only ever what it says it is.
    * - Referrer: other sites learn only that somebody came from here, never
    *   the page — and from the pages whose address IS the key (an invitation,
-   *   a shared post, a registry, a reset or confirmation link) not even that.
+   *   a shared post, a registry, a reset or confirmation link) not even that
+   *   (see the note on "same-origin" below).
    * - HSTS: once seen over HTTPS, never over anything less.
    * - Permissions: no camera, microphone or location; nothing here uses them.
    */
@@ -25,7 +26,16 @@ const nextConfig = {
     const keyed = ["/i/:path*", "/p/:path*", "/r/:path*", "/reset-password", "/confirm-email", "/unsubscribe"];
     return [
       { source: "/:path*", headers: base },
-      ...keyed.map((source) => ({ source, headers: [{ key: "Referrer-Policy", value: "no-referrer" }] })),
+      /**
+       * "same-origin", not "no-referrer". Both tell other sites nothing, which
+       * is the point for these keyed addresses. But under no-referrer a
+       * browser sends `Origin: null` on every POST from the page — including
+       * our own server actions (the root layout's time-zone call fires on
+       * every page) — and Next's action handler does new URL("null") and
+       * throws: the "Invalid URL, input 'null'" seen on /confirm-email on
+       * 13 Dec. same-origin keeps the real Origin for our own requests.
+       */
+      ...keyed.map((source) => ({ source, headers: [{ key: "Referrer-Policy", value: "same-origin" }] })),
     ];
   },
   experimental: {
@@ -50,6 +60,10 @@ const nextConfig = {
        * page of its own here, that cache is very hard to take back.
        */
       { source: "/dates", destination: "/appointments", permanent: false },
+
+      // Morning notes after a loss once linked to /lament, which was never a
+      // page: the lament view is drawn by /journey. Keep stored notices working.
+      { source: "/lament", destination: "/journey", permanent: false },
     ];
   },
 };

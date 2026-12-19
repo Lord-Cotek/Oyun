@@ -25,7 +25,7 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
     let alive = true;
     const load = async () => {
       try {
-        const res = await fetch("/api/notifications");
+        const res = await fetch("/api/notifications?count=1");
         const data = await res.json();
         if (alive) setUnread(data.unread ?? 0);
       } catch {
@@ -47,6 +47,9 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
     return () => document.removeEventListener("mousedown", onDoc);
   }, [open]);
 
+  // Opening the bell only shows what is there. A notice is read when it is
+  // tapped, or with "Mark all read" — it used to mark everything read the
+  // moment the bell opened, so a glance at the list lost every unread mark.
   async function toggle() {
     const next = !open;
     setOpen(next);
@@ -56,13 +59,31 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
         const data = await res.json();
         setItems(data.items ?? []);
         setUnread(data.unread ?? 0);
-        if ((data.unread ?? 0) > 0) {
-          await fetch("/api/notifications/read", { method: "POST" });
-          setUnread(0);
-        }
       } catch {
         setItems([]);
       }
+    }
+  }
+
+  async function markRead(id?: string) {
+    if (id) {
+      setItems((xs) => xs?.map((x) => (x.id === id ? { ...x, read: true } : x)) ?? xs);
+      setUnread((n) => Math.max(0, n - 1));
+    } else {
+      setItems((xs) => xs?.map((x) => ({ ...x, read: true })) ?? xs);
+      setUnread(0);
+    }
+    try {
+      const res = await fetch("/api/notifications/read", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(id ? { id } : {}),
+        keepalive: true,
+      });
+      const data = await res.json();
+      if (typeof data.unread === "number") setUnread(data.unread);
+    } catch {
+      /* the next minute's count puts it right */
     }
   }
 
@@ -84,8 +105,17 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
 
       {open && (
         <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-surface shadow-2xl">
-          <div className="border-b border-border px-4 py-3">
+          <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
             <p className="eyebrow">Notifications</p>
+            {unread > 0 && (
+              <button
+                type="button"
+                onClick={() => markRead()}
+                className="tap font-mono text-xs text-accent underline-offset-2 hover:underline"
+              >
+                Mark all read
+              </button>
+            )}
           </div>
           <div className="max-h-96 overflow-y-auto">
             {items === null ? (
@@ -99,11 +129,26 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
               <ul className="divide-y divide-border">
                 {items.map((n) => (
                   <li key={n.id}>
-                    <Row item={n} onNavigate={() => setOpen(false)} />
+                    <Row
+                      item={n}
+                      onNavigate={() => {
+                        if (!n.read) void markRead(n.id);
+                        setOpen(false);
+                      }}
+                    />
                   </li>
                 ))}
               </ul>
             )}
+          </div>
+          <div className="border-t border-border px-4 py-2.5 text-center">
+            <Link
+              href="/notifications"
+              onClick={() => setOpen(false)}
+              className="tap font-mono text-xs text-accent underline-offset-2 hover:underline"
+            >
+              See all
+            </Link>
           </div>
         </div>
       )}
@@ -114,7 +159,10 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
 function Row({ item, onNavigate }: { item: Item; onNavigate: () => void }) {
   const inner = (
     <div className={`px-4 py-3 ${item.read ? "" : "bg-accent/[0.05]"}`}>
-      <p className="font-mono text-xs leading-relaxed text-ink">{item.title}</p>
+      <p className="font-mono text-xs leading-relaxed text-ink">
+        {!item.read && <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-accent align-middle" aria-label="Unread" />}
+        {item.title}
+      </p>
       {item.body && (
         <p className="mt-1 font-mono text-xs leading-relaxed text-muted">
           {item.body}
@@ -130,7 +178,11 @@ function Row({ item, onNavigate }: { item: Item; onNavigate: () => void }) {
       </p>
     </div>
   );
-  return item.href ? (
+  return !item.href ? (
+    <button type="button" onClick={onNavigate} className="block w-full text-left hover:bg-bg">
+      {inner}
+    </button>
+  ) : (
     <Link
       href={item.href}
       onClick={() => {
@@ -147,8 +199,6 @@ function Row({ item, onNavigate }: { item: Item; onNavigate: () => void }) {
     >
       {inner}
     </Link>
-  ) : (
-    inner
   );
 }
 

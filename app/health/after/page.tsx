@@ -42,10 +42,11 @@ export default async function AfterPage() {
   const [entries, children] = showLog
     ? await Promise.all([
         prisma.babyLog.findMany({
-          // Three days back covers "today" and "yesterday" in any time zone.
-          where: { journeyId: journey.id, at: { gte: new Date(Date.now() - 3 * 86_400_000) } },
+          // Nine days back covers the week's chart, today and yesterday in
+          // any time zone. Older days are fetched when somebody looks back.
+          where: { journeyId: journey.id, at: { gte: new Date(Date.now() - 9 * 86_400_000) } },
           orderBy: { at: "asc" },
-          select: { id: true, kind: true, how: true, childId: true, at: true },
+          select: { id: true, kind: true, how: true, childId: true, at: true, amountMl: true, minutes: true },
         }),
         prisma.child.findMany({ where: { journeyId: journey.id }, orderBy: [{ birthDate: "asc" }, { createdAt: "asc" }], select: { id: true, name: true } }),
       ])
@@ -61,18 +62,32 @@ export default async function AfterPage() {
         {showLog && (
           <section aria-labelledby="baby-log" className="mt-6 rounded-2xl border border-border bg-surface p-5">
             <h2 id="baby-log" className="font-serif text-xl text-ink">
-              Feeds and nappies
+              Feeds, nappies and sleep
             </h2>
             <p className="mb-4 mt-1 prose-serif-xs text-muted">One tap each. Either of you can write them down, and both of you see them.</p>
             <BabyLog
-              initial={entries.map((e) => ({ id: e.id, kind: e.kind, how: e.how, childId: e.childId, at: e.at.toISOString() }))}
+              initial={entries.map((e) => ({ id: e.id, kind: e.kind, how: e.how, childId: e.childId, at: e.at.toISOString(), amountMl: e.amountMl, minutes: e.minutes }))}
               babies={children.length > 1 ? children : []}
             />
+            {children.length > 0 && (
+              <p className="mt-4 prose-serif-xs text-muted">
+                Weights, lengths and jabs are kept on each child&rsquo;s own page:{" "}
+                {children.map((c, i) => (
+                  <span key={c.id}>
+                    {i > 0 && ", "}
+                    <Link href={`/child/${c.id}`} className="text-accent underline underline-offset-4">
+                      {c.name.split(" ")[0]}
+                    </Link>
+                  </span>
+                ))}
+                .
+              </p>
+            )}
           </section>
         )}
         {phase === "before" && (
           <p className="mt-6 rounded-xl border border-border bg-surface/60 px-4 py-3 prose-serif-xs text-muted">
-            A log for the baby&rsquo;s feeds and nappies opens here once the birth is recorded.
+            A log for the baby&rsquo;s feeds, nappies and sleep opens here once the birth is recorded.
           </p>
         )}
 

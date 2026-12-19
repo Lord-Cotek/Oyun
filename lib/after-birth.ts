@@ -20,9 +20,10 @@
  *   on a phone is only what somebody remembered to tap.
  *
  * ── What it is careful about ─────────────────────────────────────────────
- * • No amounts of milk, no weights, no schedules. Babies are fed when they
- *   ask, and how much a bottle holds is on the tin and in her midwife's
- *   advice, not here.
+ * • No targets for milk, sleep or weight, and no schedules. Babies are fed
+ *   when they ask. A bottle's amount and how long a feed or a sleep lasted
+ *   can be written down, because parents are asked for them at the clinic,
+ *   but the log never says what they ought to be.
  * • It does not rank breast against bottle. Both are in the log, in the
  *   order a hand reaches for them.
  * • After a loss there is no baby's log and no word about a baby: only her
@@ -246,13 +247,13 @@ export function afterGuide(
 
 // ── The baby's log ──────────────────────────────────────────────────────────
 
-export const LOG_KINDS = ["FEED", "WET", "DIRTY"] as const;
+export const LOG_KINDS = ["FEED", "WET", "DIRTY", "SLEEP"] as const;
 export type LogKind = (typeof LOG_KINDS)[number];
 export const FEED_HOWS = ["LEFT", "RIGHT", "BOTH", "BOTTLE"] as const;
 export type FeedHow = (typeof FEED_HOWS)[number];
 
 export const HOW_LABEL: Record<FeedHow, string> = { LEFT: "Left breast", RIGHT: "Right breast", BOTH: "Both breasts", BOTTLE: "Bottle" };
-export const KIND_LABEL: Record<LogKind, string> = { FEED: "Feed", WET: "Wet nappy", DIRTY: "Dirty nappy" };
+export const KIND_LABEL: Record<LogKind, string> = { FEED: "Feed", WET: "Wet nappy", DIRTY: "Dirty nappy", SLEEP: "Sleep" };
 
 export const isLogKind = (v: unknown): v is LogKind => typeof v === "string" && (LOG_KINDS as readonly string[]).includes(v);
 export const isFeedHow = (v: unknown): v is FeedHow => typeof v === "string" && (FEED_HOWS as readonly string[]).includes(v);
@@ -269,8 +270,32 @@ export interface LogEntry {
   kind: string;
   how: string | null;
   childId: string | null;
-  /** ISO time. */
+  /** ISO time. For a sleep, when it began. */
   at: string;
+  /** A bottle's amount, when they noted it. */
+  amountMl?: number | null;
+  /** How long a feed or a sleep lasted. */
+  minutes?: number | null;
+}
+
+/** A bottle's amount, made safe: whole millilitres up to a generous 400, or nothing. */
+export function cleanAmount(v: unknown): number | null {
+  const n = typeof v === "number" ? v : Number(String(v ?? "").trim());
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return n > 400 ? null : Math.round(n);
+}
+
+/** Minutes, made safe: a feed or a sleep of up to sixteen hours, or nothing. */
+export function cleanMinutes(v: unknown): number | null {
+  const n = typeof v === "number" ? v : Number(String(v ?? "").trim());
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return n > 960 ? null : Math.round(n);
+}
+
+/** 95 → "1 h 35 min". */
+export function minutesLabel(m: number): string {
+  if (m < 60) return `${m} min`;
+  return m % 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${Math.floor(m / 60)} h`;
 }
 
 /**
@@ -289,17 +314,24 @@ export interface DayCount {
   feeds: number;
   wet: number;
   dirty: number;
+  /** Minutes of sleep that began in the day — a sleep across midnight counts to the day it began. */
+  sleepMin: number;
+  /** Millilitres by bottle, where it was noted. */
+  bottleMl: number;
 }
 
 /** How many of each between two moments (the reader's own day). */
 export function countBetween(entries: LogEntry[], fromMs: number, toMs: number): DayCount {
-  const c: DayCount = { feeds: 0, wet: 0, dirty: 0 };
+  const c: DayCount = { feeds: 0, wet: 0, dirty: 0, sleepMin: 0, bottleMl: 0 };
   for (const e of entries) {
     const t = new Date(e.at).getTime();
     if (t < fromMs || t >= toMs) continue;
-    if (e.kind === "FEED") c.feeds++;
-    else if (e.kind === "WET") c.wet++;
+    if (e.kind === "FEED") {
+      c.feeds++;
+      c.bottleMl += e.amountMl ?? 0;
+    } else if (e.kind === "WET") c.wet++;
     else if (e.kind === "DIRTY") c.dirty++;
+    else if (e.kind === "SLEEP") c.sleepMin += e.minutes ?? 0;
   }
   return c;
 }

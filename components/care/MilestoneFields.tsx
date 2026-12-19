@@ -41,7 +41,7 @@ export function MilestoneFields({
           >
             {MILESTONE_KINDS.map((k) => (
               <option key={k.value} value={k.value}>
-                {k.label}
+                {k.icon} {k.label}
               </option>
             ))}
           </select>
@@ -64,7 +64,7 @@ export function MilestoneFields({
             name="title"
             required
             defaultValue={defaults?.title ?? ""}
-            placeholder="e.g. First laugh, first bath, first tooth"
+            placeholder="e.g. First laugh, first bath, first swim"
             className={inputClass}
           />
         </label>
