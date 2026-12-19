@@ -498,6 +498,11 @@ export default async function JourneyPage() {
           {/* The health log, one tap from home. */}
           <div className="mt-4">
             <HealthLogStrip userId={session.user.id} journeyId={journey.id} />
+            {!position.born && (position.week ?? 0) >= 24 && (
+              <Link href="/health/kicks" className="mt-3 inline-block font-mono text-xs uppercase tracking-widest text-accent underline-offset-4 hover:underline">
+                Count the baby&rsquo;s movements →
+              </Link>
+            )}
           </div>
 
           {/* Colorful launcher — the journey's app grid */}
@@ -521,7 +526,7 @@ export default async function JourneyPage() {
               <ActionTile tone={3}
                 href="/child"
                 label="Nursery"
-                hint={journey.babyCount > 1 ? `${journey.babyCount} profiles` : "Profile"}
+                hint={position.born ? "Growth and jabs" : journey.babyCount > 1 ? `${journey.babyCount} profiles` : "Profile"}
                 icon="star"
               />
             </Reveal>
@@ -681,6 +686,7 @@ export default async function JourneyPage() {
         )}
         <AccountabilityView
           journeyId={journey.id}
+          circleSeesChild={journey.circleSeesChild}
           userId={session.user.id}
           role={role}
           motherName={journey.owner.name ?? "her"}

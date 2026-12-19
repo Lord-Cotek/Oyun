@@ -49,6 +49,7 @@ const MOOD_TONE_TEXT: Record<string, string> = {
  */
 export async function AccountabilityView({
   journeyId,
+  circleSeesChild = false,
   userId,
   role,
   motherName,
@@ -63,6 +64,7 @@ export async function AccountabilityView({
   voice,
 }: {
   journeyId: string;
+  circleSeesChild?: boolean;
   userId: string;
   role: Role;
   motherName: string;
@@ -217,6 +219,38 @@ export async function AccountabilityView({
           </div>
           <span className="font-mono text-accent">→</span>
         </Pressable>
+        {/* Only when she has opened the children's pages to the circle —
+            see lib/child-access.ts. */}
+        {circleSeesChild && (
+          <>
+            <Pressable
+              href="/child"
+              press="row"
+              className="surface-premium flex items-center justify-between rounded-2xl border border-border p-5 hover:border-accent/50"
+            >
+              <div>
+                <p className="font-serif text-lg text-ink">The little ones</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-muted">
+                  Firsts, and memories to add
+                </p>
+              </div>
+              <span className="font-mono text-accent">→</span>
+            </Pressable>
+            <Pressable
+              href="/letters"
+              press="row"
+              className="surface-premium flex items-center justify-between rounded-2xl border border-border p-5 hover:border-accent/50"
+            >
+              <div>
+                <p className="font-serif text-lg text-ink">Write to the baby</p>
+                <p className="font-mono text-xs uppercase tracking-widest text-muted">
+                  A letter they will keep
+                </p>
+              </div>
+              <span className="font-mono text-accent">→</span>
+            </Pressable>
+          </>
+        )}
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
