@@ -195,12 +195,15 @@ export async function buildBundle(raw: string): Promise<Found> {
       })),
       letters: letters.map((l) => {
         const opens = l.openOn ? ymd(l.openOn) : null;
-        // The bundle has no author field (lib/handover-bundle.ts is shared and
-        // fixed), and Ìdílé files every letter under whoever arrives. So the
-        // other parent's letters carry their name as a closing line, which
-        // keeps the words theirs without changing the format.
+        // The other parent's letters travel as theirs: Ìdílé files them under
+        // that parent once they join the family (see `writer` in
+        // lib/handover-bundle.ts). Only when the other parent is not coming
+        // along (no partner in this bundle) do the words carry their name as
+        // a closing line instead, so they are never passed off as the mover's.
+        const otherParent = l.authorId !== pass.createdById;
+        const asWriter = !!(otherParent && partnerRow && l.authorId === partnerRow.userId);
         const signed =
-          l.authorId !== pass.createdById
+          otherParent && !asWriter
             ? `${l.body.trimEnd()}\n\n— ${nameOf.get(l.authorId) ?? "Your other parent"}`
             : l.body;
         return {
@@ -208,6 +211,10 @@ export async function buildBundle(raw: string): Promise<Found> {
           body: signed,
           writtenAt: l.createdAt.toISOString(),
           opensOn: opens && opens > today ? opens : null,
+          writer:
+            asWriter && partnerRow
+              ? { name: partnerRow.user.name ?? partnerRow.user.email!, email: partnerRow.user.email! }
+              : null,
         };
       }),
     },
