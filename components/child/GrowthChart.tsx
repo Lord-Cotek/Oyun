@@ -18,7 +18,17 @@ export function GrowthChart({ data, unit, byAge }: { data: GrowthPoint[]; unit: 
             dataKey="x"
             type="number"
             domain={["dataMin", "dataMax"]}
-            tickFormatter={(v: number) => (byAge ? `${Math.round(v * 10) / 10}m` : new Date(v).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }))}
+            // By age, ticks on whole months: "1.5m" reads as a measuring tape.
+            {...(byAge
+              ? {
+                  ticks: Array.from(
+                    { length: Math.max(1, Math.ceil(Math.max(...data.map((d) => d.x), 0)) + 1) },
+                    (_, i) => i,
+                  ).filter((m) => m >= Math.floor(Math.min(...data.map((d) => d.x)))),
+                  allowDecimals: false,
+                }
+              : {})}
+            tickFormatter={(v: number) => (byAge ? `${Math.round(v)} mo` : new Date(v).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }))}
             tick={{ fill: "var(--muted)", fontSize: 11, fontFamily: "var(--font-dm-mono)" }}
             tickLine={false}
             axisLine={{ stroke: "var(--border)" }}

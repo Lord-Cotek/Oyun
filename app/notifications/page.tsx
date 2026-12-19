@@ -44,6 +44,18 @@ export default async function NotificationsPage({
     prisma.notification.count({ where: { userId, readAt: null } }),
   ]);
   const pages = Math.max(1, Math.ceil(total / PAGE));
+  // Written on the server in their own time zone, so the page the server
+  // sends and the page the phone draws say the same time (a time formatted
+  // in the browser differs from the server's and React throws the page away).
+  const me = await prisma.user.findUnique({ where: { id: userId }, select: { timeZone: true } });
+  const fmt = (d: Date) => {
+    const opts: Intl.DateTimeFormatOptions = { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
+    try {
+      return d.toLocaleString("en-GB", { ...opts, timeZone: me?.timeZone ?? "UTC" });
+    } catch {
+      return d.toLocaleString("en-GB", { ...opts, timeZone: "UTC" });
+    }
+  };
 
   return (
     <>
@@ -66,6 +78,7 @@ export default async function NotificationsPage({
               href: freshHref(n.href),
               read: !!n.readAt,
               createdAt: n.createdAt.toISOString(),
+              when: fmt(n.createdAt),
             }))}
           />
           {pages > 1 && (

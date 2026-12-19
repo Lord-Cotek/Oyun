@@ -52,7 +52,7 @@ export function MilestoneMemories({
             <li key={m.id}>
               <p className="flex flex-wrap items-baseline gap-x-2 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
                 <span className="text-ink">{m.authorId === viewerId ? "You" : m.authorName}</span>
-                <span>
+                <span suppressHydrationWarning>
                   {new Date(m.at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}
                 </span>
                 {(m.authorId === viewerId || canRemoveAny) && (

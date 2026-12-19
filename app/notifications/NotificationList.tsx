@@ -10,6 +10,7 @@ type Item = {
   href: string | null;
   read: boolean;
   createdAt: string;
+  when: string;
 };
 
 function post(body: object) {
@@ -79,13 +80,7 @@ export function NotificationList({ items, initialUnread }: { items: Item[]; init
                 </p>
                 {n.body && <p className="mt-1 prose-serif-xs text-muted">{n.body}</p>}
                 <p className="mt-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">
-                  {new Date(n.createdAt).toLocaleDateString(undefined, {
-                    weekday: "short",
-                    month: "short",
-                    day: "numeric",
-                    hour: "numeric",
-                    minute: "2-digit",
-                  })}
+                  {n.when}
                 </p>
               </button>
             </li>

@@ -74,7 +74,7 @@ export function PrayerUpdates({
               {u.kind === "UPDATE" && <p className="eyebrow mb-1 text-muted">News</p>}
               <p className="whitespace-pre-wrap prose-serif-xs text-ink">{u.text}</p>
               <div className="mt-2 flex items-center justify-between gap-3">
-                <p className="font-mono text-xs uppercase tracking-widest text-muted">
+                <p className="font-mono text-xs uppercase tracking-widest text-muted" suppressHydrationWarning>
                   {u.authorName} ·{" "}
                   {new Date(u.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
                 </p>
