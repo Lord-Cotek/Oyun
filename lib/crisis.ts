@@ -40,6 +40,7 @@ const SELF_HARM_PATTERNS: RegExp[] = [
 const HARM_BABY_PATTERNS: RegExp[] = [
   /\b(hurt|harm|kill|shake|smother|suffocate|drown) (the|my|our|this) (baby|child|son|daughter|little one)\b/i,
   /\bthoughts? (of|about) (hurting|harming|killing) (the|my|our) (baby|child)\b/i,
+  /\b(think|thinking|thought) (of|about) (hurting|harming|killing|shaking) (the|my|our|this) (baby|child|son|daughter|little one)\b/i,
   /\b(want|wanted|urge) to (hurt|harm|shake) (him|her|the baby|my baby)\b/i,
   /\b(scared|afraid|frightened) (i|I)('ll| will| might) (hurt|harm) (the|my|our) baby\b/i,
 ];

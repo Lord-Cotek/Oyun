@@ -12,9 +12,14 @@ import { prisma } from "@/lib/prisma";
  * bell row is written regardless — see lib/notify.ts).
  */
 export async function onceNotice(userId: string, key: string): Promise<boolean> {
+  // createMany with skipDuplicates: a second claim is a count of 0, not a
+  // unique-constraint error written to the logs on every cron sweep.
   try {
-    await prisma.onceNotice.create({ data: { userId, key: key.slice(0, 190) } });
-    return true;
+    const { count } = await prisma.onceNotice.createMany({
+      data: [{ userId, key: key.slice(0, 190) }],
+      skipDuplicates: true,
+    });
+    return count === 1;
   } catch {
     return false;
   }
