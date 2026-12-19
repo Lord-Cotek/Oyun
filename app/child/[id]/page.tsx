@@ -8,10 +8,10 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveMembership } from "@/lib/data";
-import { isHousehold } from "@/lib/roles";
+import { childViewer } from "@/lib/child-access";
 import { letterOpenScope } from "@/lib/letters-seal";
 import { letterHref } from "@/lib/letter-access";
-import { milestoneTitle } from "@/lib/firsts";
+import { milestoneIcon, milestoneTitle } from "@/lib/firsts";
 import { appointmentTitle } from "@/lib/appointments";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BackLink } from "@/components/ui/BackLink";
@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Avatar } from "@/components/ui/Avatar";
 import { PhotoGrid } from "@/components/feed/PhotoGrid";
+import { ChildCare } from "@/components/child/ChildCare";
 
 export function generateMetadata(): Metadata {
   return { title: "A child", robots: { index: false, follow: false } };
@@ -56,7 +57,12 @@ export default async function OneChild({ params }: { params: { id: string } }) {
   if (!session?.user?.id) redirect(`/sign-in?callbackUrl=/child/${params.id}`);
   const active = await getActiveMembership(session.user.id);
   if (!active) redirect("/onboarding");
-  if (!isHousehold(active.role)) redirect("/journey");
+  // The two of them; the circle too, read-only, once the parents open the
+  // children's pages to them — lib/child-access.ts. `household` gates every
+  // household-only part below (health, jabs, checks, editing).
+  const viewer = await childViewer(session.user.id);
+  if (!viewer) redirect("/journey");
+  const household = viewer.household;
 
   const child = await prisma.child.findFirst({ where: { id: params.id, journeyId: active.journey.id } });
   if (!child) notFound();
@@ -68,7 +74,13 @@ export default async function OneChild({ params }: { params: { id: string } }) {
       take: 100,
     }),
     prisma.letter.findMany({
-      where: { journeyId: active.journey.id, childId: child.id, AND: [letterOpenScope(session.user.id)] },
+      // The circle reads only the letters they wrote themselves; the
+      // parents' letters stay theirs (lib/letter-access.ts).
+      where: {
+        journeyId: active.journey.id,
+        childId: child.id,
+        AND: [letterOpenScope(session.user.id), ...(household ? [] : [{ authorId: session.user.id }])],
+      },
       orderBy: { createdAt: "desc" },
       take: 50,
       include: { author: { select: { name: true } } },
@@ -76,7 +88,7 @@ export default async function OneChild({ params }: { params: { id: string } }) {
     // Their own checks. Not tied to one child in the book, so only shown
     // where there is one child to be sure they are theirs.
     prisma.child.count({ where: { journeyId: active.journey.id } }).then((n) =>
-      n === 1
+      household && n === 1
         ? prisma.appointment.findMany({
             where: { journeyId: active.journey.id, kind: { in: ["BABY_CHECK", "IMMUNISATION"] }, cancelledAt: null },
             orderBy: { at: "desc" },
@@ -128,7 +140,7 @@ export default async function OneChild({ params }: { params: { id: string } }) {
     <>
       <SiteHeader active="nursery" />
       <main className="mx-auto max-w-shell px-6 pb-10">
-        <BackLink href="/child">Back to the Nursery</BackLink>
+        <BackLink href="/child">{household ? "Back to the Nursery" : "Back to the little ones"}</BackLink>
 
         <div className="mt-4 flex items-center gap-4">
           <Avatar name={child.name} photoUrl={child.photoUrl} tone="accent2" size={72} />
@@ -147,13 +159,14 @@ export default async function OneChild({ params }: { params: { id: string } }) {
               <Eyebrow className="mb-4">Their firsts</Eyebrow>
               {firsts.length === 0 ? (
                 <p className="prose-serif-sm text-muted">
-                  None kept yet. <Link href="/firsts" className="text-accent underline underline-offset-4">Keep a first →</Link>
+                  None kept yet.{" "}
+                  {household && <Link href="/firsts" className="text-accent underline underline-offset-4">Keep a first →</Link>}
                 </p>
               ) : (
                 <ol className="space-y-3">
                   {firsts.map((f) => (
                     <li key={f.id} className="rounded-lg border border-border bg-bg/50 p-3">
-                      <p className="font-serif text-base text-ink">{milestoneTitle(f.kind, f.title)}</p>
+                      <p className="font-serif text-base text-ink"><span aria-hidden className="mr-1.5">{milestoneIcon(f.kind)}</span>{milestoneTitle(f.kind, f.title)}</p>
                       <p className="mt-0.5 font-mono text-xs text-muted">
                         {fmt(f.occurredAt)}
                         {born && exactAge(born, f.occurredAt) ? ` · at ${exactAge(born, f.occurredAt)}` : ""}
@@ -208,6 +221,9 @@ export default async function OneChild({ params }: { params: { id: string } }) {
                 </ul>
               )}
             </Card>
+
+            {/* Growth and jabs — the two parents only; see ChildCare. */}
+            <ChildCare child={child} role={active.role} />
 
             {checks.length > 0 && (
               <Card>

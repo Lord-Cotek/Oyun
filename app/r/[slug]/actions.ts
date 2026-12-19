@@ -21,6 +21,7 @@ import {
   remaining,
   isoDay,
   rotaDayList,
+  cleanContact,
 } from "@/lib/registry";
 import { HOUSEHOLD_ROLES } from "@/lib/roles";
 
@@ -99,6 +100,14 @@ export async function claim(formData: FormData): Promise<Result> {
   const itemId = String(formData.get("itemId") ?? "");
   const name = String(formData.get("name") ?? "").trim().slice(0, GUEST_NAME_MAX);
   const note = String(formData.get("note") ?? "").trim().slice(0, GUEST_NOTE_MAX);
+  // Optional, and only for a thank-you: sent nowhere unless one of the family
+  // presses Send on a note to this gift. Something typed that is not an
+  // address is turned away rather than silently dropped.
+  const contactRaw = String(formData.get("contact") ?? "").trim();
+  const contact = cleanContact(contactRaw);
+  if (contactRaw && !contact) {
+    return { ok: false, error: "That email address does not look right. It is optional — leave it empty if you like." };
+  }
   const wanted = Math.min(
     QUANTITY_MAX,
     Math.max(1, Math.trunc(Number(formData.get("quantity") ?? 1) || 1)),
@@ -190,6 +199,8 @@ export async function claim(formData: FormData): Promise<Result> {
         note: note || null,
         quantity: item.kind === "LIST" || forDate ? 1 : wanted,
         forDate,
+        // Changing the gift without retyping the address keeps the one given.
+        ...(contact ? { contact } : {}),
       },
     });
   } else {
@@ -201,6 +212,7 @@ export async function claim(formData: FormData): Promise<Result> {
         note: note || null,
         quantity: item.kind === "LIST" || forDate ? 1 : wanted,
         forDate,
+        contact,
       },
     });
     await tellTheFamily(item.registry, item.title, claimName, item.id);

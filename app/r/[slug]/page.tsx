@@ -9,6 +9,7 @@ import {
   shippingFor,
 } from "@/lib/registry-db";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { OyunMark } from "@/components/ui/OyunMark";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { GuestItem } from "@/components/registry/GuestItem";
@@ -143,6 +144,16 @@ export default async function PublicRegistryPage({
   const r = await getPublicRegistry(params.slug, token);
   if (!r) notFound();
 
+  // The family's thank-yous to THIS reader — found by the same token their
+  // claims are, so one guest can never read another's.
+  const thanks = token
+    ? await prisma.registryClaim.findMany({
+        where: { token, thankNote: { not: null }, item: { registry: { slug: params.slug } } },
+        orderBy: { createdAt: "asc" },
+        select: { id: true, thankNote: true, item: { select: { title: true } } },
+      })
+    : [];
+
   // Only true for somebody signed in who is already in this journey —
   // readerTokenFor mints that token after checking the membership, and falls
   // back to the guest cookie otherwise. Compared rather than sniffed for a
@@ -230,6 +241,22 @@ export default async function PublicRegistryPage({
             </>
           )}
         </p>
+      )}
+
+      {thanks.length > 0 && (
+        <section className="mt-8 rounded-xl border border-accent/30 bg-accent/[0.06] p-5" aria-labelledby="thanks-h">
+          <h2 id="thanks-h" className="font-mono text-[0.6875rem] uppercase tracking-widest text-accent">
+            A word from {r.hostName}
+          </h2>
+          <ul className="mt-3 space-y-4">
+            {thanks.map((t) => (
+              <li key={t.id}>
+                <p className="whitespace-pre-wrap font-serif text-base leading-relaxed text-ink">{t.thankNote}</p>
+                <p className="mt-1 font-mono text-[0.6875rem] uppercase tracking-widest text-muted">For {t.item.title}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {/* ── Where it goes, first ─────────────────────────────────────────

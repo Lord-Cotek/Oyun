@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getActiveMembership } from "@/lib/data";
@@ -69,6 +70,18 @@ export default async function HealthLogPage() {
         {ga && ga.week <= 42 && (
           <p className="mt-4 font-mono text-xs text-muted">
             {ga.week}+{ga.day} today
+          </p>
+        )}
+        {/* The kick counter, in pregnancy only: a big tap target of its own
+            for counting movements, saved as an ordinary movements reading. */}
+        {ga && ga.week <= 42 && (
+          <p className="mt-3">
+            <Link
+              href="/health/kicks"
+              className="inline-flex min-h-11 items-center rounded-xl border border-accent/60 px-4 font-mono text-xs text-accent hover:bg-accent/[0.06]"
+            >
+              Count the baby&rsquo;s movements &rarr;
+            </Link>
           </p>
         )}
         <Suspense>

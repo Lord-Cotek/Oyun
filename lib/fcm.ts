@@ -53,6 +53,12 @@ export async function sendNativeToUser(
     });
     if (tokens.length === 0) return;
 
+    // The number on the app's icon: what is still unread in the bell, this
+    // one included (notify() writes the row before it pushes).
+    const unread = await prisma.notification
+      .count({ where: { userId, readAt: null } })
+      .catch(() => null);
+
     const { getMessaging } = await import("firebase-admin/messaging");
     const res = await getMessaging(app).sendEachForMulticast({
       tokens: tokens.map((t) => t.token),
@@ -62,7 +68,11 @@ export async function sendNativeToUser(
         priority: "high",
         notification: { channelId: "default", sound: "default" },
       },
-      apns: { payload: { aps: { sound: "default" } } },
+      apns: {
+        payload: {
+          aps: { sound: "default", ...(unread !== null ? { badge: Math.min(unread, 99) } : {}) },
+        },
+      },
     });
 
     // Prune tokens the platform reports as dead.
@@ -86,5 +96,32 @@ export async function sendNativeToUser(
     }
   } catch {
     // Native push must never break the action that triggered it.
+  }
+}
+
+/**
+ * Set the number on the iPhone app's icon without showing anything: sent when
+ * the bell is read, so the icon doesn't keep counting what has been seen.
+ * Android's launcher dots follow the notification shade by themselves.
+ */
+export async function setNativeBadge(userId: string, count: number): Promise<void> {
+  try {
+    const app = await loadApp();
+    if (!app) return;
+    const tokens = await prisma.nativePushToken.findMany({
+      where: { userId, platform: "ios" },
+      select: { token: true },
+    });
+    if (tokens.length === 0) return;
+    const { getMessaging } = await import("firebase-admin/messaging");
+    await getMessaging(app).sendEachForMulticast({
+      tokens: tokens.map((t) => t.token),
+      apns: {
+        headers: { "apns-push-type": "alert", "apns-priority": "5" },
+        payload: { aps: { badge: Math.max(0, Math.min(count, 99)) } },
+      },
+    });
+  } catch {
+    // Best-effort.
   }
 }

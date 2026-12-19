@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getActiveMembership, getOneWord } from "@/lib/data";
+import { followToItsJourney } from "@/lib/journey-hop";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BackLink } from "@/components/ui/BackLink";
 import { Encouragements } from "@/components/journey/Encouragements";
@@ -35,6 +36,14 @@ export default async function OneWord({ params }: { params: { id: string } }) {
   }
   const active = await getActiveMembership(session.user.id);
   if (!active) redirect("/onboarding");
+  // A notice from another of their journeys opens that journey first.
+  await followToItsJourney({
+    kind: "word",
+    id: params.id,
+    userId: session.user.id,
+    activeJourneyId: active.journey.id,
+    path: `/journey/word/${params.id}`,
+  });
 
   const word = await getOneWord(params.id, active.journey.id, session.user.id);
   if (!word) notFound();

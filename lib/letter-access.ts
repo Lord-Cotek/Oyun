@@ -14,7 +14,11 @@ import { letterPath } from "@/lib/open-item";
  * callers ask it the same question.
  *
  * ── The rule ─────────────────────────────────────────────────────────────
- * The mother and her partner, and nobody else.
+ * The mother and her partner — and, for a letter to the baby that somebody
+ * in the circle wrote, that writer, while the parents have opened the
+ * children's pages to the circle (Journey.circleSeesChild, see
+ * lib/child-access.ts). Nobody else, ever: a grandmother reads her own
+ * letter, never the parents' and never another grandmother's.
  *
  * Both kinds of letter here are theirs: the ones they write to each other,
  * and the ones they write to the baby. The circle can be wide on this journey
@@ -44,10 +48,14 @@ export async function letterAccess(
 
   const member = await prisma.membership.findFirst({
     where: { journeyId: letter.journeyId, userId },
-    select: { role: true },
+    select: { role: true, journey: { select: { circleSeesChild: true } } },
   });
   if (!member) return { ok: false };
-  if (member.role !== "MOTHER" && member.role !== "PARTNER") return { ok: false };
+  if (member.role !== "MOTHER" && member.role !== "PARTNER") {
+    // The circle: their own letter to the baby, while the door is open.
+    const own = letter.toBaby && letter.authorId === userId && member.journey.circleSeesChild;
+    if (!own) return { ok: false };
+  }
 
   return {
     ok: true,

@@ -118,6 +118,25 @@ export async function changeMemberRole(
 }
 
 /**
+ * Open the children's pages, the firsts and the year book to the wider
+ * circle, or close them again — lib/child-access.ts. Either of the two of
+ * them: the nursery and the firsts are both of theirs to keep.
+ */
+export async function setCircleSeesChild(on: boolean): Promise<{ ok: true } | { ok: false; error: string }> {
+  const session = await auth();
+  if (!session?.user?.id) return { ok: false, error: "Please sign in again." };
+  const active = await getActiveMembership(session.user.id);
+  if (!active || !isHousehold(active.role)) return { ok: false, error: "Only the two of you can change this." };
+  await prisma.journey.update({ where: { id: active.journey.id }, data: { circleSeesChild: on === true } });
+  revalidatePath("/circle");
+  revalidatePath("/child", "layout");
+  revalidatePath("/firsts");
+  revalidatePath("/letters");
+  revalidatePath("/journey");
+  return { ok: true };
+}
+
+/**
  * Go. Anyone but the mother, any time, without asking — from Settings, never
  * this page, which is the two of them deciding who else is in.
  */

@@ -50,6 +50,8 @@ export async function SiteHeader({
   let inLoss = false;
   /** The circle sees the registry only once the family has opened it. */
   let registryOpen = false;
+  // The parents opened the children's pages to the circle — lib/child-access.ts.
+  let childOpen = false;
   let journeys: Awaited<ReturnType<typeof getMyJourneys>> = [];
   let activeJourneyId: string | null = null;
   /** Keeps a clinician's account beside their own — see lib/clinician.ts. */
@@ -70,6 +72,7 @@ export async function SiteHeader({
     isMother = membership?.role === "MOTHER";
     isHousehold = membership?.role === "MOTHER" || membership?.role === "PARTNER";
     inLoss = membership?.journey.status === "LOSS";
+    childOpen = !!membership?.journey.circleSeesChild;
     if (membership) {
       const reg = await prisma.registry.findUnique({
         where: { journeyId: membership.journey.id },
@@ -105,7 +108,8 @@ export async function SiteHeader({
   const links: { href: string; label: string; current: boolean }[] = [
     { href: "/journey", label: "Journey", current: active === "journey" },
     { href: "/life", label: "Life", current: active === "life" },
-    ...(isHousehold
+    // The circle writes letters to the baby too, once the parents let them.
+    ...(isHousehold || childOpen
       ? [{ href: "/letters", label: "Letters", current: active === "letters" }]
       : []),
     // Worship comes before Prayer so it sits in the thumb-reachable bottom tabs
@@ -147,10 +151,11 @@ export async function SiteHeader({
     // Her doula — lib/doula.ts. Under More: a room you visit, not a rhythm.
     ...(seesDoula ? [{ href: "/my-doula", label: "Your doula", current: active === "doula" }] : []),
     // The nursery and the firsts belong to both parents — he keeps these too.
-    ...(isHousehold && !inLoss
+    // The circle sees them too, read-only, once the parents open them.
+    ...((isHousehold || childOpen) && !inLoss
       ? [{ href: "/child", label: "Nursery", current: active === "nursery" }]
       : []),
-    ...(isHousehold && !inLoss
+    ...((isHousehold || childOpen) && !inLoss
       ? [{ href: "/firsts", label: "Firsts", current: active === "firsts" }]
       : []),
     // The household, not the mother alone. Inviting and welcoming became

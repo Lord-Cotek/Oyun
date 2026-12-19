@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { EditInPlace } from "@/components/ui/EditInPlace";
 import { NAME_MAX, REQUEST_MAX, type PrayingForView } from "@/lib/praying-for";
+import { LetThemKnow, type TellMember } from "@/components/worship/LetThemKnow";
 
 type Result = { ok: boolean; error?: string } | void;
 
@@ -27,6 +28,7 @@ export function PrayingFor({
   onStop,
   onResume,
   onRemove,
+  tell,
 }: {
   items: PrayingForView[];
   /** Names already in the family, offered as the name is typed. */
@@ -40,6 +42,12 @@ export function PrayingFor({
   onStop: (id: string) => Promise<Result>;
   onResume: (id: string) => Promise<Result>;
   onRemove: (id: string) => Promise<Result>;
+  /** "Let them know": who in this house is on Ìdílé, and how to tell them. */
+  tell?: {
+    members: TellMember[];
+    sender: { first: string; house: string };
+    onTell: (id: string, userId: string) => Promise<{ ok: true; name: string; already: boolean } | { ok: false; error: string }>;
+  };
 }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -87,6 +95,9 @@ export function PrayingFor({
               </p>
               {canKeep && (
                 <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  {tell && (
+                    <LetThemKnow id={p.id} name={p.name} members={tell.members} sender={tell.sender} onTell={tell.onTell} />
+                  )}
                   {p.mine && (
                     <EditInPlace
                       describe={`what we pray for ${p.name}`}

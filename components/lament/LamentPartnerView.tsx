@@ -6,6 +6,9 @@ import { Eyebrow } from "@/components/ui/Eyebrow";
 import { OyunMark } from "@/components/ui/OyunMark";
 import { Verse } from "@/components/ui/Verse";
 import { RemembranceForm } from "@/components/lament/RemembranceForm";
+import { Reactions } from "@/components/Reactions";
+import { getReactionsFor } from "@/lib/reactions";
+import { REMEMBRANCE_EMOJIS } from "@/lib/remembrance";
 
 const HOW_TO_COME_NEAR = [
   "Show up. Presence matters more than words — a text, a meal, sitting in silence.",
@@ -26,11 +29,14 @@ export async function LamentPartnerView({
   journeyId,
   motherName,
   voice,
+  viewerId,
 }: {
   journeyId: string;
   motherName: string;
   /** How Oyun speaks to this reader — see lib/voice.ts. */
   voice?: string | null;
+  /** Whoever is reading, for their own reactions under each word. */
+  viewerId?: string;
 }) {
   const general = isGeneral(voice);
   const lament = griefWordIn(voice);
@@ -40,6 +46,9 @@ export async function LamentPartnerView({
     include: { author: { select: { name: true } } },
     take: 50,
   });
+
+  // A heart or a hug under each word, so a word left in grief is answered.
+  const remReactions = await getReactionsFor("REMEMBRANCE", remembrances.map((r) => r.id), viewerId ?? "");
 
   return (
     <main className="mx-auto max-w-shell px-6 py-10">
@@ -82,7 +91,7 @@ export async function LamentPartnerView({
             <RemembranceForm
               placeholder={`A word for ${motherName} to hold onto…`}
             />
-            <div className="mt-6 space-y-3 border-t border-border pt-5">
+            <div id="remembrance" className="notif-target mt-6 space-y-3 border-t border-border pt-5">
               {remembrances.map((r) => (
                 <div key={r.id} className="rounded-lg border border-border bg-bg p-4">
                   <p className="whitespace-pre-wrap font-serif text-base leading-relaxed text-ink">
@@ -95,6 +104,14 @@ export async function LamentPartnerView({
                       day: "numeric",
                     })}
                   </p>
+                  <div className="mt-3">
+                    <Reactions
+                      targetType="REMEMBRANCE"
+                      targetId={r.id}
+                      initial={remReactions[r.id] ?? { counts: {}, mine: [] }}
+                      only={REMEMBRANCE_EMOJIS}
+                    />
+                  </div>
                 </div>
               ))}
             </div>

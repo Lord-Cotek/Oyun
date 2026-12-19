@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveMembership } from "@/lib/data";
-import { isHousehold } from "@/lib/roles";
+import { childViewer } from "@/lib/child-access";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -26,8 +26,12 @@ export default async function FirstsPage() {
   const active = await getActiveMembership(session.user.id);
   if (!active) redirect("/onboarding");
   // A father remembers the first smile too — and should be able to write it
-  // down himself, not ask for it to be written down for him.
-  if (!isHousehold(active.role)) redirect("/journey");
+  // down himself, not ask for it to be written down for him. The circle may
+  // look and add a memory, once the parents open the children's pages to
+  // them (lib/child-access.ts); keeping and changing firsts stays theirs.
+  const viewer = await childViewer(session.user.id);
+  if (!viewer) redirect("/journey");
+  const household = viewer.household;
 
   const journeyId = active.journey.id;
 
@@ -35,7 +39,14 @@ export default async function FirstsPage() {
     prisma.milestone.findMany({
       where: { journeyId },
       orderBy: { occurredAt: "desc" },
-      include: { child: { select: { id: true, name: true } } },
+      include: {
+        child: { select: { id: true, name: true } },
+        memories: {
+          orderBy: { createdAt: "asc" },
+          take: 50,
+          select: { id: true, text: true, photoUrl: true, createdAt: true, userId: true, user: { select: { name: true } } },
+        },
+      },
     }),
     prisma.child.findMany({
       where: { journeyId },
@@ -71,6 +82,14 @@ export default async function FirstsPage() {
     childId: m.child?.id ?? null,
     childName: m.child?.name ?? null,
     postId: m.postId && livePosts.has(m.postId) ? m.postId : null,
+    memories: m.memories.map((x) => ({
+      id: x.id,
+      text: x.text,
+      photoUrl: x.photoUrl,
+      authorId: x.userId,
+      authorName: x.user.name?.trim().split(/\s+/)[0] || "Someone",
+      at: x.createdAt.toISOString(),
+    })),
   }));
 
   return (
@@ -80,7 +99,11 @@ export default async function FirstsPage() {
         <PageHero
           eyebrow="The firsts"
           title="Every first, remembered."
-          lede="The little moments go by quickly — the first kick, the first cry, the first smile. Keep them here with a date, a note, and a photo you can open and hold onto."
+          lede={
+            household
+              ? "The little moments go by quickly — the first kick, the first cry, the first smile. Keep them here with a date, a note, and a photo you can open and hold onto."
+              : "The little moments the family has kept, shared with you. Add a memory of your own to any of them — a few words, or a photo."
+          }
         />
 
         <div className="mt-6 grid grid-cols-3 gap-3">
@@ -95,16 +118,18 @@ export default async function FirstsPage() {
           </Reveal>
         </div>
 
-        <div className="mt-10 grid gap-4 lg:grid-cols-[1.5fr_1fr]">
+        <div className={`mt-10 grid gap-4 ${household ? "lg:grid-cols-[1.5fr_1fr]" : ""}`}>
           <Card className="p-8">
             <Eyebrow className="mb-5">The timeline</Eyebrow>
-            <FirstsTimeline milestones={items} children={children} />
+            <FirstsTimeline milestones={items} children={children} viewerId={session.user.id} readOnly={!household} />
           </Card>
 
-          <Card className="h-fit p-8">
-            <Eyebrow className="mb-4">Remember a first</Eyebrow>
-            <MilestoneForm children={children} />
-          </Card>
+          {household && (
+            <Card className="h-fit p-8">
+              <Eyebrow className="mb-4">Remember a first</Eyebrow>
+              <MilestoneForm children={children} />
+            </Card>
+          )}
         </div>
       </main>
     </>

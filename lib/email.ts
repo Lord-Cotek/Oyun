@@ -1410,3 +1410,58 @@ export async function sendAdminAlert({
   const text = [subject, "", ...lines, "", `Health page: ${link}`].join("\n");
   return sendEmail({ to, subject: `[Oyun] ${subject}`, html, text, kind: "admin-alert" });
 }
+
+/**
+ * A thank-you for a registry gift, written by the family and sent only when
+ * one of them presses Send on it (app/registry/actions.ts). Goes to the
+ * address the guest chose to leave on the claim form for exactly this, and
+ * says so at the foot. A reply goes to whoever sent it.
+ */
+export async function sendRegistryThanksEmail({
+  to,
+  guestName,
+  hostName,
+  itemTitle,
+  note,
+  url,
+  replyTo,
+}: {
+  to: string;
+  guestName: string | null;
+  hostName: string;
+  itemTitle: string;
+  note: string;
+  url: string;
+  replyTo?: string | null;
+}): Promise<boolean> {
+  const hello = guestName?.trim() ? `Dear ${guestName.trim()},` : "Hello,";
+  const html = shell(`
+    <p style="font-size:16px;line-height:1.6;color:#ECE8DE;">${escapeHtml(hello)}</p>
+    <p style="font-size:15px;line-height:1.7;color:#ECE8DE;white-space:pre-wrap;">${escapeHtml(note)}</p>
+    <p style="font-size:12px;color:#8A9099;margin:0;">— ${escapeHtml(hostName)}, for ${escapeHtml(itemTitle)}</p>
+    <p style="margin:24px 0;">
+      <a href="${escapeHtml(url)}" style="display:inline-block;border:1px solid #3A3F4A;border-radius:8px;padding:10px 16px;color:#ECE8DE;text-decoration:none;font-size:14px;">See the registry</a>
+    </p>
+    <p style="font-size:12px;line-height:1.6;color:#8A9099;">
+      You are getting this because you left this address on ${escapeHtml(hostName)}&rsquo;s registry for a thank-you. It is used for nothing else.
+    </p>
+  `);
+  const text = [
+    hello,
+    "",
+    note,
+    `— ${hostName}, for ${itemTitle}`,
+    "",
+    `See the registry: ${url}`,
+    "",
+    `You are getting this because you left this address on ${hostName}'s registry for a thank-you. It is used for nothing else.`,
+  ].join("\n");
+  return sendEmail({
+    to,
+    subject: `Thank you from ${hostName}`,
+    html,
+    text,
+    kind: "registry-thanks",
+    replyTo: replyTo ?? undefined,
+  });
+}

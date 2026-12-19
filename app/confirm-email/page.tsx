@@ -21,9 +21,15 @@ export const dynamic = "force-dynamic";
 export default async function ConfirmEmail({
   searchParams,
 }: {
-  searchParams: { t?: string };
+  searchParams: { t?: string | string[] };
 }) {
-  const result = await redeemConfirmLink(searchParams.t?.trim() ?? "");
+  // A link pasted twice arrives as ?t=a&t=b — an array, not a string. And a
+  // database blip must read as "that link didn't work", not the error page.
+  const raw = typeof searchParams.t === "string" ? searchParams.t.trim() : "";
+  const result = await redeemConfirmLink(raw).catch((err) => {
+    console.error("[confirm-email]", err);
+    return { ok: false as const, error: "Something went wrong on our side. Please open the link again in a minute." };
+  });
 
   return (
     <main className="mx-auto flex min-h-[86dvh] max-w-shell items-center justify-center px-6 py-16">

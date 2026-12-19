@@ -120,7 +120,13 @@ export async function buildBundle(raw: string): Promise<Found> {
   const only = children.length === 1 ? children[0].ref : null;
   const refFor = (childId: string | null) => (childId && j.children.some((c) => c.id === childId) ? childId : only);
 
-  const partnerRow = pass.withPartner ? j.memberships.find((m) => m.role === "PARTNER" && m.user.email) : null;
+  // "The partner" is the OTHER parent: either of the two may start the move
+  // now, so when he does, it is she who is invited in as a parent.
+  const partnerRow = pass.withPartner
+    ? j.memberships.find((m) => (m.role === "PARTNER" || m.role === "MOTHER") && m.userId !== pass.createdById && m.user.email)
+    : null;
+  const parentIds = j.memberships.filter((m) => m.role === "MOTHER" || m.role === "PARTNER").map((m) => m.userId);
+  const nameOf = new Map(j.memberships.map((m) => [m.userId, m.user.name?.trim() || null]));
   const circle = j.memberships.flatMap((m) => {
     const role = CIRCLE_ROLE[m.role];
     if (!role || !m.user.email || !pass.circleUserIds.includes(m.userId)) return [];
@@ -135,16 +141,17 @@ export async function buildBundle(raw: string): Promise<Found> {
           select: { childId: true, kind: true, title: true, note: true, occurredAt: true, photoUrls: true },
         })
       : [],
-    // Only her own letters. A letter somebody else wrote is theirs to move;
-    // it stays here, where it can always be read.
+    // Both parents' letters to the children. The circle's letters are theirs
+    // to move; they stay here, where they can always be read.
     pass.withLetters
       ? prisma.letter.findMany({
-          where: { journeyId: j.id, authorId: pass.createdById, toBaby: true },
+          where: { journeyId: j.id, authorId: { in: parentIds }, toBaby: true },
           orderBy: { createdAt: "asc" },
-          select: { childId: true, body: true, createdAt: true, openOn: true },
+          select: { childId: true, body: true, createdAt: true, openOn: true, authorId: true },
         })
       : [],
-    // Her own card and the children's. Her partner's card is his, and stays.
+    // The card of whoever made the pass, and the children's. The other
+    // parent's card is theirs, and stays.
     pass.withHealth
       ? prisma.healthRecord.findMany({
           where: {
@@ -188,9 +195,17 @@ export async function buildBundle(raw: string): Promise<Found> {
       })),
       letters: letters.map((l) => {
         const opens = l.openOn ? ymd(l.openOn) : null;
+        // The bundle has no author field (lib/handover-bundle.ts is shared and
+        // fixed), and Ìdílé files every letter under whoever arrives. So the
+        // other parent's letters carry their name as a closing line, which
+        // keeps the words theirs without changing the format.
+        const signed =
+          l.authorId !== pass.createdById
+            ? `${l.body.trimEnd()}\n\n— ${nameOf.get(l.authorId) ?? "Your other parent"}`
+            : l.body;
         return {
           childRef: refFor(l.childId),
-          body: l.body,
+          body: signed,
           writtenAt: l.createdAt.toISOString(),
           opensOn: opens && opens > today ? opens : null,
         };

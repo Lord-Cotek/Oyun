@@ -6,18 +6,25 @@ import { freshHref } from "@/lib/notify-href";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+/**
+ * The bell's newest notices, and how many are unread. `?count=1` returns the
+ * count alone, for the minute-by-minute check while a tab sits open.
+ */
+export async function GET(req: Request) {
   const session = await auth();
   if (!session?.user?.id) {
     return NextResponse.json({ items: [], unread: 0 });
   }
+  const countOnly = new URL(req.url).searchParams.get("count") === "1";
 
   const [items, unread] = await Promise.all([
-    prisma.notification.findMany({
-      where: { userId: session.user.id },
-      orderBy: { createdAt: "desc" },
-      take: 20,
-    }),
+    countOnly
+      ? Promise.resolve([])
+      : prisma.notification.findMany({
+          where: { userId: session.user.id },
+          orderBy: { createdAt: "desc" },
+          take: 20,
+        }),
     prisma.notification.count({
       where: { userId: session.user.id, readAt: null },
     }),

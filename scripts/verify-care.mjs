@@ -241,7 +241,10 @@ const LB = jiti(path.join(root, "lib/labour.ts"));
   check(/What your hospital told you/.test(timerSrc) && /saveLabourNote/.test(timerSrc), "it shows what her own hospital told her instead");
   check(/before 37 weeks/.test(LB.LABOUR_ALWAYS) && /call now/.test(LB.LABOUR_ALWAYS), "and always says which signs do not wait for a timer");
   const tact = read("app/health/birth/timer/actions.ts");
-  check((tact.match(/const a = await access\(\);\n  if \(!a\) return NOPE;/g) || []).length === 5 && /logAccess\(/.test(tact), "every timer action is open only to those the health log is open to");
+  // Counted against the actions themselves, so adding one (askCircleToPray)
+  // without the check fails here rather than passing on a fixed number.
+  const timerActions = (tact.match(/^export async function /gm) || []).length;
+  check(timerActions >= 6 && (tact.match(/const a = await access\(\);\n  if \(!a\) return NOPE;/g) || []).length === timerActions && /logAccess\(/.test(tact), "every timer action is open only to those the health log is open to");
   check(/journeyId: a\.journeyId/.test(tact) && !/where: \{ id \}/.test(tact), "and only ever touches this journey's own contractions");
   const exp = read("lib/health-export.ts");
   check(/contraction\.deleteMany/.test(exp) && /contractions\.csv/.test(exp), "contractions are in her download, and go when she deletes her health log");
@@ -344,7 +347,7 @@ const MC = jiti(path.join(root, "lib/mood-check.ts"));
   check(PHS.every((ph) => !BANNED.test(MC.moodIntro(ph).join(" "))) && /your partner sees a result only if you choose to show him that one/.test(MC.moodIntro("pregnancy").join(" ")) && /Nobody in your circle can ever see them/.test(MC.moodIntro("pregnancy").join(" ")), "the introduction is the same for everybody and says who can and cannot see her answers");
 
   const ma = read("app/health/mood/actions.ts");
-  check(/active\.role !== "MOTHER"\) return null/.test(ma) && (ma.match(/const a = await her\(\);\n  if \(!a\) return NOPE;/g) || []).length === 5, "every mood action is the mother's alone");
+  check(/active\.role !== "MOTHER"\) return null/.test(ma) && (ma.match(/const a = await her\(\);\n  if \(!a\) return NOPE;/g) || []).length === (ma.match(/^export async function/gm) || []).length, "every mood action is the mother's alone");
   check((ma.match(/userId: a\.userId/g) || []).length >= 4, "and only ever on her own results");
   check(/scoreMood\(clean\)/.test(ma), "a kept score is worked out on the server from her answers, never taken from the phone");
   const form = read("components/health/mood/MoodCheckForm.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
@@ -425,10 +428,11 @@ const AB = jiti(path.join(root, "lib/after-birth.ts"));
   check(AB.ago(0) === "just now" && AB.ago(35 * 60_000) === "35 min" && AB.ago(130 * 60_000) === "2 h 10 min" && AB.ago(120 * 60_000) === "2 h", "'how long ago' reads plainly");
   const now = new Date(T);
   check(AB.cleanLogTime(new Date(T - 3 * 3600_000).toISOString(), now).getTime() === T - 3 * 3600_000 && AB.cleanLogTime(new Date(T + 3600_000).toISOString(), now).getTime() === T && AB.cleanLogTime(new Date(T - 72 * 3600_000).toISOString(), now).getTime() === T && AB.cleanLogTime("x", now).getTime() === T, "a line can be for earlier today, never the future or a made-up date");
-  check(AB.isLogKind("FEED") && !AB.isLogKind("SLEEP") && AB.isFeedHow("LEFT") && !AB.isFeedHow("ml"), "only feeds and nappies are kept");
+  check(AB.isLogKind("FEED") && AB.isLogKind("SLEEP") && !AB.isLogKind("NONSENSE") && AB.isFeedHow("LEFT") && !AB.isFeedHow("ml"), "only feeds, nappies and sleeps are kept");
+  check(AB.cleanAmount("120") === 120 && AB.cleanAmount(9000) === null && AB.cleanAmount("x") === null && AB.cleanMinutes(95) === 95 && AB.cleanMinutes(-3) === null, "a bottle's amount and a sleep's minutes are kept only when they could be right");
 
   const aa = read("app/health/after/actions.ts");
-  check((aa.match(/const a = await household\(\);\n  if \(!a\) return NOPE;/g) || []).length === 3 && /isHousehold\(active\.role\)/.test(aa), "the log is the two of theirs only");
+  check((aa.match(/const a = await household\(\);\n  if \(!a\) return NOPE;/g) || []).length === (aa.match(/^export async function/gm) || []).length && /isHousehold\(active\.role\)/.test(aa), "the log is the two of theirs only");
   check(/status === "LOSS"\) return null/.test(aa), "and after a loss there is no log to write in");
   check(/where: \{ id: input\.childId, journeyId: a\.journeyId \}/.test(aa), "a line can only be for one of this family's own children");
   const ap = read("app/health/after/page.tsx");

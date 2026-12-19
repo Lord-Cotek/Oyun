@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { getActiveMembership, getPrayerRequests } from "@/lib/data";
 import { getReactionsFor } from "@/lib/reactions";
+import { prayedNames, updateCounts, peoplePraying } from "@/lib/prayer-wall";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Card } from "@/components/ui/Card";
 import { Eyebrow } from "@/components/ui/Eyebrow";
@@ -38,11 +39,14 @@ export default async function PrayerPage() {
 
   // Praying for something and having a word about it are two different things.
   // "Hold to pray" says I carried this; a reaction says I read it and I'm here.
-  const reactions = await getReactionsFor(
-    "PRAYER",
-    requests.map((r) => r.id),
-    session.user.id,
-  );
+  const ids = requests.map((r) => r.id);
+  const [reactions, names, words, people] = await Promise.all([
+    getReactionsFor("PRAYER", ids, session.user.id),
+    // Who prayed, by name, and how many words each request has gathered.
+    prayedNames(ids),
+    updateCounts(ids),
+    peoplePraying(active.journey.id),
+  ]);
 
   const items: PrayerItem[] = requests.map((r) => ({
     id: r.id,
@@ -58,11 +62,12 @@ export default async function PrayerPage() {
     canManage: r.authorId === session.user.id || isMother,
     mine: r.authorId === session.user.id,
     reactions: reactions[r.id] ?? { counts: {}, mine: [] },
+    prayedBy: names[r.id] ?? [],
+    updateCount: words[r.id] ?? 0,
   }));
 
   const open = items.filter((i) => !i.answered);
   const answered = items.filter((i) => i.answered);
-  const timesPrayed = items.reduce((n, i) => n + i.prayerCount, 0);
   // The same room, in plain words, for someone who chose Oyun without
   // religious content — see lib/voice.ts. What people wrote is shown as is.
   const general = isGeneral(session.user.voice);
@@ -83,11 +88,12 @@ export default async function PrayerPage() {
 
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <StatCard label="Open" value={open.length} hint="on the wall now" />
+          {/* People, not taps: the count is of who, each person once. */}
           <StatCard
-            label={general ? "Times held" : "Times prayed"}
-            value={timesPrayed}
+            label={general ? "People holding" : "People praying"}
+            value={people}
             deltaTone="accent"
-            hint={general ? "by your circle" : "offered by your circle"}
+            hint={general ? "these with you" : "for these requests"}
           />
           <StatCard label={general ? "Resolved" : "Answered"} value={answered.length} hint={general ? "worth remembering" : "give thanks"} />
         </div>

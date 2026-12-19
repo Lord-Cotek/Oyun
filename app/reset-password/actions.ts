@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { hashPassword, passwordProblem } from "@/lib/password";
+import { resetTokenKeys } from "@/lib/reset-token";
 
 export async function resetPassword(
   _prev: unknown,
@@ -17,7 +18,9 @@ export async function resetPassword(
   if (pwProblem) return { ok: false, error: pwProblem };
   if (password !== confirm) return { ok: false, error: "Those passwords don't match." };
 
-  const record = await prisma.passwordResetToken.findUnique({ where: { token } });
+  const record = await prisma.passwordResetToken.findFirst({
+    where: { token: { in: resetTokenKeys(token) } },
+  });
   if (!record || record.expires < new Date()) {
     return { ok: false, error: "This reset link is invalid or has expired. Please request a new one." };
   }
@@ -30,7 +33,9 @@ export async function resetPassword(
   await prisma.$transaction([
     prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash: await hashPassword(password) },
+      // A new generation of sign-ins: every phone still signed in with the
+      // old password is signed out on its next page (lib/auth.ts).
+      data: { passwordHash: await hashPassword(password), sessionVersion: { increment: 1 } },
     }),
     // Invalidate every outstanding reset token for this account.
     prisma.passwordResetToken.deleteMany({ where: { email: record.email } }),

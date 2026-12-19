@@ -6,6 +6,7 @@ import { claim, release, revealPayDetails } from "@/app/r/[slug]/actions";
 import {
   GUEST_NAME_MAX,
   GUEST_NOTE_MAX,
+  GUEST_CONTACT_MAX,
   KIND_COPY,
   kindTakesPost,
   remaining,
@@ -433,6 +434,23 @@ export function GuestItem({
                 }
                 className={field}
               />
+              {/* Clearly optional, and said what it is for: the family may
+                  write a thank-you, and this is the only use it is put to. */}
+              <div>
+                <input
+                  name="contact"
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  maxLength={GUEST_CONTACT_MAX}
+                  placeholder="Email for a thank-you (optional)"
+                  aria-describedby={`contact-why-${item.id}`}
+                  className={field}
+                />
+                <p id={`contact-why-${item.id}`} className="mt-1 prose-serif-xs text-muted">
+                  Only if you would like the family&rsquo;s thank-you by email. Used for nothing else.
+                </p>
+              </div>
               <div className="flex items-center gap-2">
                 <Submit label={copy.claim} />
                 <Pressable

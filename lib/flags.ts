@@ -102,6 +102,12 @@ export const FLAGS: FlagSpec[] = [
     fallback: true,
   },
   {
+    key: "remembrance",
+    label: "Remembrance days",
+    what: "After a loss, sends the two parents one gentle word on the original due date and on the anniversary of the loss. Turn it off to stop the next one going out without waiting for a deploy.",
+    fallback: true,
+  },
+  {
     key: "concerns",
     label: "Raising a concern",
     what: "Shows the way to write to us from Settings. Turn it off only if the queue is being flooded.",

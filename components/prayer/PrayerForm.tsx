@@ -1,18 +1,32 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { addPrayerRequest } from "@/app/prayer/actions";
 import { DraftTextarea } from "@/components/ui/DraftTextarea";
 
 export function PrayerForm({ general = false }: { general?: boolean }) {
   const formRef = useRef<HTMLFormElement>(null);
+  // Said in place, briefly (see EncouragementBox): shared, or not — and on a
+  // failure the words stay in the boxes instead of going to the error page.
+  const [said, setSaid] = useState<"sent" | "failed" | null>(null);
+  useEffect(() => {
+    if (said !== "sent") return;
+    const t = setTimeout(() => setSaid(null), 4000);
+    return () => clearTimeout(t);
+  }, [said]);
   return (
     <form
       ref={formRef}
       action={async (fd) => {
-        await addPrayerRequest(fd);
-        formRef.current?.reset();
+        setSaid(null);
+        try {
+          await addPrayerRequest(fd);
+          formRef.current?.reset();
+          setSaid("sent");
+        } catch {
+          setSaid("failed");
+        }
       }}
       className="space-y-3"
     >
@@ -33,7 +47,10 @@ export function PrayerForm({ general = false }: { general?: boolean }) {
         placeholder="Any detail you'd like to add (optional)"
         className="w-full resize-none rounded-lg border border-border bg-bg px-3.5 py-2.5 prose-serif-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
       />
-      <Submit general={general} />
+      <div className="flex flex-wrap items-center gap-3">
+        <Submit general={general} />
+        <Said said={said} sent="Shared with your circle." />
+      </div>
     </form>
   );
 }
@@ -48,5 +65,17 @@ function Submit({ general }: { general: boolean }) {
     >
       {pending ? "Sharing…" : general ? "Ask for support" : "Ask for prayer"}
     </button>
+  );
+}
+
+/** The one-line answer beside the button: sent, or not, and nothing lost. */
+function Said({ said, sent }: { said: "sent" | "failed" | null; sent: string }) {
+  return (
+    <span role="status" aria-live="polite" className="font-mono text-xs">
+      {said === "sent" && <span className="text-accent">{sent}</span>}
+      {said === "failed" && (
+        <span className="text-negative">That didn&rsquo;t go through. Your words are still here — try again?</span>
+      )}
+    </span>
   );
 }

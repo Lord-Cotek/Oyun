@@ -7,6 +7,10 @@ import { getActiveMembership } from "@/lib/data";
 import { logAccess, type LogAccess } from "@/lib/health-log-db";
 import { LABOUR_NOTE_MAX, cleanTapTime } from "@/lib/labour";
 import { tellDoulasLabour } from "@/lib/doula-labour";
+import { labourStarting } from "@/lib/doula-rules";
+import { notify } from "@/lib/notify";
+import { onceNotice, releaseOnce } from "@/lib/once-notice";
+import { localDay } from "@/lib/medication";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -58,6 +62,9 @@ export async function startContraction(at?: string): Promise<Result<{ id: string
   // Her doula, if she shares her contractions — only at the start of a
   // stretch. Never allowed to stop the timer.
   await tellDoulasLabour(a.journeyId, c.id, c.startedAt).catch(() => {});
+  // And the one beside her, at the start of a stretch: once a day, whichever
+  // phone pressed first. Never allowed to stop the timer either.
+  await tellHouseholdLabour(a, c.id, c.startedAt).catch(() => {});
   refresh();
   return { ok: true, id: c.id, startedAt: c.startedAt.toISOString() };
 }
@@ -111,4 +118,74 @@ export async function saveLabourNote(text: string): Promise<Result> {
   });
   refresh();
   return { ok: true };
+}
+
+/** "2027-02-10" where the person timing is: one labour, one notice. */
+function labourKey(a: LogAccess, at: Date): string {
+  return `labour:${a.journeyId}:${localDay(at, a.timeZone || "UTC")}`;
+}
+
+/**
+ * Labour has (perhaps) begun: tell her husband — or her, if he pressed it —
+ * that contractions are being timed. Only at the start of a stretch, the
+ * same rule her doula is told by, and once a day per person.
+ */
+async function tellHouseholdLabour(a: LogAccess, contractionId: string, startedAt: Date): Promise<void> {
+  const before = await prisma.contraction.findFirst({
+    where: { journeyId: a.journeyId, id: { not: contractionId }, startedAt: { lt: startedAt } },
+    orderBy: { startedAt: "desc" },
+    select: { startedAt: true },
+  });
+  if (!labourStarting(before?.startedAt, startedAt)) return;
+  const others = await prisma.membership.findMany({
+    where: { journeyId: a.journeyId, role: { in: ["MOTHER", "PARTNER"] }, userId: { not: a.userId } },
+    select: { userId: true },
+  });
+  const her = a.motherName.trim().split(/\s+/)[0] || "She";
+  for (const o of others) {
+    if (!(await onceNotice(o.userId, labourKey(a, startedAt)))) continue;
+    await notify({
+      userId: o.userId,
+      type: "labour",
+      title: a.isMother ? `${her} has started timing contractions.` : "Contractions are being timed.",
+      body: "Open the timer to follow along.",
+      href: "/health/birth/timer",
+      // Push and the bell, never email — as for her doula: labour is health.
+    });
+  }
+}
+
+/**
+ * "Ask my circle to pray": her choice, from the timer screen, and only hers
+ * or her husband's to make. The circle hears that labour has begun and is
+ * asked to pray — nothing about how far apart, nothing medical. Once a day.
+ */
+export async function askCircleToPray(): Promise<Result<{ told: number; already: boolean }>> {
+  const a = await access();
+  if (!a) return NOPE;
+  if (!a.journeyActive) return { ok: false, error: "This journey is no longer asking." };
+  const circle = await prisma.membership.findMany({
+    where: { journeyId: a.journeyId, role: { notIn: ["MOTHER", "PARTNER"] } },
+    select: { userId: true },
+  });
+  const her = a.motherName.trim().split(/\s+/)[0] || "She";
+  const key = `${labourKey(a, new Date())}:circle`;
+  let told = 0;
+  for (const m of circle) {
+    if (!(await onceNotice(m.userId, key))) continue;
+    try {
+      await notify({
+        userId: m.userId,
+        type: "labour",
+        title: `${her}'s labour has begun. Please pray.`,
+        body: "They asked their circle to pray for them now.",
+        plain: { title: `${her}'s labour has begun.`, body: "They asked their circle to keep them in mind now." },
+        href: "/journey",
+      });
+      told += 1;
+    } catch {
+      await releaseOnce(m.userId, key);
+    }
+  }
+  return { ok: true, told, already: told === 0 && circle.length > 0 };
 }

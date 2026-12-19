@@ -11,6 +11,7 @@ import { clinicianLine, normaliseCode, cleanField } from "@/lib/clinician";
 import { cleanEmail, confirmedAccountFor, inviteExpiry, inviteState, newInviteToken } from "@/lib/clinician-invite";
 import { sendClinicianInviteEmail } from "@/lib/email";
 import { cleanNote } from "@/lib/clinician-notes";
+import { testTitle } from "@/lib/doctor-tests";
 
 type Found = { ok: true; code: string; line: string; displayName: string } | { ok: false; error: string };
 type Result = { ok: boolean; error?: string };
@@ -258,7 +259,7 @@ export async function cancelClinicianInvite(inviteId: string): Promise<Result> {
 }
 
 /**
- * She answers her doctor, in a thread they started — see
+ * She answers her doctor, in a thread either of them started — see
  * lib/clinician-notes.ts. Only she replies (her partner reads), and only
  * while she still shares with that doctor: after that they could not read it.
  */
@@ -294,6 +295,64 @@ export async function replyToDoctor(input: { rootId: string; body: string }): Pr
     title: `${me.name?.trim() || "Your patient"} replied to your note.`,
     body: "Open her records to read it.",
     href: `/doctor/p/${root.link.id}?tab=notes`,
+    email: true,
+  });
+  revalidatePath("/health/doctor");
+  revalidatePath("/health/tests");
+  return { ok: true };
+}
+
+/**
+ * She starts a note to a doctor she shares with — in general, or about one
+ * of her tests. It used to be the doctor's alone to start a thread, which left
+ * her waiting to be asked before she could say anything. The same plumbing as
+ * a reply: the thread is hers and that doctor's, the doctor is told who wrote
+ * and never what, and her partner still only reads.
+ */
+export async function writeToDoctor(input: { linkId: string; checkId?: string | null; body: string }): Promise<Result> {
+  const me = await requireMother();
+  if (!me) return { ok: false, error: "Only the mother can write to her doctor." };
+  const body = cleanNote(input.body);
+  if (!body) return { ok: false, error: "Write your note first." };
+  const link = await prisma.clinicianLink.findFirst({
+    where: { id: String(input.linkId ?? "").slice(0, 64), journeyId: me.journeyId, endedAt: null },
+    select: { id: true, clinician: { select: { userId: true } } },
+  });
+  if (!link) return { ok: false, error: "You no longer share with this doctor, so they could not read it." };
+  let checkId: string | null = null;
+  let checkTitle: string | null = null;
+  if (input.checkId) {
+    const check = await prisma.prenatalCheck.findFirst({
+      where: { id: String(input.checkId).slice(0, 64), journeyId: me.journeyId },
+      select: { id: true, title: true, key: true },
+    });
+    if (!check) return { ok: false, error: "That test is no longer on your list." };
+    checkId = check.id;
+    checkTitle = testTitle(check);
+  }
+  if (!(await allowAll([[`cnote:${me.userId}`, 40, HOUR], [`cnote-day:${me.userId}`, 300, 24 * HOUR]]))) {
+    return { ok: false, error: "That is a lot of notes in a short while. Please try again later." };
+  }
+  await prisma.clinicianNote.create({
+    data: {
+      journeyId: me.journeyId,
+      linkId: link.id,
+      rootId: null,
+      checkId,
+      checkTitle,
+      authorId: me.userId,
+      byClinician: false,
+      authorName: me.name?.trim() || "Your patient",
+      body,
+    },
+  });
+  await notify({
+    userId: link.clinician.userId,
+    type: "health_shared",
+    // Who, never what — the doctor reads it in Oyun (lib/clinician-notes.ts, rule 6).
+    title: `${me.name?.trim() || "Your patient"} sent you a note.`,
+    body: "Open her records to read it.",
+    href: `/doctor/p/${link.id}?tab=notes`,
     email: true,
   });
   revalidatePath("/health/doctor");

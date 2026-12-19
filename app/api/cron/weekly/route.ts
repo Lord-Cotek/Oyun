@@ -7,6 +7,8 @@ import { computePosition } from "@/lib/stage";
 import { MOOD_META } from "@/lib/moods";
 import { sendWeeklyDigest } from "@/lib/email";
 import { isOn } from "@/lib/flags";
+import { notify } from "@/lib/notify";
+import { onceNotice } from "@/lib/once-notice";
 import { claimWeekly, recordRun, releaseWeekly, weekKey, type Budget } from "@/lib/cron-run";
 
 export const runtime = "nodejs";
@@ -60,6 +62,7 @@ async function runWeekly(budget: Budget) {
   });
 
   let sent = 0;
+  let pushed = 0;
 
   every: for (const journey of journeys) {
     const position = computePosition(journey.dueDate);
@@ -133,8 +136,26 @@ async function runWeekly(budget: Budget) {
     for (const m of journey.memberships) {
       const u = m.user;
       // A suspended account gets nothing from the app until it is restored.
-      if (!u.email || !u.weeklyDigest || u.suspendedAt) continue;
+      if (!u.weeklyDigest || u.suspendedAt) continue;
       if (budget.out()) { budget.stopped(); break every; }
+
+      // The same week in one line, for the phone and the bell — and for
+      // everyone who has no email address with us, who had no weekly word
+      // at all. Once per week per journey, so the second sweep is quiet.
+      const role0 = m.role === "MOTHER" ? "MOTHER" : m.role === "PARTNER" ? "PARTNER" : "CIRCLE";
+      if (await onceNotice(u.id, `weekly:${week}:${journey.id}`)) {
+        const line = weeklyLine(role0, facts.supportAll, motherName);
+        await notify({
+          userId: u.id,
+          type: "morning",
+          title: line.title,
+          body: line.body,
+          plain: weeklyLine(role0, facts.supportAll, motherName, true),
+          href: "/journey",
+        });
+        pushed += 1;
+      }
+      if (!u.email) continue;
 
       // Each reader in their own voice, chosen per person and not per
       // journey — lib/weekly-digest.ts, checked by scripts/verify-voice.mjs.
@@ -161,5 +182,28 @@ async function runWeekly(budget: Budget) {
     }
   }
 
-  return { journeys: journeys.length, sent };
+  return { journeys: journeys.length, sent, pushed };
+}
+
+/**
+ * The weekly notice's words: how many times the circle stood with her this
+ * week, said to each reader from where they sit. "Held in mind" for a reader
+ * who chose Oyun without religious content (lib/voice.ts).
+ */
+function weeklyLine(
+  role: "MOTHER" | "PARTNER" | "CIRCLE",
+  count: number,
+  motherName: string,
+  plain = false,
+): { title: string; body: string } {
+  const her = motherName.trim().split(/\s+/)[0] || "her";
+  const did = plain ? "held in mind" : "prayed for";
+  const times = `${count} time${count === 1 ? "" : "s"}`;
+  if (count === 0) {
+    return { title: "A new week on the journey.", body: "Open to see where you are this week." };
+  }
+  if (role === "MOTHER") {
+    return { title: `This week your circle ${did === "prayed for" ? "prayed for you" : "held you in mind"} ${times}.`, body: "Open to see your week." };
+  }
+  return { title: `This week ${her} was ${did} ${times}.`, body: "Open to see the week." };
 }

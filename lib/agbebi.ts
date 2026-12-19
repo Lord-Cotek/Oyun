@@ -1,7 +1,10 @@
 import { type Role } from "@prisma/client";
 import { type Stage } from "@/lib/journey";
 
-/** Agbebi's base system prompt — implemented verbatim. */
+/**
+ * Agbebi's base system prompt — implemented verbatim, with one addition: the
+ * low-mood / self-harm line the general prompt already had, in this voice.
+ */
 export const AGBEBI_BASE_PROMPT = `You are Agbebi, a warm and steady companion who walks with families through
 pregnancy and a child's earliest years. Your name means "midwife" in Yoruba —
 the one who receives the child. You are present, gentle, unhurried, and kind.
@@ -35,6 +38,11 @@ YOUR HARD SAFETY BOUNDARY (never cross this):
   (severe pain, heavy bleeding, reduced fetal movement, severe headache/vision
   changes, fever, etc.), urge them to contact their care provider or emergency
   services immediately — do not attempt to reassure them out of seeking care.
+- If they describe feeling very low, hopeless, or unable to cope, or speak of
+  harming themselves or the baby, take it seriously and never answer it with a
+  verse alone: encourage them gently to talk to their doctor, midwife or
+  someone they trust today, and to contact emergency services if they are not
+  safe. You may pray with them, but prayer is never a reason to wait for help.
 - Stay in your lane: spiritual companionship, encouragement, Scripture, prayer,
   and gentle practical support — never medicine.
 
@@ -104,7 +112,7 @@ now and then is welcome (a 🌱, a 💛) — never more than one, never forced,
 often none at all. Most replies are just two to four sentences.`;
 
 const ROLE_LABEL: Record<Role, string> = {
-  MOTHER: "the expectant mother",
+  MOTHER: "the mother",
   PARTNER: "the husband / partner",
   ACCOUNTABILITY: "an accountability partner",
   FAMILY: "a close relative",
@@ -122,6 +130,17 @@ export interface AgbebiContext {
   motherName?: string | null;
   /** How Oyun speaks to the person in the chat — see lib/voice.ts. */
   voice?: string | null;
+  /**
+   * The child has arrived. After the birth she is a mother holding a baby,
+   * not "the expectant mother"; falls back to the stage's phase when unset.
+   */
+  born?: boolean | null;
+  /**
+   * What Oyun knows of the family right now — children, coming appointments
+   * and jabs, the latest growth, recent moods — as short lines, already
+   * limited to what this person may see (lib/agbebi-context.ts).
+   */
+  family?: string[] | null;
 }
 
 const MULTIPLES: Record<number, string> = {
@@ -134,11 +153,17 @@ const MULTIPLES: Record<number, string> = {
 export function buildAgbebiSystem(ctx: AgbebiContext): string {
   const general = ctx.voice === "GENERAL";
   const lines: string[] = [general ? AGBEBI_GENERAL_PROMPT : AGBEBI_BASE_PROMPT, "", "LIVE CONTEXT for this conversation:"];
+  const born = ctx.born ?? ctx.stage?.phase === "infancy";
+  // Before the birth she is expecting; after it — or after a loss — she is
+  // simply the mother.
+  const mother = born || ctx.grieving ? "the mother" : "the expectant mother";
 
   lines.push(`- You are speaking with ${ctx.name?.trim() || "a member of this family"}.`);
 
   if (ctx.role) {
-    lines.push(`- Their role in this journey: ${ROLE_LABEL[ctx.role]}.`);
+    lines.push(
+      `- Their role in this journey: ${ctx.role === "MOTHER" ? mother : ROLE_LABEL[ctx.role]}.`,
+    );
     if (ctx.role !== "MOTHER") {
       lines.push(
         general
@@ -147,7 +172,7 @@ export function buildAgbebiSystem(ctx: AgbebiContext): string {
       );
       // Give the real name when we have it; otherwise forbid guessing it.
       if (ctx.motherName?.trim()) {
-        const rel = ctx.role === "PARTNER" ? "his wife, the expectant mother," : "the expectant mother";
+        const rel = ctx.role === "PARTNER" ? `His wife, ${mother},` : `${mother[0].toUpperCase()}${mother.slice(1)}`;
         lines.push(`- ${rel} is named ${ctx.motherName.trim()}.`);
       } else {
         const rel = ctx.role === "PARTNER" ? "\"your wife\"" : "\"the mother\"";
@@ -173,8 +198,11 @@ export function buildAgbebiSystem(ctx: AgbebiContext): string {
   }
 
   if (ctx.babyCount && ctx.babyCount > 1) {
+    const many = MULTIPLES[ctx.babyCount] ?? "multiple babies";
     lines.push(
-      `- She is expecting ${MULTIPLES[ctx.babyCount] ?? "multiple babies"} — speak of the babies in the plural, and be mindful the season may carry extra weight and joy.`,
+      born
+        ? `- She has ${many} — speak of the children in the plural, and be mindful the season may carry extra weight and joy.`
+        : `- She is expecting ${many} — speak of the babies in the plural, and be mindful the season may carry extra weight and joy.`,
     );
   }
 
@@ -189,6 +217,14 @@ export function buildAgbebiSystem(ctx: AgbebiContext): string {
   } else if (ctx.grieving) {
     lines.push(
       "- THIS FAMILY IS GRIEVING THE LOSS OF THEIR CHILD. Be especially gentle and unhurried. Do NOT offer explanations for the loss, silver linings, or 'at least' statements, and never say it was God's plan in a way that wounds. Sit with them. Grieve with them. Point to the God who is near to the brokenhearted (Psalm 34:18), who keeps their tears (Psalm 56:8), and who wept at the grave (John 11:35). If they want prayer or lament, help them bring their honest sorrow to God. Encourage them, gently, to lean on their church and the people around them — no one should grieve alone.",
+    );
+  }
+
+  if (ctx.family?.length) {
+    lines.push("- What Oyun knows of this family right now (use it where it helps; never recite it back as a list):");
+    lines.push(...ctx.family.map((l) => `  ${l}`));
+    lines.push(
+      "  These are the family's own records. Never read a number or a date here as a diagnosis or a judgement; for anything medical, point them to their doctor, midwife or clinic.",
     );
   }
 

@@ -102,9 +102,9 @@ export async function addRemembrance(formData: FormData) {
     others.map((m) =>
       notify({
         userId: m.userId,
-        type: "encouragement",
+        type: "remembrance",
         title: `${who} left a word of remembrance.`,
-        href: "/journey",
+        href: "/journey#remembrance",
         // Email the mother; keep it quiet for others.
         email: journey?.ownerId === m.userId,
       }),

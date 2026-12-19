@@ -7,6 +7,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveMembership } from "@/lib/data";
 import { attachFiles, deleteFiles, logAccess, type LogAccess } from "@/lib/health-log-db";
+import { notify } from "@/lib/notify";
+import { onceNotice } from "@/lib/once-notice";
 import { DEFAULT_TARGETS, cleanReading, dayContext, dayIn, evaluate, readTargets, type TargetKey, type Verdict } from "@/lib/health-log";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -108,7 +110,35 @@ export async function saveReading(input: Record<string, unknown> & { id?: string
   }
   await attachFiles(a.journeyId, a.userId, "reading", id, input.fileIds ?? []);
   refresh();
-  return { ok: true, id, verdict: await verdictFor(a, id) };
+  const verdict = await verdictFor(a, id);
+  if (verdict.level === "urgent") await tellPartnerUrgent(a, id).catch(() => {});
+  return { ok: true, id, verdict };
+}
+
+/**
+ * She saved a reading that needs care today, and her log is shared with her
+ * husband: he is told, once for that reading, with no figure and no symptom
+ * — only that something needs care today and where to look. The urgent panel
+ * she already sees is what tells her what to do. Never email: health stays
+ * out of the mail provider's hands.
+ */
+async function tellPartnerUrgent(a: LogAccess, readingId: string): Promise<void> {
+  if (!a.isMother || a.audience !== "HOUSEHOLD") return;
+  const partners = await prisma.membership.findMany({
+    where: { journeyId: a.journeyId, role: "PARTNER", userId: { not: a.userId } },
+    select: { userId: true },
+  });
+  const her = a.motherName.trim().split(/\s+/)[0] || "She";
+  for (const p of partners) {
+    if (!(await onceNotice(p.userId, `urgent:${readingId}`))) continue;
+    await notify({
+      userId: p.userId,
+      type: "urgent_reading",
+      title: `${her} logged a reading that needs care today.`,
+      body: "Open her log to see it, and be with her.",
+      href: "/health/log",
+    });
+  }
 }
 
 /**

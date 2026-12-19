@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { OyunMark } from "@/components/ui/OyunMark";
-import { detectCrisis, type CrisisKind } from "@/lib/crisis";
+import { detectCrisis, moreUrgent, type CrisisKind } from "@/lib/crisis";
 import { isGuestRoute } from "@/lib/assistant-routes";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -88,6 +88,9 @@ export function AssistantChat() {
   const [streaming, setStreaming] = useState(false);
   const [ctx, setCtx] = useState<Ctx | null>(null);
   const [crisis, setCrisis] = useState<CrisisKind>(null);
+  // The conversation is kept (app/api/agbebi/history): read once on opening.
+  const [historyRead, setHistoryRead] = useState(false);
+  const [afresh, setAfresh] = useState<"idle" | "sure">("idle");
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -98,6 +101,30 @@ export function AssistantChat() {
         .catch(() => setCtx({ authenticated: false }));
     }
   }, [open, ctx]);
+
+  useEffect(() => {
+    if (!open || historyRead || !ctx?.authenticated) return;
+    setHistoryRead(true);
+    fetch("/api/agbebi/history", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : { messages: [] }))
+      .then((d: { messages?: Msg[] }) => {
+        // Only into an empty chat: never over something typed meanwhile.
+        if (d.messages?.length) setMessages((m) => (m.length ? m : d.messages!));
+      })
+      .catch(() => {});
+  }, [open, historyRead, ctx]);
+
+  /** "Start afresh": this person's kept conversation, gone — after a second tap. */
+  const startAfresh = useCallback(async () => {
+    if (afresh === "idle") {
+      setAfresh("sure");
+      setTimeout(() => setAfresh("idle"), 4000);
+      return;
+    }
+    setAfresh("idle");
+    const res = await fetch("/api/agbebi/history", { method: "DELETE" }).catch(() => null);
+    if (res?.ok) setMessages([]);
+  }, [afresh]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
@@ -121,7 +148,9 @@ export function AssistantChat() {
     if (!text || streaming || signedOut) return;
 
     const detected = detectCrisis(text);
-    if (detected) setCrisis(detected);
+    // A later, milder message must not swap "talk to someone now" for a
+    // gentler banner that is still showing — keep the more urgent one.
+    if (detected) setCrisis((cur) => (moreUrgent(detected, cur) ? detected : cur));
 
     const next: Msg[] = [...messages, { role: "user", content: text }];
     setMessages(next);
@@ -184,10 +213,20 @@ export function AssistantChat() {
         >
           <header className="flex items-center gap-3 border-b border-border px-4 py-3">
             <OyunMark size={26} title="Agbebi" />
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="font-serif text-lg leading-tight text-ink">{greeting}</p>
               <p className="truncate font-mono text-xs text-muted">{subgreeting}</p>
             </div>
+            {!signedOut && messages.length > 0 && !streaming && (
+              <button
+                type="button"
+                onClick={() => void startAfresh()}
+                className="tap shrink-0 font-mono text-[0.6875rem] text-muted underline underline-offset-4 hover:text-ink"
+                aria-label={afresh === "sure" ? "Tap again to clear this conversation" : "Start afresh: clear this conversation"}
+              >
+                {afresh === "sure" ? "Sure?" : "Start afresh"}
+              </button>
+            )}
           </header>
 
           {crisis && <CrisisBanner kind={crisis} general={general} onDismiss={() => setCrisis(null)} />}
@@ -378,6 +417,65 @@ function TypingDots() {
   );
 }
 
+/**
+ * What the banner says for each tripwire in lib/crisis.ts.
+ *
+ * The words never promise secrecy — Oyun cannot know who else reads this
+ * phone, and a helpline's own rules are theirs to explain. They point to a
+ * person now, the local emergency number (we do not know which country she
+ * is in, so we do not name one), and /health/when-to-call.
+ */
+function bannerWords(kind: Exclude<CrisisKind, null>, general: boolean) {
+  switch (kind) {
+    case "selfharm":
+      return {
+        eyebrow: "Please talk to someone now",
+        body: "What you've written matters, and you matter. Please tell someone you trust right now — a partner, a friend, family — and call your doctor, midwife or a crisis line today. If you might act on these thoughts, or are not safe, call your local emergency number now.",
+        tail: general
+          ? "I'm here with you, but you need a person beside you."
+          : "I'm here to pray with you, but you need a person beside you.",
+      };
+    case "harmbaby":
+      return {
+        eyebrow: "Please talk to someone now",
+        body: "Thank you for saying it — that takes courage, and having these thoughts does not make you a bad parent. If you feel you might act on them, put the baby down somewhere safe, like the cot, step away, and call your local emergency number. Then tell someone you trust and your doctor, midwife or health visitor today.",
+        tail: "You do not have to carry this on your own.",
+      };
+    case "infant":
+      return {
+        eyebrow: "Get help for your baby now",
+        body: "If your baby is not breathing, is blue or grey, is fitting, is floppy or won't wake, call your local emergency number now — don't wait for a reply here. A newborn with a fever, or a baby who is choking, needs help straight away too.",
+        tail: "I can't take the place of the people who can see your baby.",
+      };
+    case "lowmood":
+      return {
+        eyebrow: "You are not alone",
+        body: "What you're feeling is real and common, especially after a birth, and it can get better with help. Please tell someone you trust today, and speak to your midwife, health visitor or doctor this week. If you ever feel you might harm yourself or the baby, call your local emergency number.",
+        tail: general
+          ? "I'm here with you, but please don't carry this alone."
+          : "I'm here to pray with you, but please don't carry this alone.",
+      };
+    case "loss":
+      return {
+        eyebrow: "You are not alone",
+        body: general
+          ? "I am so sorry. Please reach out to your doctor or midwife, and lean on the people who love you."
+          : "I am so sorry. God is near to the brokenhearted (Psalm 34:18). Please reach out to your doctor or midwife, and lean on your church family.",
+        tail: general
+          ? "I can sit with you, but you should not carry this alone."
+          : "I can sit with you and pray, but you should not carry this alone.",
+      };
+    default:
+      return {
+        eyebrow: "Please reach for care",
+        body: "What you're describing may need care right away. Please contact your doctor, midwife, or emergency services now — don't wait.",
+        tail: general
+          ? "I'm here with you, but I can't take the place of your care provider."
+          : "I'm here to pray with you, but I can't take the place of your care provider.",
+      };
+  }
+}
+
 function CrisisBanner({
   kind,
   onDismiss,
@@ -388,34 +486,33 @@ function CrisisBanner({
   /** Without religious content — see lib/voice.ts. */
   general?: boolean;
 }) {
-  const isLoss = kind === "loss";
+  if (!kind) return null;
+  const words = bannerWords(kind, general);
+  // The loss banner is about grief, not a sign to watch for.
+  const showSigns = kind !== "loss";
   return (
-    <div className="border-b border-accent2/40 bg-accent2/10 px-4 py-3">
-      <p className="eyebrow mb-1 text-accent2">
-        {isLoss ? "You are not alone" : "Please reach for care"}
-      </p>
+    <div role="alert" className="border-b border-accent2/40 bg-accent2/10 px-4 py-3">
+      <p className="eyebrow mb-1 text-accent2">{words.eyebrow}</p>
       <p className="font-mono text-xs leading-relaxed text-ink">
-        {isLoss ? (
-          <>
-            {general
-              ? "I am so sorry. Please reach out to your doctor or midwife, and lean on the people who love you. I can sit with you, but you should not carry this alone."
-              : "I am so sorry. God is near to the brokenhearted (Psalm 34:18). Please reach out to your doctor or midwife, and lean on your church family. I can sit with you and pray, but you should not carry this alone."}
-          </>
-        ) : (
-          <>
-            What you're describing may need care right away. Please contact your
-            doctor, midwife, or emergency services now — don&rsquo;t wait.{" "}
-            {general ? "I'm here with you" : "I'm here to pray with you"}, but I can&rsquo;t take the place of your care provider.
-          </>
-        )}
+        {words.body} {words.tail}
       </p>
-      <button
-        type="button"
-        onClick={onDismiss}
-        className="tap mt-2 font-mono text-xs text-muted underline underline-offset-2 hover:text-ink"
-      >
-        Dismiss
-      </button>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+        {showSigns && (
+          <Link
+            href="/health/when-to-call"
+            className="tap font-mono text-xs text-ink underline underline-offset-2"
+          >
+            When to call &rarr;
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={onDismiss}
+          className="tap font-mono text-xs text-muted underline underline-offset-2 hover:text-ink"
+        >
+          Dismiss
+        </button>
+      </div>
     </div>
   );
 }

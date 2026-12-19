@@ -2,11 +2,13 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { getActiveMembership } from "@/lib/data";
 import { notify } from "@/lib/notify";
 import { prayerPath } from "@/lib/open-item";
+import { PRAYER_WORD_MAX } from "@/lib/prayer-wall-words";
 
 async function requireMember() {
   const session = await auth();
@@ -61,12 +63,37 @@ export async function prayForRequest(requestId: string) {
   });
   if (!req) return;
 
-  await prisma.prayerPray.upsert({
+  // Saved silently until now: whoever asked never knew anyone had prayed.
+  // Told once per person — a second hold on the same request finds the row
+  // already there and says nothing.
+  const already = await prisma.prayerPray.findUnique({
     where: { requestId_userId: { requestId, userId } },
-    create: { requestId, userId },
-    update: {},
+    select: { id: true },
   });
+  if (!already) {
+    await prisma.prayerPray
+      .create({ data: { requestId, userId } })
+      .catch(() => null); // a double tap racing itself: the other one won
+    const [full, me] = await Promise.all([
+      prisma.prayerRequest.findUnique({ where: { id: requestId }, select: { authorId: true, title: true } }),
+      prisma.user.findUnique({ where: { id: userId }, select: { name: true, voice: true } }),
+    ]);
+    if (full && full.authorId !== userId) {
+      const who = me?.name?.trim().split(/\s+/)[0] || "Someone in your circle";
+      // What they did, truthfully: "Hold to send love" is not a prayer.
+      const held = me?.voice === "GENERAL";
+      await notify({
+        userId: full.authorId,
+        type: "prayer",
+        title: held ? `${who} is holding your request in mind.` : `${who} prayed for your request.`,
+        body: full.title,
+        plain: { title: `${who} is holding your request in mind.`, body: full.title },
+        href: prayerPath(requestId),
+      });
+    }
+  }
   revalidatePath("/prayer");
+  revalidatePath(`/prayer/${requestId}`);
   revalidatePath("/journey");
 }
 
@@ -86,25 +113,49 @@ export async function markAnswered(formData: FormData) {
     data: { answeredAt: new Date() },
   });
 
-  // Celebrate with the circle.
-  const others = await prisma.membership.findMany({
-    where: { journeyId, userId: { not: userId } },
-    select: { userId: true },
-  });
-  await Promise.all(
-    others.map((m) =>
+  // Celebrate with the circle. Those who prayed for it hear it as theirs
+  // ("the request you prayed for"), once; everyone else gets the general
+  // word. Never both to the same person.
+  const [others, prayed] = await Promise.all([
+    prisma.membership.findMany({
+      where: { journeyId, userId: { not: userId } },
+      select: { userId: true },
+    }),
+    prisma.prayerPray.findMany({
+      where: { requestId, userId: { not: userId } },
+      select: { userId: true },
+    }),
+  ]);
+  const prayedIds = new Set(prayed.map((p) => p.userId));
+  await Promise.all([
+    ...[...prayedIds].map((id) =>
       notify({
-        userId: m.userId,
-        type: "encouragement",
-        title: `Answered prayer: ${req.title}`,
+        userId: id,
+        type: "prayer_answered",
+        title: `The request you prayed for is answered: ${req.title}`,
         body: "Give thanks — God has heard.",
-        plain: { title: `Good news: ${req.title}`, body: "Marked as resolved — worth remembering together." },
+        plain: { title: `Good news on a request you held: ${req.title}`, body: "Marked as resolved — worth remembering together." },
         href: prayerPath(req.id),
       }),
     ),
-  );
+    ...others
+      .filter((m) => !prayedIds.has(m.userId))
+      .map((m) =>
+        notify({
+          userId: m.userId,
+          type: "encouragement",
+          title: `Answered prayer: ${req.title}`,
+          body: "Give thanks — God has heard.",
+          plain: { title: `Good news: ${req.title}`, body: "Marked as resolved — worth remembering together." },
+          href: prayerPath(req.id),
+        }),
+      ),
+  ]);
 
   revalidatePath("/prayer");
+  // Its own page (a notice opens it) and the journey's prayer summary too.
+  revalidatePath(`/prayer/${requestId}`);
+  revalidatePath("/journey");
 }
 
 export async function deletePrayerRequest(formData: FormData) {
@@ -118,6 +169,14 @@ export async function deletePrayerRequest(formData: FormData) {
   if (req.authorId !== userId && role !== "MOTHER") return;
   await prisma.prayerRequest.delete({ where: { id: requestId } });
   revalidatePath("/prayer");
+  revalidatePath(`/prayer/${requestId}`);
+  revalidatePath("/journey");
+  // Deleted from its own page: that page is now a 404, so go to the wall.
+  // The card does not say where it is, so the page it was sent from does.
+  const from = headers().get("referer") ?? "";
+  if (formData.get("from") === "detail" || from.includes(`/prayer/${requestId}`)) {
+    redirect("/prayer");
+  }
 }
 
 /** The asker's own words, changed by the asker. */
@@ -133,5 +192,80 @@ export async function editPrayerRequest(formData: FormData): Promise<{ ok: true 
   if (r.count === 0) return { ok: false, error: "Only whoever asked can change it." };
   revalidatePath("/prayer");
   revalidatePath(`/prayer/${id}`);
+  return { ok: true };
+}
+
+/**
+ * A short word on a request, or — from whoever asked — news of it.
+ *
+ * The wall could hold a request and a count and nothing else, so "the scan
+ * went well" had nowhere to go but a new request. A WORD tells the asker;
+ * an UPDATE from the asker tells everyone who prayed for it.
+ */
+export async function addPrayerUpdate(
+  formData: FormData,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { userId, journeyId } = await requireMember();
+  const requestId = String(formData.get("requestId") ?? "").slice(0, 40);
+  const text = String(formData.get("text") ?? "").trim();
+  if (!text) return { ok: false, error: "Write a few words first." };
+  if (text.length > PRAYER_WORD_MAX) return { ok: false, error: "Keep it short — a line or two." };
+
+  const req = await prisma.prayerRequest.findFirst({
+    where: { id: requestId, journeyId },
+    select: { id: true, authorId: true, title: true },
+  });
+  if (!req) return { ok: false, error: "That request is no longer here." };
+  const kind = req.authorId === userId ? "UPDATE" : "WORD";
+
+  const made = await prisma.prayerUpdate.create({ data: { requestId, userId, kind, text } });
+
+  const me = await prisma.user.findUnique({ where: { id: userId }, select: { name: true } });
+  const who = me?.name?.trim().split(/\s+/)[0] || "Someone in your circle";
+  const preview = text.length > 140 ? `${text.slice(0, 140)}…` : text;
+  const href = `${prayerPath(requestId)}#update-${made.id}`;
+  if (kind === "WORD") {
+    await notify({
+      userId: req.authorId,
+      type: "prayer_update",
+      title: `${who} wrote on your request: ${req.title}`,
+      body: preview,
+      href,
+    });
+  } else {
+    const prayed = await prisma.prayerPray.findMany({
+      where: { requestId, userId: { not: userId } },
+      select: { userId: true },
+    });
+    await Promise.all(
+      prayed.map((p) =>
+        notify({
+          userId: p.userId,
+          type: "prayer_update",
+          title: `News from ${who} on a request you prayed for: ${req.title}`,
+          body: preview,
+          plain: { title: `News from ${who} on a request you held: ${req.title}`, body: preview },
+          href,
+        }),
+      ),
+    );
+  }
+
+  revalidatePath(`/prayer/${requestId}`);
+  revalidatePath("/prayer");
+  return { ok: true };
+}
+
+/** Take back your own word or update. Nobody else's. */
+export async function deletePrayerUpdate(id: string): Promise<{ ok: boolean }> {
+  const { userId, journeyId } = await requireMember();
+  const row = await prisma.prayerUpdate.findFirst({
+    where: { id: String(id).slice(0, 40), userId, request: { journeyId } },
+    select: { id: true, requestId: true },
+  });
+  if (!row) return { ok: false };
+  await prisma.prayerUpdate.delete({ where: { id: row.id } });
+  revalidatePath(`/prayer/${row.requestId}`);
+  revalidatePath("/prayer");
   return { ok: true };
 }

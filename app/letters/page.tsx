@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getActiveMembership, getCoupleLetters, getBabyLetters } from "@/lib/data";
+import { getActiveMembership, getCoupleLetters, getBabyLetters, type BabyLetter } from "@/lib/data";
+import { getReactionsFor } from "@/lib/reactions";
+import { getRepliesFor } from "@/lib/letter-replies";
+import { stillSealed } from "@/lib/letters-seal";
 import { HOUSEHOLD_ROLES, isHousehold } from "@/lib/roles";
 import { babyWords } from "@/lib/babies";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -23,10 +26,15 @@ export default async function LettersPage() {
   if (!session?.user?.id) redirect("/sign-in?callbackUrl=/letters");
   const active = await getActiveMembership(session.user.id);
   if (!active) redirect("/onboarding");
-  // Letters are for the mother and the one beside her — not the wider circle.
-  if (!isHousehold(active.role)) redirect("/journey");
-
+  // Letters are for the mother and the one beside her. The circle comes in
+  // only to write to the baby, once the parents have opened the children's
+  // pages to them — and reads only what they wrote (lib/letter-access.ts).
   const { journey } = active;
+  if (!isHousehold(active.role)) {
+    if (!journey.circleSeesChild) redirect("/journey");
+    return <CircleLetters userId={session.user.id} journeyId={journey.id} babyCount={journey.babyCount} babyName={journey.babyName} />;
+  }
+
   /**
    * The OTHER one of the two — not the owner of the journey.
    *
@@ -123,6 +131,75 @@ export default async function LettersPage() {
                   babies={babies}
                 />
               }
+            />
+          </Card>
+        </div>
+      </main>
+    </>
+  );
+}
+
+/**
+ * The circle's letters to the baby: their own, and a place to write one.
+ * Built here rather than through getBabyLetters so that nobody else's letter
+ * is ever fetched for them, not even to be filtered out.
+ */
+async function CircleLetters({
+  userId,
+  journeyId,
+  babyCount,
+  babyName,
+}: {
+  userId: string;
+  journeyId: string;
+  babyCount: number;
+  babyName: string | null;
+}) {
+  const bw = babyWords(babyCount, babyName);
+  const [rows, babies] = await Promise.all([
+    prisma.letter.findMany({
+      where: { journeyId, toBaby: true, authorId: userId },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      include: { author: { select: { name: true } }, child: { select: { id: true, name: true } } },
+    }),
+    prisma.child.findMany({ where: { journeyId }, select: { id: true, name: true }, orderBy: { createdAt: "asc" } }),
+  ]);
+  const ids = rows.map((l) => l.id);
+  const [reactions, replies] = await Promise.all([getReactionsFor("LETTER", ids, userId), getRepliesFor(ids)]);
+  const letters: BabyLetter[] = rows.map((l) => ({
+    id: l.id,
+    body: l.body,
+    // Their own letters: never sealed to them, whatever the day.
+    sealed: false,
+    openOn: l.openOn ? l.openOn.toISOString() : null,
+    sealedForOthers: stillSealed(l.openOn),
+    createdAt: l.createdAt.toISOString(),
+    authorId: l.authorId,
+    authorName: l.author.name ?? null,
+    childId: l.child?.id ?? null,
+    childName: l.child?.name ?? null,
+    reactions: reactions[l.id] ?? { counts: {}, mine: [] },
+    replies: replies[l.id] ?? [],
+  }));
+
+  return (
+    <>
+      <SiteHeader active="letters" />
+      <main className="mx-auto max-w-3xl px-6 pb-10">
+        <PageHero
+          eyebrow="Letters"
+          title={`To the ${bw.noun}.`}
+          lede={`Write to the ${bw.littleOne} — a keepsake for the years ahead. The parents read what you write; nobody else in the circle does.`}
+        />
+        <div className="mt-8">
+          <Card className="p-8">
+            <BabyLetters
+              letters={letters}
+              viewerId={userId}
+              placeholder={`Dear ${bw.littleOne}…`}
+              toWhom={`to the ${bw.noun}`}
+              babies={babies}
             />
           </Card>
         </div>

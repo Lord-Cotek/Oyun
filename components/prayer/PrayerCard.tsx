@@ -7,6 +7,8 @@ import { HoldToPray } from "@/components/ui/HoldToPray";
 import { Reactions } from "@/components/Reactions";
 import { type ReactionData } from "@/lib/reaction-emojis";
 import { ConfirmButton } from "@/components/ui/Confirm";
+import Link from "next/link";
+import { prayerPath } from "@/lib/open-item";
 
 export type PrayerItem = {
   id: string;
@@ -24,6 +26,10 @@ export type PrayerItem = {
   /** The viewer asked it — the only one who may change its words. */
   mine?: boolean;
   reactions: ReactionData;
+  /** First names of everyone who prayed for it, in the order they did. */
+  prayedBy?: string[];
+  /** Words and updates on it, shown on its own page. */
+  updateCount?: number;
 };
 
 /** The same request in plain words — for a reader who chose Oyun without
@@ -50,7 +56,23 @@ function countLine(item: PrayerItem, general: boolean): string {
   return [praying > 0 ? ` · ${praying} praying` : "", held > 0 ? ` · ${held} thinking of you` : ""].join("");
 }
 
-export function PrayerCard({ item, general = false }: { item: PrayerItem; general?: boolean }) {
+/** "Ada, Tunde and 3 others" — names first, so it reads as people, not a count. */
+function namesLine(names: string[]): string {
+  if (names.length <= 3) return names.length === 2 ? `${names[0]} and ${names[1]}` : names.join(", ");
+  const rest = names.length - 2;
+  return `${names[0]}, ${names[1]} and ${rest} other${rest === 1 ? "" : "s"}`;
+}
+
+export function PrayerCard({
+  item,
+  general = false,
+  onItsPage = false,
+}: {
+  item: PrayerItem;
+  general?: boolean;
+  /** On /prayer/[id]: no link to itself, and the page shows the words below. */
+  onItsPage?: boolean;
+}) {
   const what = general ? "this request" : "this prayer request";
   return (
     <Card
@@ -76,6 +98,12 @@ export function PrayerCard({ item, general = false }: { item: PrayerItem; genera
             })}
             {countLine(item, general)}
           </p>
+          {item.prayedBy && item.prayedBy.length > 0 && (
+            <p className="mt-1.5 prose-serif-xs text-muted">
+              {general ? "Holding it: " : "Praying: "}
+              <span className="text-ink">{namesLine(item.prayedBy)}</span>
+            </p>
+          )}
         </div>
       </div>
 
@@ -94,6 +122,16 @@ export function PrayerCard({ item, general = false }: { item: PrayerItem; genera
             action={() => prayForRequest(item.id)}
             words={general ? PLAIN_HOLD : undefined}
           />
+        )}
+        {!onItsPage && (
+          <Link
+            href={prayerPath(item.id)}
+            className="tap font-mono text-xs text-accent underline-offset-2 hover:underline"
+          >
+            {item.updateCount
+              ? `${item.updateCount} word${item.updateCount === 1 ? "" : "s"} · open`
+              : "Add a word"}
+          </Link>
         )}
         {item.canManage && !item.answered && (
           <form action={markAnswered}>

@@ -40,6 +40,7 @@ import {
   resumePrayingFor,
   stopPrayingFor,
 } from "@/app/worship/praying-actions";
+import { tellPrayingFor } from "@/app/worship/tell-actions";
 
 export const metadata: Metadata = {
   title: "Family worship",
@@ -145,6 +146,24 @@ export default async function WorshipPage({
           ),
         ) : Promise.resolve([] as string[]),
   ]);
+  // "Let them know": who in this circle is on Oyun, so a name on the prayer
+  // list can be told in the app rather than only by message — as Ìdílé does.
+  const tellMembers = scope?.canKeep
+    ? (
+        await prisma.membership.findMany({
+          where: { journeyId: active.journey.id, userId: { not: session.user.id } },
+          select: { userId: true, user: { select: { name: true } } },
+          take: 200,
+        })
+      )
+        .map((m) => ({ userId: m.userId, name: m.user.name?.trim() || "Someone" }))
+        .sort((a, b) => a.name.localeCompare(b.name))
+    : [];
+  const myFirst = session.user.name?.trim().split(/\s+/)[0] || "Us";
+  // A journey has no house name; the family's surname stands in for one
+  // ("the Okafor family"), or plainly "and family" without one.
+  const ownerWords = (active.journey.owner?.name ?? "").trim().split(/\s+/).filter(Boolean);
+  const familyWord = ownerWords.length > 1 ? `the ${ownerWords[ownerWords.length - 1]} family` : "and family";
   const prayPoints = [
     ...openRequests.map((r) => r.title),
     ...weekAppointments.map(
@@ -468,6 +487,7 @@ export default async function WorshipPage({
               onStop={stopPrayingFor}
               onResume={resumePrayingFor}
               onRemove={removePrayingFor}
+              tell={scope.canKeep ? { members: tellMembers, sender: { first: myFirst, house: familyWord }, onTell: tellPrayingFor } : undefined}
             />
           </section>
         )}

@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getActiveMembership } from "@/lib/data";
+import { followToItsJourney } from "@/lib/journey-hop";
 import { loadOnePost } from "@/lib/feed-query";
 import { seesHouseholdOnly } from "@/lib/post-visibility";
 import { isHousehold } from "@/lib/roles";
@@ -87,6 +88,14 @@ export default async function OnePost({
   if (!session?.user?.id) redirect(`/sign-in?callbackUrl=/life/${params.id}`);
   const active = await getActiveMembership(session.user.id);
   if (!active) redirect("/onboarding");
+  // A notice from another of their journeys opens that journey first.
+  await followToItsJourney({
+    kind: "post",
+    id: params.id,
+    userId: session.user.id,
+    activeJourneyId: active.journey.id,
+    path: `/life/${params.id}`,
+  });
 
   const post = await loadOnePost(
     active.journey.id,

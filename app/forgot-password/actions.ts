@@ -4,6 +4,7 @@ import { randomBytes } from "node:crypto";
 import { HOUR, allowAll, callerIp } from "@/lib/rate-limit";
 import { prisma } from "@/lib/prisma";
 import { sendPasswordResetEmail } from "@/lib/email";
+import { hashResetToken } from "@/lib/reset-token";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 const TTL_MS = 60 * 60 * 1000; // 1 hour
@@ -39,7 +40,8 @@ export async function requestPasswordReset(
     await prisma.$transaction([
       prisma.passwordResetToken.deleteMany({ where: { email } }),
       prisma.passwordResetToken.create({
-        data: { email, token, expires: new Date(Date.now() + TTL_MS) },
+        // Only the hash is kept; the email carries the token itself.
+        data: { email, token: hashResetToken(token), expires: new Date(Date.now() + TTL_MS) },
       }),
     ]);
     const link = `${siteUrl}/reset-password?token=${token}`;
