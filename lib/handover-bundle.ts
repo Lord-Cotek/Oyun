@@ -43,6 +43,14 @@ export type HandoverLetter = {
   writtenAt: string;
   /** yyyy-mm-dd it opens, or null if it is already open. */
   opensOn: string | null;
+  /**
+   * Who wrote it, when it was not the parent making the move — the other
+   * parent, who is the bundle's `partner`. Absent or null: the one moving.
+   * Ìdílé files such a letter under that parent once they are in the family
+   * (lib/oyun-arrival.ts), and signs it with their name until then. Bundles
+   * from before this field simply have none.
+   */
+  writer?: HandoverPerson | null;
 };
 
 /**
@@ -187,7 +195,12 @@ export function parseBundle(raw: unknown): HandoverBundle | null {
       const body = str(l.body, 20000);
       const at = instant(l.writtenAt);
       if (!body || !at) return [];
-      return [{ childRef: childRef(l.childRef), body, writtenAt: at, opensOn: day(l.opensOn) }];
+      // A writer is only ever the partner named in this same bundle: any
+      // other address is dropped, and the letter counts as the mover's.
+      const w = l.writer && typeof l.writer === "object" ? (l.writer as Record<string, unknown>) : null;
+      const we = w ? email(w.email) : null;
+      const writer = we && partnerEmail && we === partnerEmail ? { name: str(w!.name, 80) ?? we, email: we } : null;
+      return [{ childRef: childRef(l.childRef), body, writtenAt: at, opensOn: day(l.opensOn), writer }];
     }),
     // One card per person at most: a child that is not in this bundle, or a
     // second card for the same person, is dropped.
