@@ -323,6 +323,7 @@ export async function setSharedWithCircle(share: boolean): Promise<Result> {
             title: `${r.hostName} have put together a registry.`,
             body: "Have a look when you have a moment — there is no hurry.",
             href: "/registry",
+            journeyId,
           }),
         ),
       );

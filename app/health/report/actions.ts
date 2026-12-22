@@ -72,6 +72,7 @@ export async function createReportLink(input: { from: string; to: string; withPh
         title: input.forPrinting ? `${who} opened your health report to print it` : `${who} made a doctor link to your health report`,
         body: "You can see it, and close it, under Health → Report.",
         href: "/health/report",
+        journeyId: a.journeyId,
       });
     }
   }
@@ -198,6 +199,7 @@ export async function emailReportToDoctor(input: {
         title: `${who} emailed your health report to ${email}`,
         body: `${attachments.length ? "With the PDF and spreadsheets attached. " : ""}You can see the link, and close it, under Health → Report.`,
         href: "/health/report",
+        journeyId: a.journeyId,
       });
     }
   }

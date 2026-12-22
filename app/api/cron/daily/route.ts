@@ -158,6 +158,7 @@ async function tellLettersOpening(now: Date, budget?: Budget) {
       id: true,
       createdAt: true,
       journeyId: true,
+      authorId: true,
       author: { select: { name: true } },
       child: { select: { name: true } },
       journey: { select: { status: true } },
@@ -174,17 +175,20 @@ async function tellLettersOpening(now: Date, budget?: Budget) {
     if (claimed.count === 0) continue;
     if (l.journey.status === "ACTIVE") {
       const keepers = await prisma.membership.findMany({
-        where: { journeyId: l.journeyId, role: { in: ["MOTHER", "PARTNER"] } },
+        // Not the one who sealed it: they know what it says and when it opens.
+        where: { journeyId: l.journeyId, role: { in: ["MOTHER", "PARTNER"] }, userId: { not: l.authorId } },
         select: { userId: true },
       });
       const who = l.author.name?.trim().split(/\s+/)[0] || "Someone";
       for (const k of keepers) {
         await notify({
           userId: k.userId,
-          type: "encouragement",
+          // A letter, with the diary switch like every other letter.
+          type: "letter",
           title: `A letter opens today${l.child?.name ? ` — to ${l.child.name}` : ""} ✉︎`,
           body: `${who} sealed it on ${l.createdAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.`,
           href: letterHref(l.id),
+          journeyId: l.journeyId,
         });
       }
       told += 1;

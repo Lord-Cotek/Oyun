@@ -97,6 +97,45 @@ function readEvent(formData: FormData) {
   };
 }
 
+/**
+ * Tell the rest of the house that a day changed — never the one who changed
+ * it, and never anyone a surprise is being kept from. The same test as
+ * reading the day (lib/surprise.ts), asked of each of them before they hear.
+ */
+async function tellTheHouse(
+  journeyId: string,
+  actorId: string,
+  event: { surprise: boolean; at: Date; createdById: string; planners?: { userId: string }[] },
+  title: (who: string) => string,
+  href: string,
+) {
+  try {
+    const [others, me] = await Promise.all([
+      prisma.membership.findMany({
+        where: { journeyId, userId: { not: actorId }, role: { in: HOUSEHOLD_ROLES } },
+        select: { userId: true },
+      }),
+      prisma.user.findUnique({ where: { id: actorId }, select: { name: true } }),
+    ]);
+    const who = me?.name?.trim().split(/\s+/)[0] || "Someone";
+    await Promise.allSettled(
+      others
+        .filter((m) => maySee(event, m.userId))
+        .map((m) =>
+          notify({
+            userId: m.userId,
+            type: "appointment",
+            title: title(who),
+            href,
+            journeyId,
+          }),
+        ),
+    );
+  } catch {
+    // The diary is changed whether or not anyone could be told.
+  }
+}
+
 export async function addEvent(formData: FormData): Promise<Result> {
   const who = await requireHouse();
   if (!who) return { ok: false, error: "This is the household's diary." };
@@ -134,7 +173,8 @@ export async function addEvent(formData: FormData): Promise<Result> {
       type: "appointment",
       title: `A day went in the diary: ${event.title}`,
       href: dayPath(event.id),
-    });
+      journeyId: who.journeyId,
+    }).catch(() => {});
   }
 
   revalidatePath("/appointments");
@@ -176,6 +216,15 @@ export async function editEvent(formData: FormData): Promise<Result> {
   if (moved) {
     await clearGuestLedger(id);
     await tellGuestsItMoved(id, e.title, when, e.where);
+    // The house too, as it stands now: a day just made a surprise is kept
+    // from the one it is for from this moment.
+    await tellTheHouse(
+      who.journeyId,
+      who.userId,
+      { ...existing, surprise: e.surprise, at: when.at },
+      (name) => `${name} moved ${e.title} to ${whenWords(when.at, when.hasTime, when.endsAt)}.`,
+      dayPath(id),
+    );
   }
 
   revalidatePath("/appointments");
@@ -193,6 +242,7 @@ export async function removeEvent(formData: FormData) {
   const standing = await prisma.journeyEvent.findFirst({
     where: { id, journeyId: who.journeyId },
     select: {
+      title: true,
       at: true,
       surprise: true,
       createdById: true,
@@ -206,7 +256,19 @@ export async function removeEvent(formData: FormData) {
   // cascades the invitation and every reply away with it.
   await tellGuestsItIsOff(id, who.journeyId);
   await clearGuestLedger(id);
-  await prisma.journeyEvent.deleteMany({ where: { id, journeyId: who.journeyId } });
+  const gone = await prisma.journeyEvent.deleteMany({ where: { id, journeyId: who.journeyId } });
+
+  // Only when this press is the one that removed it — a second tap finds
+  // nothing to delete and says nothing.
+  if (gone.count > 0) {
+    await tellTheHouse(
+      who.journeyId,
+      who.userId,
+      standing,
+      (name) => `${name} took ${standing.title} out of the diary.`,
+      "/appointments",
+    );
+  }
 
   revalidatePath("/appointments");
   revalidatePath("/journey");
@@ -946,7 +1008,16 @@ export async function settleOnDay(optionId: string): Promise<Result> {
           hostName: true,
           eventId: true,
           revokedAt: true,
-          event: { select: { title: true, where: true } },
+          settledAt: true,
+          event: {
+            select: {
+              title: true,
+              where: true,
+              surprise: true,
+              createdById: true,
+              planners: { select: { userId: true } },
+            },
+          },
           replies: { select: { id: true, name: true, email: true } },
         },
       },
@@ -1009,6 +1080,17 @@ export async function settleOnDay(optionId: string): Promise<Result> {
         // One address that will not take must not stop the rest being told.
       }
     }
+  }
+
+  // The house hears it once — settling the same day twice is not news.
+  if (!inv.settledAt) {
+    await tellTheHouse(
+      who.journeyId,
+      who.userId,
+      { ...inv.event, at: option.at },
+      () => `${inv.event.title} is settled: ${whenWords(option.at, option.hasTime, option.endsAt)}.`,
+      dayPath(inv.eventId),
+    );
   }
 
   revalidatePath("/appointments");
@@ -1202,7 +1284,8 @@ export async function letThemIn(
     title: `${askerName} has let you in on a surprise: ${event.title}`,
     body: "Nobody else can see it. Keep it that way.",
     href: dayPath(eventId),
-  });
+    journeyId: who.journeyId,
+  }).catch(() => {});
 
   revalidatePath("/appointments");
   revalidatePath("/journey");

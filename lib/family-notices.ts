@@ -141,6 +141,7 @@ async function jabsTomorrow(userId: string, journeyId: string, today: number): P
       title: `Tomorrow: ${firstName(jab.child.name) ?? "the baby"}'s ${jab.name}.`,
       body: "By the date on your list. If the clinic gave you another, change it on the child's page.",
       href: `/child/${jab.child.id}`,
+      journeyId,
     });
     // Bookkeeping for the household: when it was first said.
     await prisma.childJab.updateMany({ where: { id: jab.id, remindedAt: null }, data: { remindedAt: new Date() } });
@@ -175,6 +176,7 @@ async function monthDays(
         title: `${name} is one today! 🎂`,
         body: household ? "A whole year. Keep a photo or a letter for today." : "A whole year. Send them a word today.",
         href,
+        journeyId: j.id,
       });
     } else {
       await notify({
@@ -184,6 +186,7 @@ async function monthDays(
         body: household ? "Keep a first, a photo or a letter for today." : "Thank God with them for every one of these months.",
         plain: household ? undefined : { title: `${name} is ${n} month${n === 1 ? "" : "s"} old today 💛`, body: "Send them a word for every one of these months." },
         href,
+        journeyId: j.id,
       });
     }
     sent += 1;
@@ -224,6 +227,7 @@ async function wellbeing(
         ? "The tearful days after a birth usually lift by now. If they have not, the mood check in Health takes two minutes and is yours alone."
         : "Around the postnatal check is a good time to take the mood check again, and to bring the result with you.",
     href: "/health/mood",
+    journeyId: j.id,
   });
   return 1;
 }
@@ -270,6 +274,7 @@ async function testWindows(userId: string, j: { id: string; dueDate: Date }, now
     title: fresh.length === 1 ? `This week: the usual time for ${list}.` : `This week: the usual time for ${fresh.length} checks.`,
     body: `${fresh.length === 1 ? "" : `${list}. `}Clinics differ — check with your doctor, midwife or clinic whether and when they do ${fresh.length === 1 ? "it" : "them"}.`,
     href: "/health/tests",
+    journeyId: j.id,
   });
   return fresh.length;
 }
@@ -307,6 +312,7 @@ async function appointmentStages(userId: string, journeyId: string, now: Date, t
       href: appointmentPath(a.id),
       // An email too, for whoever asked for email: these two are worth one.
       email: true,
+      journeyId,
     });
     sent += 1;
   }

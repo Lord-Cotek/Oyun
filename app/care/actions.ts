@@ -14,7 +14,7 @@ import { babyWords } from "@/lib/babies";
 import { openOnWords, readOpenOn } from "@/lib/letters-seal";
 import { Mood, MilestoneKind } from "@prisma/client";
 import { postWithId } from "@/app/life/actions";
-import { firstPostBody } from "@/lib/firsts";
+import { firstPostBody, milestoneTitle } from "@/lib/firsts";
 
 async function requireMother() {
   const session = await auth();
@@ -177,15 +177,15 @@ export async function addLetter(formData: FormData) {
     for (const o of others) {
       await notify({
         userId: o.userId,
-        // From the circle it is news of its own kind; between the two of
-        // them it stays what it always was.
-        type: household ? "encouragement" : "letter",
+        // A letter, whoever wrote it — it sits with the diary switch.
+        type: "letter",
         title: openOn
           ? `${who} wrote a sealed letter to ${toWhom} — it opens on ${openOnWords(openOn)}.`
           : `${who} wrote a letter to ${toWhom}.`,
         // A sealed letter has no page to open yet; the room shows its envelope.
         href: openOn ? "/letters" : letterHref(written.id),
-      });
+        journeyId,
+      }).catch(() => {});
     }
   }
 
@@ -214,7 +214,7 @@ function photoUrlsFrom(formData: FormData): string[] {
 }
 
 export async function addMilestone(formData: FormData) {
-  const { journeyId } = await requireParent();
+  const { userId, journeyId } = await requireParent();
   const kindRaw = String(formData.get("kind") ?? "");
   const title = String(formData.get("title") ?? "").trim() || null;
   const note = String(formData.get("note") ?? "").trim() || null;
@@ -233,9 +233,44 @@ export async function addMilestone(formData: FormData) {
   const photoUrls = photoUrlsFrom(formData);
   const childId = await resolveChildId(journeyId, String(formData.get("childId") ?? ""));
 
-  await prisma.milestone.create({
+  const made = await prisma.milestone.create({
     data: { journeyId, kind: kindRaw as MilestoneKind, title, note, occurredAt, photoUrls, childId },
+    select: { id: true },
   });
+
+  // The other parent hears of it; the circle too, but only while the parents
+  // have opened the children's pages to them (lib/child-access.ts) — the
+  // same door that lets them see the first at all. Never the one who logged
+  // it. The words are the first's name and nothing more.
+  try {
+    const [me, journey, members] = await Promise.all([
+      prisma.user.findUnique({ where: { id: userId }, select: { name: true } }),
+      prisma.journey.findUnique({ where: { id: journeyId }, select: { circleSeesChild: true } }),
+      prisma.membership.findMany({
+        where: { journeyId, userId: { not: userId } },
+        select: { userId: true, role: true },
+      }),
+    ]);
+    const who = me?.name?.trim().split(/\s+/)[0] || "Someone";
+    const what = milestoneTitle(kindRaw, title);
+    const told = members.filter(
+      (m) => m.role === "MOTHER" || m.role === "PARTNER" || !!journey?.circleSeesChild,
+    );
+    await Promise.allSettled(
+      told.map((m) =>
+        notify({
+          userId: m.userId,
+          type: "milestone_memory",
+          title: `${who} added a first: “${what}”.`,
+          href: `/firsts#milestone-${made.id}`,
+          journeyId,
+        }),
+      ),
+    );
+  } catch {
+    // The first is kept whether or not anyone could be told.
+  }
+
   revalidatePath("/firsts");
   revalidatePath("/journey");
 }

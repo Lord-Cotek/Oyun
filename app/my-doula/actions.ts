@@ -132,7 +132,20 @@ export async function declineDoulaInvite(input: { inviteId?: string; token?: str
   if (!m) return NOT_HERS;
   const inv = await openInviteFor(input.inviteId ?? null, input.token ?? null, m.email);
   if (!inv || "wrongEmail" in inv) return { ok: false, error: "This invitation is no longer open." };
-  await prisma.doulaInvite.update({ where: { id: inv.id }, data: { declinedAt: new Date() } });
+  const declined = await prisma.doulaInvite.updateMany({
+    where: { id: inv.id, declinedAt: null },
+    data: { declinedAt: new Date() },
+  });
+  // Told gently, once, and with nothing about why: it was hers to decide.
+  if (declined.count > 0 && inv.doula.userId !== m.userId) {
+    await notify({
+      userId: inv.doula.userId,
+      type: "doula",
+      title: `${m.name} won’t be joining you in Oyun for now`,
+      body: "Your invitation was declined. Nothing of hers is shared with you.",
+      href: "/doula",
+    }).catch(() => {});
+  }
   refresh();
   return { ok: true };
 }

@@ -88,6 +88,7 @@ export async function setMoodForPartner(id: string, share: boolean): Promise<Res
         title: `${a.name} has shared a mood check with you`,
         body: "Open Health, then Mood, to read it.",
         href: "/health/mood",
+        journeyId: a.journeyId,
       });
     }
   }

@@ -23,7 +23,7 @@ export async function linkedDoulaName(journeyId: string, forPartner: boolean): P
 export async function tellDoulasBirth(journeyId: string, motherName: string | null | undefined, babyCount: number): Promise<void> {
   const links = await prisma.doulaLink.findMany({
     where: { journeyId, endedAt: null },
-    select: { doula: { select: { userId: true } } },
+    select: { id: true, doula: { select: { userId: true } } },
   });
   const mother = motherName?.trim().split(/\s+/)[0] || "A family you walk with";
   await Promise.all(
@@ -33,7 +33,8 @@ export async function tellDoulasBirth(journeyId: string, motherName: string | nu
         type: "doula",
         title: `${mother}'s ${babyCount > 1 ? "babies have" : "baby has"} arrived`,
         body: "The birth has been logged on Oyun.",
-        href: "/doula",
+        // The family's own page, as the labour notice does (lib/doula-labour.ts).
+        href: `/doula/f/${l.id}`,
       }).catch(() => {}),
     ),
   );

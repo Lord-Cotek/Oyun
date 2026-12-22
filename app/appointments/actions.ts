@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { appointmentPath } from "@/lib/open-item";
+import { appointmentPath, prayerPath } from "@/lib/open-item";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -46,7 +46,7 @@ async function tellTheOther(journeyId: string, userId: string, title: string, hr
     select: { userId: true },
   });
   for (const o of others) {
-    await notify({ userId: o.userId, type: "appointment", title, href });
+    await notify({ userId: o.userId, type: "appointment", title, href, journeyId }).catch(() => {});
   }
 }
 
@@ -130,7 +130,8 @@ export async function addAppointment(
       type: "appointment",
       title: `${name} — ${whenLabel(appt.at, appt.hasTime)}.`,
       href: appointmentPath(appt.id),
-    });
+      journeyId: active.journey.id,
+    }).catch(() => {});
   }
 
   refresh();
@@ -207,7 +208,7 @@ export async function markAttended(
   const { userId, active } = await requireHousehold();
   const appt = await prisma.appointment.findFirst({
     where: { id, journeyId: active.journey.id },
-    select: { id: true, kind: true, title: true },
+    select: { id: true, kind: true, title: true, attendedAt: true, outcome: true },
   });
   if (!appt) return { ok: false, error: "That appointment is gone." };
 
@@ -220,14 +221,20 @@ export async function markAttended(
       outcome,
     },
   });
-  // Whoever was not in the room wants to know how it went.
-  const name = appointmentTitle(appt.kind, appt.title);
-  await tellTheOther(
-    active.journey.id,
-    userId,
-    outcome ? `${await firstName(userId)} wrote down how ${name} went.` : `${await firstName(userId)} marked ${name} as done.`,
-    appointmentPath(id),
-  );
+  // Whoever was not in the room wants to know how it went — once. Tapping
+  // "done" again, or tidying the words already written, is not news: they
+  // hear when it is first marked done, and when how it went is first written.
+  const firstDone = !appt.attendedAt;
+  const firstOutcome = !!outcome && !appt.outcome;
+  if (firstDone || firstOutcome) {
+    const name = appointmentTitle(appt.kind, appt.title);
+    await tellTheOther(
+      active.journey.id,
+      userId,
+      outcome ? `${await firstName(userId)} wrote down how ${name} went.` : `${await firstName(userId)} marked ${name} as done.`,
+      appointmentPath(id),
+    );
+  }
   refresh();
   return { ok: true };
 }
@@ -299,14 +306,52 @@ export async function askCircleToPray(id: string): Promise<AppointmentResult> {
   if (!appt) return { ok: false, error: "That appointment is gone." };
 
   const name = appointmentTitle(appt.kind, appt.title);
-  await prisma.prayerRequest.create({
-    data: {
-      journeyId: active.journey.id,
-      authorId: userId,
-      title: `${name} — ${whenLabel(appt.at, appt.hasTime)}`,
-      body: null,
-    },
+  const journeyId = active.journey.id;
+  const title = `${name} — ${whenLabel(appt.at, appt.hasTime)}`;
+
+  // Asked twice (a double tap, or the button pressed again later) is one
+  // request on the wall and one notice to the circle, not two.
+  const already = await prisma.prayerRequest.findFirst({
+    where: { journeyId, authorId: userId, title, answeredAt: null },
+    select: { id: true },
   });
+  if (already) {
+    refresh();
+    revalidatePath("/prayer");
+    return { ok: true };
+  }
+
+  const request = await prisma.prayerRequest.create({
+    data: { journeyId, authorId: userId, title, body: null },
+  });
+
+  // The circle is told as it is for any new request on the wall
+  // (app/prayer/actions.ts) — the same words the request itself carries,
+  // the appointment's name and day, and nothing more.
+  try {
+    const [others, actor] = await Promise.all([
+      prisma.membership.findMany({
+        where: { journeyId, userId: { not: userId } },
+        select: { userId: true },
+      }),
+      prisma.user.findUnique({ where: { id: userId }, select: { name: true } }),
+    ]);
+    const who = actor?.name?.trim() || "Someone in your circle";
+    await Promise.allSettled(
+      others.map((m) =>
+        notify({
+          userId: m.userId,
+          type: "encouragement",
+          title: `${who} asked for prayer: ${title}`,
+          plain: { title: `${who} asked for support: ${title}` },
+          href: prayerPath(request.id),
+          journeyId,
+        }),
+      ),
+    );
+  } catch {
+    // The request is on the wall whether or not anyone could be told.
+  }
   refresh();
   revalidatePath("/prayer");
   return { ok: true };

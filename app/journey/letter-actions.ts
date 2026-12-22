@@ -46,7 +46,7 @@ export async function addCoupleLetter(formData: FormData) {
   for (const o of others) {
     await notify({
       userId: o.userId,
-      type: "encouragement",
+      type: "letter",
       title: `${who} wrote you a letter.`,
       // Was `/care#letter-…` or `/journey#letter-…`, picked by the reader's
       // role, because the couple's thread is shown in both rooms. Neither
@@ -55,7 +55,8 @@ export async function addCoupleLetter(formData: FormData) {
       // One page, the same one for both of them. See lib/letter-access.ts.
       href: letterHref(letter.id),
       email: true,
-    });
+      journeyId,
+    }).catch(() => {});
   }
 
   revalidatePath("/care");

@@ -45,6 +45,7 @@ export async function addPrayerRequest(formData: FormData) {
         title: `${who} asked for prayer: ${title}`,
         plain: { title: `${who} asked for support: ${title}` },
         href: prayerPath(request.id),
+        journeyId,
       }),
     ),
   );
@@ -89,6 +90,7 @@ export async function prayForRequest(requestId: string) {
         body: full.title,
         plain: { title: `${who} is holding your request in mind.`, body: full.title },
         href: prayerPath(requestId),
+        journeyId,
       });
     }
   }
@@ -107,11 +109,16 @@ export async function markAnswered(formData: FormData) {
   if (!req) return;
   // Author or the mother can mark answered.
   if (req.authorId !== userId && role !== "MOTHER") return;
+  // Already answered: marking it again changes nothing and tells nobody —
+  // the circle has heard this good news once.
+  if (req.answeredAt) return;
 
-  await prisma.prayerRequest.update({
-    where: { id: requestId },
+  const marked = await prisma.prayerRequest.updateMany({
+    where: { id: requestId, answeredAt: null },
     data: { answeredAt: new Date() },
   });
+  // Two presses racing each other: only the one that marked it tells anyone.
+  if (marked.count === 0) return;
 
   // Celebrate with the circle. Those who prayed for it hear it as theirs
   // ("the request you prayed for"), once; everyone else gets the general
@@ -136,6 +143,7 @@ export async function markAnswered(formData: FormData) {
         body: "Give thanks — God has heard.",
         plain: { title: `Good news on a request you held: ${req.title}`, body: "Marked as resolved — worth remembering together." },
         href: prayerPath(req.id),
+        journeyId,
       }),
     ),
     ...others
@@ -148,6 +156,7 @@ export async function markAnswered(formData: FormData) {
           body: "Give thanks — God has heard.",
           plain: { title: `Good news: ${req.title}`, body: "Marked as resolved — worth remembering together." },
           href: prayerPath(req.id),
+          journeyId,
         }),
       ),
   ]);
@@ -231,6 +240,7 @@ export async function addPrayerUpdate(
       title: `${who} wrote on your request: ${req.title}`,
       body: preview,
       href,
+      journeyId,
     });
   } else {
     const prayed = await prisma.prayerPray.findMany({
@@ -246,6 +256,7 @@ export async function addPrayerUpdate(
           body: preview,
           plain: { title: `News from ${who} on a request you held: ${req.title}`, body: preview },
           href,
+          journeyId,
         }),
       ),
     );

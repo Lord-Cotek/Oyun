@@ -12,6 +12,7 @@ import { PageHero } from "@/components/ui/PageHero";
 import { HealthTabs } from "@/components/health/HealthTabs";
 import { ContractionTimer } from "@/components/health/birth/ContractionTimer";
 import { AskCircleToPray } from "@/components/health/birth/AskCircleToPray";
+import { TellThem } from "@/components/health/birth/TellThem";
 
 export const metadata: Metadata = {
   title: "Contraction timer",
@@ -89,6 +90,10 @@ export default async function TimerPage() {
         {/* Her husband is told when the timer starts; the circle only if asked. */}
         <div className="mt-4">
           <AskCircleToPray general={session.user.voice === "GENERAL"} />
+        </div>
+        {/* The two things worth saying on the day, to him and her doula. */}
+        <div className="mt-4">
+          <TellThem reader={reader} />
         </div>
         <p className="mt-10 border-t border-border pt-4 max-w-prose prose-serif-xs text-muted">
           The timer measures; it does not judge. When to ring and when to go in is for {reader === "MOTHER" ? "your" : "her"} own midwife
