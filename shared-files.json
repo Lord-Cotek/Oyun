@@ -82,6 +82,7 @@
     "components/ForgotPasswordForm.tsx",
     "components/MobileMenu.tsx",
     "components/NativePush.tsx",
+    "components/NativePushSettings.tsx",
     {
       "path": "components/OfflineBanner.tsx",
       "code": true
