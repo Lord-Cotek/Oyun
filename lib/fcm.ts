@@ -36,22 +36,43 @@ export interface NativePayload {
   title: string;
   body?: string;
   href?: string;
+  /** The bell row this push stands for, so a tap can mark it read. */
+  nid?: string;
 }
 
-/** Send a native push to all of a user's registered devices. Best-effort. */
+/** What happened to one device, for the "send me a test" check in Settings. */
+export interface NativeResult {
+  platform: string;
+  ok: boolean;
+  /** FCM's error code when it failed (never the token itself). */
+  error?: string;
+}
+
+/** Codes that mean the token itself is gone, and only those. "invalid-argument"
+ *  is not one: it is also what a malformed message gets, and pruning on it
+ *  would wipe every device somebody has because of one bad send. */
+function isDeadToken(code: string): boolean {
+  return (
+    code.includes("registration-token-not-registered") ||
+    code.includes("invalid-registration-token")
+  );
+}
+
+/** Send a native push to all of a user's registered devices. Best-effort:
+ *  never throws; failures are logged (code only) so they can be seen. */
 export async function sendNativeToUser(
   userId: string,
   payload: NativePayload,
-): Promise<void> {
+): Promise<NativeResult[]> {
   try {
     const app = await loadApp();
-    if (!app) return;
+    if (!app) return [];
 
     const tokens = await prisma.nativePushToken.findMany({
       where: { userId },
-      select: { id: true, token: true },
+      select: { id: true, token: true, platform: true },
     });
-    if (tokens.length === 0) return;
+    if (tokens.length === 0) return [];
 
     // The number on the app's icon: what is still unread in the bell, this
     // one included (notify() writes the row before it pushes).
@@ -59,11 +80,15 @@ export async function sendNativeToUser(
       .count({ where: { userId, readAt: null } })
       .catch(() => null);
 
+    const data: Record<string, string> = {};
+    if (payload.href) data.href = payload.href;
+    if (payload.nid) data.nid = payload.nid;
+
     const { getMessaging } = await import("firebase-admin/messaging");
     const res = await getMessaging(app).sendEachForMulticast({
       tokens: tokens.map((t) => t.token),
       notification: { title: payload.title, body: payload.body ?? "" },
-      data: payload.href ? { href: payload.href } : {},
+      data,
       android: {
         priority: "high",
         notification: { channelId: "default", sound: "default" },
@@ -75,27 +100,30 @@ export async function sendNativeToUser(
       },
     });
 
-    // Prune tokens the platform reports as dead.
+    const results: NativeResult[] = [];
     const dead: string[] = [];
     res.responses.forEach((r, i) => {
-      if (!r.success) {
-        const code = r.error?.code ?? "";
-        if (
-          code.includes("registration-token-not-registered") ||
-          code.includes("invalid-registration-token") ||
-          code.includes("invalid-argument")
-        ) {
-          dead.push(tokens[i].id);
-        }
+      const platform = tokens[i].platform;
+      if (r.success) {
+        results.push({ platform, ok: true });
+        return;
       }
+      const code = r.error?.code ?? "unknown";
+      results.push({ platform, ok: false, error: code });
+      if (isDeadToken(code)) dead.push(tokens[i].id);
+      else console.warn(`[fcm] send failed (${platform}): ${code}`);
     });
+    // Prune tokens the platform reports as gone.
     if (dead.length) {
       await prisma.nativePushToken
         .deleteMany({ where: { id: { in: dead } } })
         .catch(() => {});
     }
-  } catch {
+    return results;
+  } catch (err) {
     // Native push must never break the action that triggered it.
+    console.warn("[fcm] send error", (err as { code?: string })?.code ?? (err as Error)?.message);
+    return [];
   }
 }
 

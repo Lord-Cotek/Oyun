@@ -37,7 +37,9 @@ export type NotificationType =
   | "test_window"
   | "milestone_memory"
   | "letter"
-  | "registry_thanks";
+  | "registry_thanks"
+  // Added Dec 22 2026: the baby has arrived (was sent as invite_accepted).
+  | "birth";
 
 interface NotifyInput {
   userId: string;
@@ -80,8 +82,10 @@ export async function notify(given: NotifyInput): Promise<void> {
       input = { ...given, title: given.plain.title, body: given.plain.body ?? given.body };
     }
   }
+  let nid: string | undefined;
   try {
-    await prisma.notification.create({
+    const row = await prisma.notification.create({
+      select: { id: true },
       data: {
         userId: input.userId,
         type: input.type,
@@ -90,6 +94,7 @@ export async function notify(given: NotifyInput): Promise<void> {
         href: input.href,
       },
     });
+    nid = row.id;
   } catch {
     // The record failing must never break the action that triggered it.
   }
@@ -101,6 +106,7 @@ export async function notify(given: NotifyInput): Promise<void> {
         email: true,
         name: true,
         notifyByEmail: true,
+        suspendedAt: true,
         ...Object.fromEntries(CATEGORY_FIELDS.map((f) => [f, true])),
       },
     });
@@ -108,6 +114,8 @@ export async function notify(given: NotifyInput): Promise<void> {
     // Could not read them, or this group is switched off: in the first case
     // tell them anyway, in the second stay quiet.
     if (!shouldInterrupt(input.type, user as never)) return;
+    // A suspended account keeps its bell, but its phone is not to be woken.
+    if (user?.suspendedAt) return;
 
     // Push to the user's devices (best-effort). Web push (VAPID, in the
     // browser/PWA) and native push (FCM/APNs, in the installed apps) each
@@ -116,6 +124,7 @@ export async function notify(given: NotifyInput): Promise<void> {
       title: input.title,
       body: input.body,
       href: input.href,
+      nid,
     };
     await Promise.all([
       sendPushToUser(input.userId, pushPayload).catch(() => {}),

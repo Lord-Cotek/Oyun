@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { signIn, signOut } from "next-auth/react";
+import { signIn } from "next-auth/react";
+import { signOutHere } from "@/lib/sign-out";
 import {
   registerClinician,
   becomeClinician,
@@ -232,7 +233,7 @@ export function SignOutToInvite({ token }: { token: string }) {
   return (
     <button
       type="button"
-      onClick={() => signOut({ callbackUrl: `/doctor/invite/${token}` })}
+      onClick={() => signOutHere(`/doctor/invite/${token}`)}
       className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 font-mono text-xs text-ink hover:border-accent"
     >
       Sign out and use the invited address

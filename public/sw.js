@@ -43,7 +43,7 @@ self.addEventListener("push", (event) => {
       body: data.body || undefined,
       icon: "/oyun-icon-192.png",
       badge: "/oyun-icon-192.png",
-      data: { href: data.href || "/journey" },
+      data: { href: data.href || "/journey", nid: data.nid },
       tag: data.tag || undefined,
     }),
   );
@@ -54,6 +54,16 @@ self.addEventListener("notificationclick", (event) => {
   const href = (event.notification.data && event.notification.data.href) || "/journey";
   event.waitUntil(
     (async () => {
+      // Mark it read, so the bell stops counting what was just opened.
+      const nid = event.notification.data && event.notification.data.nid;
+      if (nid) {
+        fetch("/api/notifications/read", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ id: nid }),
+        }).catch(() => {});
+      }
       const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       for (const client of all) {
         if ("focus" in client) {
