@@ -56,6 +56,18 @@ interface NotifyInput {
    * `title` and `body` as given.
    */
   plain?: { title: string; body?: string };
+  /**
+   * The journey this is about. Somebody in two circles (a grandmother with
+   * two daughters expecting) would otherwise land in whichever journey is
+   * open when they tap it; with this the link opens the right one first.
+   */
+  journeyId?: string;
+}
+
+/** Wrap a link so it opens its own journey first (app/journey/open). */
+export function inJourney(href: string | undefined, journeyId: string | undefined): string | undefined {
+  if (!href || !journeyId || href.startsWith("/journey/open")) return href;
+  return `/journey/open?j=${encodeURIComponent(journeyId)}&to=${encodeURIComponent(href)}`;
 }
 
 /**
@@ -70,6 +82,7 @@ interface NotifyInput {
  * See lib/notify-prefs.ts.
  */
 export async function notify(given: NotifyInput): Promise<void> {
+  if (given.journeyId) given = { ...given, href: inJourney(given.href, given.journeyId) };
   // Each recipient hears it in their own voice. Read first, because the
   // record itself is what the bell shows; a failed read keeps the words as
   // given, which is how every notification read before the choice existed.
