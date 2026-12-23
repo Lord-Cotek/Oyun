@@ -68,6 +68,7 @@ export async function markLoss(formData: FormData) {
           },
           href: "/journey",
           email: true,
+          journeyId: journey.id,
         }),
       ),
     );
@@ -107,6 +108,7 @@ export async function addRemembrance(formData: FormData) {
         href: "/journey#remembrance",
         // Email the mother; keep it quiet for others.
         email: journey?.ownerId === m.userId,
+        journeyId,
       }),
     ),
   );

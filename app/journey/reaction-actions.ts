@@ -150,10 +150,11 @@ export async function toggleReaction(
       // wrongness nobody reports and everybody feels.
       await notify({
         userId: authorId,
-        type: "encouragement",
+        type: "letter",
         title: `${who} responded with ${word} ${emoji} to your letter.`,
         plain: { title: `${who} responded with ${plainWord} ${emoji} to your letter.` },
         href: letterHref(targetId),
+        journeyId: journeyId ?? undefined,
       });
     } else if (targetType === "PRAYER" && authorId && authorId !== userId) {
       await notify({

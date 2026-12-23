@@ -182,16 +182,42 @@ export async function acceptInvite(formData: FormData) {
     }),
   ]);
 
-  // Let the mother know her circle grew.
-  await notify({
-    userId: invite.journey.owner.id,
-    type: "invite_accepted",
-    title: `${joinerName} joined your journey.`,
-    body: "They can now support and pray for you each week.",
-    plain: { title: `${joinerName} joined your journey.`, body: "They can now support you each week." },
-    href: "/circle",
-    email: true,
-  });
+  // Let the two who keep the journey know their circle grew — the owner as
+  // always (by email too), and the other of the two in the app. Never the
+  // person who has just joined.
+  const keepers = await prisma.membership
+    .findMany({
+      where: {
+        journeyId: invite.journeyId,
+        role: { in: [Role.MOTHER, Role.PARTNER] },
+        userId: { notIn: [session.user.id, invite.journey.owner.id] },
+      },
+      select: { userId: true },
+    })
+    .catch(() => [] as { userId: string }[]);
+  await Promise.allSettled([
+    notify({
+      userId: invite.journey.owner.id,
+      type: "invite_accepted",
+      title: `${joinerName} joined your journey.`,
+      body: "They can now support and pray for you each week.",
+      plain: { title: `${joinerName} joined your journey.`, body: "They can now support you each week." },
+      href: "/circle",
+      email: true,
+      journeyId: invite.journeyId,
+    }),
+    ...keepers.map((k) =>
+      notify({
+        userId: k.userId,
+        type: "invite_accepted",
+        title: `${joinerName} joined your journey.`,
+        body: "They can now support and pray for you each week.",
+        plain: { title: `${joinerName} joined your journey.`, body: "They can now support you each week." },
+        href: "/circle",
+        journeyId: invite.journeyId,
+      }),
+    ),
+  ]);
 
   setActiveJourney(invite.journeyId);
   revalidatePath("/journey");

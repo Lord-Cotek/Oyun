@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { NativePushSettings } from "@/components/NativePushSettings";
 
 const VAPID_PUBLIC = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
@@ -37,7 +38,7 @@ export function PushToggle() {
       .catch(() => {});
   }, []);
 
-  if (!VAPID_PUBLIC) {
+  if (!VAPID_PUBLIC && !inStoreApp) {
     return (
       <p className="prose-serif-xs text-muted">
         Push notifications aren&rsquo;t configured yet.
@@ -45,18 +46,9 @@ export function PushToggle() {
     );
   }
 
-  // Inside the App Store / Play Store app: its WebView may claim push and
-  // then fail, and the app's own push needs Firebase, which Oyun does not
-  // use. Point them to the browser version, which works.
-  if (inStoreApp) {
-    return (
-      <p className="prose-serif-xs text-muted">
-        Notifications can&rsquo;t be turned on in this app yet. Open oyun.cotek.app in
-        Safari (iPhone) or Chrome (Android), add it to your Home Screen, sign in, and
-        turn them on there.
-      </p>
-    );
-  }
+  // Inside the App Store / Play Store app the phone's own notifications are
+  // used (Firebase), not the browser's.
+  if (inStoreApp) return <NativePushSettings appName="Oyun" />;
   if (!supported) {
     return (
       <p className="prose-serif-xs text-muted">
@@ -94,6 +86,21 @@ export function PushToggle() {
       }
     } catch {
       setMsg("Couldn't enable notifications. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendTest() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/push/test", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      const good = [...(data.web ?? []), ...(data.native ?? [])].filter((x: { ok: boolean }) => x.ok).length;
+      setMsg(!res.ok ? (data.error ?? "Couldn't send a test.") : good ? "Test sent. It should arrive in a few seconds." : "The test didn't go through. Turn notifications off and on again.");
+    } catch {
+      setMsg("Couldn't send a test.");
     } finally {
       setBusy(false);
     }
@@ -138,6 +145,16 @@ export function PushToggle() {
             className="rounded-lg border border-border px-3.5 py-2 font-mono text-xs text-ink transition-colors hover:border-negative hover:text-negative disabled:opacity-50"
           >
             {busy ? "…" : "Turn off"}
+          </button>
+        ) : null}
+        {subscribed ? (
+          <button
+            type="button"
+            onClick={sendTest}
+            disabled={busy}
+            className="rounded-lg border border-border px-3.5 py-2 font-mono text-xs text-ink transition-colors hover:border-accent disabled:opacity-50"
+          >
+            Send me a test
           </button>
         ) : (
           <button

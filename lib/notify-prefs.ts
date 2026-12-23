@@ -101,7 +101,21 @@ export const CATEGORY_OF: Record<NotificationType, NotifyCategory> = {
   // being accepted, and it is only ever sent to the two who keep the journey.
   registry: "house",
   registry_thanks: "house",
+  // The baby has arrived. Filed with the journey itself, but see ALWAYS below.
+  birth: "house",
 };
+
+/**
+ * The few that no switch silences: labour has begun, and the baby is here.
+ * They come once in a family's life, they are the reason the people who keep
+ * a journey installed the app, and turning off "When your circle reaches out"
+ * to quieten prayer pings must never also cost a father the call that his
+ * wife is in labour. They still only go to who the sender chose.
+ */
+export const ALWAYS: ReadonlySet<NotificationType> = new Set<NotificationType>([
+  "labour",
+  "birth",
+]);
 
 export interface CategoryRow {
   id: NotifyCategory;
@@ -184,6 +198,7 @@ export function shouldInterrupt(
   type: string,
   prefs: Partial<CategoryPrefs> | null | undefined,
 ): boolean {
+  if (ALWAYS.has(type as NotificationType)) return true;
   const category = CATEGORY_OF[type as NotificationType];
   if (!category) return true;
   const row = CATEGORIES.find((c) => c.id === category);

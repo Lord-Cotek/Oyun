@@ -284,11 +284,14 @@ async function tellTheFamily(
     for (const h of household) {
       await notify({
         userId: h.userId,
-        type: "encouragement",
+        // A request to come in is about who is in the circle; a word from
+        // outside stays what it always was.
+        type: asking ? "membership" : "encouragement",
         title: asking
           ? `${who} would like to join your circle.`
           : `${who} sent you a word from outside.`,
         href: where,
+        journeyId,
       });
     }
   } catch {

@@ -137,6 +137,7 @@ async function tellPartnerUrgent(a: LogAccess, readingId: string): Promise<void>
       title: `${her} logged a reading that needs care today.`,
       body: "Open her log to see it, and be with her.",
       href: "/health/log",
+      journeyId: a.journeyId,
     });
   }
 }

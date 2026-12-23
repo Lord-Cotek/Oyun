@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { signOut } from "next-auth/react";
+import { signOutHere } from "@/lib/sign-out";
 
 /**
  * On the onboarding screen, an invite may be opened while signed in as the
@@ -17,7 +17,7 @@ export function WrongAccountSignOut({ returnTo }: { returnTo: string }) {
       disabled={busy}
       onClick={() => {
         setBusy(true);
-        signOut({ callbackUrl: returnTo });
+        signOutHere(returnTo);
       }}
       className="mt-6 w-full rounded-lg bg-accent px-5 py-3 font-mono text-sm font-medium text-on-accent transition-colors hover:bg-accent-deep disabled:opacity-50"
     >

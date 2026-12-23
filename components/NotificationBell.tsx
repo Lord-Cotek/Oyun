@@ -33,9 +33,12 @@ export function NotificationBell({ initialUnread }: { initialUnread: number }) {
       }
     };
     const id = setInterval(load, 60_000);
+    // A push that just arrived or was just opened (components/NativePush.tsx).
+    window.addEventListener("app:notification", load);
     return () => {
       alive = false;
       clearInterval(id);
+      window.removeEventListener("app:notification", load);
     };
   }, []);
 

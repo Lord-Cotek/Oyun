@@ -27,32 +27,41 @@ export interface PushPayload {
   title: string;
   body?: string;
   href?: string;
+  /** The bell row this push stands for. */
+  nid?: string;
 }
 
 /** Send a push to all of a user's devices. Prunes dead subscriptions. Best-effort. */
-export async function sendPushToUser(userId: string, payload: PushPayload): Promise<void> {
-  if (!ensureConfigured()) return;
+export async function sendPushToUser(
+  userId: string,
+  payload: PushPayload,
+): Promise<{ ok: boolean; error?: string }[]> {
+  if (!ensureConfigured()) return [];
   const subs = await prisma.pushSubscription.findMany({ where: { userId } });
-  if (subs.length === 0) return;
+  if (subs.length === 0) return [];
 
-  await Promise.all(
+  return Promise.all(
     subs.map(async (s) => {
       try {
         // Never to an address that is not a push service, even one stored
         // before the subscribe route checked — see lib/push-endpoint.ts.
         if (!isPushEndpoint(s.endpoint)) {
           await prisma.pushSubscription.delete({ where: { id: s.id } }).catch(() => {});
-          return;
+          return { ok: false, error: "not-a-push-service" };
         }
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           JSON.stringify(payload),
         );
+        return { ok: true };
       } catch (err) {
         const status = (err as { statusCode?: number })?.statusCode;
         if (status === 404 || status === 410) {
           await prisma.pushSubscription.delete({ where: { id: s.id } }).catch(() => {});
+          return { ok: false, error: "gone" };
         }
+        console.warn(`[push] web push failed: ${status ?? "error"}`);
+        return { ok: false, error: String(status ?? "error") };
       }
     }),
   );

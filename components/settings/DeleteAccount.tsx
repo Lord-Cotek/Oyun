@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { signOut } from "next-auth/react";
+import { signOutHere } from "@/lib/sign-out";
 import { deleteAccount } from "@/app/settings/actions";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 
@@ -24,7 +24,7 @@ export function DeleteAccount({ email }: { email: string }) {
     start(async () => {
       try {
         await deleteAccount();
-        await signOut({ callbackUrl: "/" });
+        await signOutHere("/");
       } catch {
         setError("Something went wrong. Please try again.");
       }

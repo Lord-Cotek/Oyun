@@ -44,20 +44,59 @@ export async function replyToLetter(
     data: { letterId, authorId: session.user.id, body: text },
   });
 
-  // The author hears about it, unless they are answering themselves — which
-  // people do, adding a second thought a day later.
-  if (access.authorId !== session.user.id) {
-    const me = await prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { name: true },
+  // Everyone in the conversation hears about it: the letter's writer, anyone
+  // who has written back before, and — on a letter between the two of them —
+  // the other spouse. Never the person answering, who people often are,
+  // adding a second thought a day later. Each is checked against the same
+  // rule that lets them read the letter, so somebody whose door has since
+  // closed (a grandmother, once the children's pages are shut again) is not
+  // told about a reply they can no longer open.
+  try {
+    const actor = session.user.id;
+    const { authorId, journeyId } = access;
+    const earlier = await prisma.letterReply.findMany({
+      where: { letterId },
+      select: { authorId: true },
+      distinct: ["authorId"],
     });
-    const who = me?.name?.trim() || "Someone on this journey";
-    await notify({
-      userId: access.authorId,
-      type: "letter_reply",
-      title: `${who} wrote back to your letter.`,
-      href: letterHref(letterId),
-    });
+    const spouses = access.toBaby
+      ? []
+      : await prisma.membership.findMany({
+          where: { journeyId, role: { in: ["MOTHER", "PARTNER"] } },
+          select: { userId: true },
+        });
+    const recipients = new Set<string>([
+      authorId,
+      ...earlier.map((r) => r.authorId),
+      ...spouses.map((m) => m.userId),
+    ]);
+    recipients.delete(actor);
+
+    if (recipients.size > 0) {
+      const me = await prisma.user.findUnique({
+        where: { id: actor },
+        select: { name: true },
+      });
+      const who = me?.name?.trim() || "Someone on this journey";
+      await Promise.allSettled(
+        [...recipients].map(async (userId) => {
+          const theirs = await letterAccess(userId, letterId);
+          if (!theirs.ok) return;
+          await notify({
+            userId,
+            type: "letter_reply",
+            title:
+              userId === authorId
+                ? `${who} wrote back to your letter.`
+                : `${who} added to a letter you are part of.`,
+            href: letterHref(letterId),
+            journeyId,
+          });
+        }),
+      );
+    }
+  } catch {
+    // Telling people must never undo the reply itself.
   }
 
   revalidatePath("/letters");

@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { getActiveMembership } from "@/lib/data";
 import { isHousehold } from "@/lib/roles";
 import { sendInviteEmail } from "@/lib/email";
+import { notify } from "@/lib/notify";
 import { Role } from "@prisma/client";
 
 /**
@@ -31,6 +32,31 @@ import { Role } from "@prisma/client";
 /** What a stranger may be welcomed as. PARTNER is not on this list. */
 const WELCOME_ROLES: Role[] = [Role.ACCOUNTABILITY, Role.FAMILY, Role.FRIEND];
 
+/**
+ * Tell the other of the two how a request was answered, so neither of them
+ * opens the circle page to answer somebody already answered. Never the one
+ * who answered it, and never the person who asked — see declineRequest.
+ */
+async function tellTheOther(journeyId: string, actorId: string, title: (who: string) => string) {
+  try {
+    const [others, me] = await Promise.all([
+      prisma.membership.findMany({
+        where: { journeyId, userId: { not: actorId }, role: { in: [Role.MOTHER, Role.PARTNER] } },
+        select: { userId: true },
+      }),
+      prisma.user.findUnique({ where: { id: actorId }, select: { name: true } }),
+    ]);
+    const who = me?.name?.trim().split(/\s+/)[0] || "Your partner";
+    await Promise.allSettled(
+      others.map((o) =>
+        notify({ userId: o.userId, type: "membership", title: title(who), href: "/circle", journeyId }),
+      ),
+    );
+  } catch {
+    // The answer stands whether or not the other could be told.
+  }
+}
+
 async function requireHousehold() {
   const session = await auth();
   if (!session?.user?.id) redirect("/sign-in?callbackUrl=/circle");
@@ -45,7 +71,7 @@ export async function welcomeRequest(input: {
   id: string;
   role: string;
 }): Promise<{ ok: boolean; error?: string }> {
-  const { journey } = await requireHousehold();
+  const { userId, journey } = await requireHousehold();
 
   const req = await prisma.joinRequest.findFirst({
     where: { id: input.id, journeyId: journey.id, status: "PENDING" },
@@ -94,10 +120,15 @@ export async function welcomeRequest(input: {
     });
   }
 
-  await prisma.joinRequest.update({
-    where: { id: req.id },
+  const answered = await prisma.joinRequest.updateMany({
+    where: { id: req.id, status: "PENDING" },
     data: { status: "INVITED", decidedAt: new Date() },
   });
+  // Only the press that answered it tells anyone; a second one finds it done.
+  if (answered.count > 0) {
+    const name = req.name?.trim() || req.email;
+    await tellTheOther(journey.id, userId, (who) => `${who} welcomed ${name} into your circle.`);
+  }
 
   revalidatePath("/circle");
   return { ok: true };
@@ -111,11 +142,19 @@ export async function welcomeRequest(input: {
  * the same browser asking again and again.
  */
 export async function declineRequest(id: string): Promise<{ ok: boolean }> {
-  const { journey } = await requireHousehold();
-  await prisma.joinRequest.updateMany({
+  const { userId, journey } = await requireHousehold();
+  const req = await prisma.joinRequest.findFirst({
+    where: { id, journeyId: journey.id, status: "PENDING" },
+    select: { name: true, email: true },
+  });
+  const answered = await prisma.joinRequest.updateMany({
     where: { id, journeyId: journey.id, status: "PENDING" },
     data: { status: "DECLINED", decidedAt: new Date() },
   });
+  if (req && answered.count > 0) {
+    const name = req.name?.trim() || req.email;
+    await tellTheOther(journey.id, userId, (who) => `${who} said no to ${name}’s request to join.`);
+  }
   revalidatePath("/circle");
   return { ok: true };
 }

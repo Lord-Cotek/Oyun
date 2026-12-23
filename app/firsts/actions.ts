@@ -63,6 +63,7 @@ export async function addMilestoneMemory(formData: FormData): Promise<Result> {
       type: "milestone_memory",
       title: `${who} added a memory to “${milestoneTitle(m.kind, m.title)}”.`,
       href: `/firsts#milestone-${m.id}`,
+      journeyId: viewer.journeyId,
     }).catch(() => {});
   }
   refresh();

@@ -114,15 +114,24 @@ export async function recordBirth(formData: FormData) {
       .map((m) =>
         notify({
           userId: m.userId,
-          type: "invite_accepted",
+          // Its own kind, which no switch silences (lib/notify-prefs.ts).
+          type: "birth",
           title,
           body:
             isHousehold(m.role) && myName
               ? `${myName} logged the birth on Oyun. Rejoice and give thanks — a new life is here.`
               : "Rejoice and give thanks — a new life is here.",
+          plain: {
+            title,
+            body:
+              isHousehold(m.role) && myName
+                ? `${myName} logged the birth on Oyun. A new life is here.`
+                : "A new life is here.",
+          },
           href: "/journey",
           email: true,
-        }),
+          journeyId,
+        }).catch(() => {}),
       ),
   );
 

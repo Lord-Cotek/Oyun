@@ -142,17 +142,130 @@ async function tellHouseholdLabour(a: LogAccess, contractionId: string, startedA
     select: { userId: true },
   });
   const her = a.motherName.trim().split(/\s+/)[0] || "She";
+  // While she keeps the log to herself the timer is closed to him, so a link
+  // to it would open on a page that says so. He is still told — labour is
+  // the one thing the one beside her must not miss — and sent home instead.
+  const timerOpenToOther = a.audience !== "MOTHER";
   for (const o of others) {
     if (!(await onceNotice(o.userId, labourKey(a, startedAt)))) continue;
+    const toTimer = !a.isMother || timerOpenToOther;
     await notify({
       userId: o.userId,
       type: "labour",
       title: a.isMother ? `${her} has started timing contractions.` : "Contractions are being timed.",
-      body: "Open the timer to follow along.",
-      href: "/health/birth/timer",
+      body: toTimer ? "Open the timer to follow along." : "Stay close today.",
+      href: toTimer ? "/health/birth/timer" : "/journey",
+      journeyId: a.journeyId,
       // Push and the bell, never email — as for her doula: labour is health.
     });
   }
+}
+
+/** The two things worth saying from the timer, in one tap each. */
+export type LabourNews = "waters" | "heading_in";
+
+/** A notice of the same words to the same person in this long is the same news. */
+const SAID_WITHIN_MS = 12 * 60 * 60 * 1000;
+
+/**
+ * "Tell them": her waters have broken, or they are heading in.
+ *
+ * Goes to the other of the two and to each doula she shares her labour with
+ * (DoulaLink.shareLabour — the rule lib/doula-labour.ts follows), and to
+ * nobody else: the circle is asked separately, and only if she asks. Said
+ * once per kind of news per person in half a day, so a second tap, or both
+ * phones pressing, is one notice and not two. Push and the bell only, never
+ * email: labour is health.
+ */
+export async function tellLabourNews(
+  kind: LabourNews,
+): Promise<Result<{ sent: string[]; already: string[] }>> {
+  const a = await access();
+  if (!a) return NOPE;
+  if (kind !== "waters" && kind !== "heading_in") return { ok: false, error: "That isn't something the timer can send." };
+  if (!a.journeyActive) return { ok: false, error: "This journey is no longer asking." };
+
+  const her = a.motherName.trim().split(/\s+/)[0] || "She";
+  const [others, links, me] = await Promise.all([
+    prisma.membership.findMany({
+      where: { journeyId: a.journeyId, role: { in: ["MOTHER", "PARTNER"] }, userId: { not: a.userId } },
+      select: { userId: true, user: { select: { name: true } } },
+    }),
+    prisma.doulaLink.findMany({
+      where: { journeyId: a.journeyId, endedAt: null, shareLabour: true },
+      select: { id: true, doula: { select: { userId: true, displayName: true } } },
+    }),
+    prisma.user.findUnique({ where: { id: a.userId }, select: { name: true } }),
+  ]);
+  const actor = me?.name?.trim().split(/\s+/)[0] || "Your partner";
+  const timerOpenToOther = a.audience !== "MOTHER";
+
+  type Out = { userId: string; name: string; title: string; body: string; href: string; inJourney: boolean };
+  const out: Out[] = [];
+  for (const o of others) {
+    const name = o.user.name?.trim().split(/\s+/)[0] || (a.isMother ? "your partner" : her);
+    // The one receiving it is the mother herself when her partner pressed.
+    const toMother = !a.isMother;
+    const title = toMother
+      ? kind === "waters"
+        ? `${actor} has sent word that your waters have broken.`
+        : `${actor} has sent word that you are heading in.`
+      : kind === "waters"
+        ? `${her}'s waters have broken.`
+        : `${her} is heading in.`;
+    const toTimer = toMother || timerOpenToOther;
+    out.push({
+      userId: o.userId,
+      name,
+      title,
+      body: kind === "waters" ? "Sent from the contraction timer." : "On the way now.",
+      href: toTimer ? "/health/birth/timer" : "/journey",
+      inJourney: true,
+    });
+  }
+  for (const l of links) {
+    if (l.doula.userId === a.userId) continue;
+    out.push({
+      userId: l.doula.userId,
+      name: l.doula.displayName.trim() || "your doula",
+      title: kind === "waters" ? `${her}'s waters have broken.` : `${her} is heading in.`,
+      body: kind === "waters" ? "She chose to share her labour with you." : "On the way now. She chose to share her labour with you.",
+      // The family's own page on the doula's side; a doula is not a member
+      // of the journey, so it is not wrapped to open one.
+      href: `/doula/f/${l.id}?tab=labour`,
+      inJourney: false,
+    });
+  }
+
+  const since = new Date(Date.now() - SAID_WITHIN_MS);
+  const sent: string[] = [];
+  const already: string[] = [];
+  for (const r of out) {
+    const said = await prisma.notification
+      .findFirst({
+        where: { userId: r.userId, type: "labour", title: r.title, createdAt: { gte: since } },
+        select: { id: true },
+      })
+      .catch(() => null);
+    if (said) {
+      already.push(r.name);
+      continue;
+    }
+    try {
+      await notify({
+        userId: r.userId,
+        type: "labour",
+        title: r.title,
+        body: r.body,
+        href: r.href,
+        journeyId: r.inJourney ? a.journeyId : undefined,
+      });
+      sent.push(r.name);
+    } catch {
+      // notify does not throw; this is only belt and braces.
+    }
+  }
+  return { ok: true, sent, already };
 }
 
 /**
@@ -181,6 +294,7 @@ export async function askCircleToPray(): Promise<Result<{ told: number; already:
         body: "They asked their circle to pray for them now.",
         plain: { title: `${her}'s labour has begun.`, body: "They asked their circle to keep them in mind now." },
         href: "/journey",
+        journeyId: a.journeyId,
       });
       told += 1;
     } catch {

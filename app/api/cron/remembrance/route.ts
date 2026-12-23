@@ -86,13 +86,13 @@ async function runRemembrance(budget: Budget, now = new Date()) {
       // date has no "would have been" day still to come.
       if (today === dueDay && dueDay > lossDay) {
         if (await onceNotice(u.id, `loss-due:${j.id}:${dueDay}`)) {
-          await notify({ userId: u.id, type: "remembrance", ...dueWords(name), plain: dueWords(name, true), href: "/journey" });
+          await notify({ userId: u.id, type: "remembrance", ...dueWords(name), plain: dueWords(name, true), href: "/journey", journeyId: j.id });
           sent += 1;
         }
       }
       if (today === anniversary) {
         if (await onceNotice(u.id, `loss-year:${j.id}:${anniversary}`)) {
-          await notify({ userId: u.id, type: "remembrance", ...yearWords(name), plain: yearWords(name, true), href: "/journey" });
+          await notify({ userId: u.id, type: "remembrance", ...yearWords(name), plain: yearWords(name, true), href: "/journey", journeyId: j.id });
           sent += 1;
         }
       }

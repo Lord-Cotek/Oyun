@@ -215,7 +215,9 @@ export async function claim(formData: FormData): Promise<Result> {
         contact,
       },
     });
-    await tellTheFamily(item.registry, item.title, claimName, item.id);
+    await tellTheFamily(item.registry, item.title, claimName, item.id, {
+      exceptUserId: (await auth())?.user?.id,
+    });
   }
 
   revalidatePath(`/r/${slug}`);
@@ -306,7 +308,10 @@ export async function release(formData: FormData): Promise<Result> {
     where: { id: itemId, registry: { slug } },
     select: {
       id: true,
-      registry: { select: { closedAt: true, journeyId: true } },
+      title: true,
+      registry: {
+        select: { closedAt: true, journeyId: true, slug: true, title: true, showClaims: true },
+      },
     },
   });
   if (!item) return { ok: false, error: "That is no longer on the list." };
@@ -320,7 +325,20 @@ export async function release(formData: FormData): Promise<Result> {
     return { ok: false, error: "This registry is finished." };
   }
 
-  await prisma.registryClaim.deleteMany({ where: { itemId: item.id, token } });
+  const mine = await prisma.registryClaim.findFirst({
+    where: { itemId: item.id, token },
+    select: { name: true },
+  });
+  const gone = await prisma.registryClaim.deleteMany({ where: { itemId: item.id, token } });
+  // Told as a claim is told, and only by the press that took it back — a
+  // second tap finds nothing to remove and says nothing.
+  if (mine && gone.count > 0) {
+    const session = await auth();
+    await tellTheFamily(item.registry, item.title, mine.name ?? "", item.id, {
+      released: true,
+      exceptUserId: session?.user?.id,
+    });
+  }
   revalidatePath(`/r/${slug}`);
   revalidatePath("/registry");
   return { ok: true };
@@ -349,6 +367,12 @@ async function tellTheFamily(
   guestName: string,
   /** So the notification lands on the item rather than the top of the list. */
   itemId: string,
+  opts: {
+    /** They have changed their mind: it is wanted again. */
+    released?: boolean;
+    /** A member claiming from inside the journey is not told about themselves. */
+    exceptUserId?: string;
+  } = {},
 ): Promise<void> {
   if (!registry.showClaims) return;
   try {
@@ -358,14 +382,19 @@ async function tellTheFamily(
     });
     const who = guestName.trim() || "Someone";
     await Promise.all(
-      keepers.map((k) =>
-        notify({
-          userId: k.userId,
-          type: "registry",
-          title: `${who} is getting ${itemTitle}.`,
-          href: `/registry#item-${itemId}`,
-        }),
-      ),
+      keepers
+        .filter((k) => k.userId !== opts.exceptUserId)
+        .map((k) =>
+          notify({
+            userId: k.userId,
+            type: "registry",
+            title: opts.released
+              ? `${who} is no longer getting ${itemTitle} — it is free again.`
+              : `${who} is getting ${itemTitle}.`,
+            href: `/registry#item-${itemId}`,
+            journeyId: registry.journeyId,
+          }).catch(() => {}),
+        ),
     );
   } catch {
     /* a missed notice must never fail the gift */
